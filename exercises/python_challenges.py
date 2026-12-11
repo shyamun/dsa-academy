@@ -20,7 +20,56 @@ def ch(id, topic, title, difficulty, prompt, starter, solution, *, tests=None, e
             "setup": setup, "language": "python"}
 
 
-CHALLENGES: list[dict] = []
+CHALLENGES: list[dict] = [
+    # ---- foundations.complexity.algorithms_intro ----
+    ch("dsa.intro.max_index", "foundations.complexity.algorithms_intro", "Position of the maximum", "beginner",
+       "Return the index of the largest value in the list `nums`. If the largest value appears more than once, "
+       "return the **first** index where it appears. Return `-1` for an empty list. Do not use `max` or "
+       "`index`: write the loop yourself.",
+       "def max_index(nums):\n    pass",
+       "def max_index(nums):\n"
+       "    if not nums:\n"
+       "        return -1\n"
+       "    best = 0\n"
+       "    for i in range(1, len(nums)):\n"
+       "        if nums[i] > nums[best]:\n"
+       "            best = i\n"
+       "    return best",
+       tests=[("max_index([3, 9, 2, 9, 4])", 1), ("max_index([7])", 0), ("max_index([])", -1),
+              ("max_index([-5, -2, -9])", 1), ("max_index([1, 2, 3, 4, 10])", 4), ("max_index([10, 1, 2])", 0),
+              ("max_index([4, 4, 4, 4])", 0), ("max_index([2.5, -1, 2.5, 0])", 0)],
+       hints=["Keep the index of the best value seen so far, not the value itself.",
+              "Start from index 0 rather than from a value such as 0: the list may hold only negative numbers.",
+              "Use a strict `>` so that a later equal value does not replace the first one."],
+       explanation="Invariant: after examining indices 0..i, `best` is the first index of the largest value among "
+                   "them. A strict comparison keeps the first of equal values. The loop makes n - 1 comparisons.")
+    ,
+    ch("dsa.intro.count_pair_sums", "foundations.complexity.algorithms_intro", "Count pairs with a given sum",
+       "beginner",
+       "Return how many pairs of **positions** `i < j` satisfy `nums[i] + nums[j] == target`. Each pair of positions "
+       "counts once, an element is never paired with itself, and equal values at different positions are different "
+       "pairs. For example `count_pair_sums([2, 2, 2], 4)` is 3.",
+       "def count_pair_sums(nums, target):\n    pass",
+       "def count_pair_sums(nums, target):\n"
+       "    count = 0\n"
+       "    for i in range(len(nums)):\n"
+       "        for j in range(i + 1, len(nums)):\n"
+       "            if nums[i] + nums[j] == target:\n"
+       "                count += 1\n"
+       "    return count",
+       tests=[("count_pair_sums([1, 2, 3, 4], 5)", 2), ("count_pair_sums([], 3)", 0),
+              ("count_pair_sums([6], 6)", 0), ("count_pair_sums([3], 6)", 0), ("count_pair_sums([3, 3], 6)", 1),
+              ("count_pair_sums([2, 2, 2, 2], 4)", 6), ("count_pair_sums([1, 5, 7, -1, 5], 6)", 3),
+              ("count_pair_sums([0, 0, 0], 1)", 0), ("count_pair_sums([-3, 3, 0, 0], 0)", 2)],
+       hints=["Two nested loops visit every pair of positions. Which range must the inner loop use so that each "
+              "pair is visited exactly once?",
+              "`range(i + 1, len(nums))` skips j == i (pairing an element with itself) and j < i (a pair seen "
+              "already)."],
+       explanation="The inner loop starts at i + 1, so it visits each unordered pair of positions once: "
+                   "n(n - 1)/2 checks in total. Counting j == i would pair 3 with itself for target 6; letting j run "
+                   "over every index would count each pair twice. A dictionary of counts solves it in one pass; the "
+                   "hashing lessons show how."),
+]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}
 
