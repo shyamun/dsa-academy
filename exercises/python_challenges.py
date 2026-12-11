@@ -120,6 +120,77 @@ CHALLENGES: list[dict] = [
                    "a // b + 1, whether or not b divides a. Using ceil(a / b) fails when b divides a, because at "
                    "n = a / b the two costs are equal, not strictly ordered. However large a is, the quadratic "
                    "eventually costs more: that is what n^2 not being O(n) means."),
+    # ---- foundations.complexity.time_complexity ----
+    ch("dsa.time.halving_steps", "foundations.complexity.time_complexity", "Count the halving steps", "beginner",
+       "Return how many times the body of this loop runs for a non-negative integer `n`:\n\n"
+       "```python-norun\nwhile n > 0:\n    n //= 2\n```\n\n"
+       "Get the exact count for every `n`, including 0 and very large values such as `10**18`.",
+       "def halving_steps(n):\n    pass",
+       "def halving_steps(n):\n"
+       "    steps = 0\n"
+       "    while n > 0:\n"
+       "        n //= 2\n"
+       "        steps += 1\n"
+       "    return steps",
+       tests=[("halving_steps(0)", 0), ("halving_steps(1)", 1), ("halving_steps(2)", 2), ("halving_steps(7)", 3),
+              ("halving_steps(8)", 4), ("halving_steps(1023)", 10), ("halving_steps(1024)", 11),
+              ("halving_steps(10**6)", 20), ("halving_steps(2**53 - 1)", 53), ("halving_steps(10**18)", 60)],
+       hints=["Trace n = 8 by hand: 8, 4, 2, 1, 0. How many halvings was that?",
+              "The answer is floor(log2 n) + 1 for n >= 1, but computing it with floating-point `math.log2` can be "
+              "wrong for large n. Simulate the loop, or use `n.bit_length()`."],
+       explanation="Each iteration removes the lowest binary digit of n, so the loop runs once per binary digit: "
+                   "floor(log2 n) + 1 times for n >= 1, which is exactly `n.bit_length()`. It is Θ(log n): 10**18 "
+                   "needs only 60 steps. `int(math.log2(2**53 - 1)) + 1` gives 54, because the float log2 of that "
+                   "number rounds up to exactly 53.0."),
+    ch("dsa.time.doubling_work", "foundations.complexity.time_complexity", "Total work of a doubling loop",
+       "intermediate",
+       "This code runs `work()` many times:\n\n"
+       "```python-norun\ni = 1\nwhile i < n:\n    for j in range(i):\n        work()\n    i *= 2\n```\n\n"
+       "Return the exact number of calls to `work()` for a non-negative integer `n`, **without** running the inner "
+       "loop: the tests include `n = 10**12`, so your function must not do anything n times.",
+       "def doubling_work(n):\n    pass",
+       "def doubling_work(n):\n"
+       "    total = 0\n"
+       "    i = 1\n"
+       "    while i < n:\n"
+       "        total += i          # the inner loop would run i times\n"
+       "        i *= 2\n"
+       "    return total",
+       tests=[("doubling_work(0)", 0), ("doubling_work(1)", 0), ("doubling_work(2)", 1), ("doubling_work(3)", 3),
+              ("doubling_work(8)", 7), ("doubling_work(9)", 15), ("doubling_work(1000)", 1023),
+              ("doubling_work(1024)", 1023), ("doubling_work(1025)", 2047),
+              ("doubling_work(10**12)", 1099511627775)],
+       hints=["For n = 9 the outer loop runs with i = 1, 2, 4, 8. Add up the inner loop's lengths.",
+              "Keep the outer loop (it runs only about log2 n times) and replace the inner loop by `total += i`.",
+              "Check the boundary: the outer loop needs i < n, so for n = 8 the value i = 8 is not used."],
+       explanation="The inner loop runs 1 + 2 + 4 + ... + 2^(k-1) = 2^k - 1 times, where 2^k is the first power of "
+                   "two that is at least n. Because 2^(k-1) < n, the total is less than 2n: the code is Θ(n) even "
+                   "though it has two nested loops. The function itself takes Θ(log n) steps."),
+    ch("dsa.time.equal_pairs", "foundations.complexity.time_complexity", "Equal pairs in linear time",
+       "intermediate",
+       "Return the number of index pairs `i < j` with `nums[i] == nums[j]`. The values are hashable. The tests include "
+       "lists of 200,000 values, so an algorithm that compares every pair (about 2 * 10^10 comparisons) will run "
+       "out of time: find an O(n) method.",
+       "def equal_pairs(nums):\n    pass",
+       "def equal_pairs(nums):\n"
+       "    counts = {}\n"
+       "    pairs = 0\n"
+       "    for x in nums:\n"
+       "        seen = counts.get(x, 0)\n"
+       "        pairs += seen          # x pairs with every earlier copy of itself\n"
+       "        counts[x] = seen + 1\n"
+       "    return pairs",
+       tests=[("equal_pairs([1, 2, 1, 1])", 3), ("equal_pairs([])", 0), ("equal_pairs([5])", 0),
+              ("equal_pairs([3, 3])", 1), ("equal_pairs([1, 2, 3, 4])", 0), ("equal_pairs([7, 7, 7, 7, 7])", 10),
+              ('equal_pairs(["a", "b", "a", "b", "a"])', 4),
+              ("equal_pairs([i % 7 for i in range(200000)])", 2857042858),
+              ("equal_pairs(list(range(200000)) + [5])", 1)],
+       hints=["When you reach a value, how many pairs does it complete? One for every earlier copy of the same value.",
+              "Keep a dictionary from value to how many times you have seen it so far.",
+              "Alternatively, count every value first: a value that occurs k times forms k(k - 1)/2 pairs."],
+       explanation="Each dictionary lookup and update costs O(1) on average, so one pass costs O(n), against "
+                   "n(n - 1)/2 comparisons for the pairwise method. A value seen k times contributes "
+                   "0 + 1 + ... + (k - 1) = k(k - 1)/2 pairs, the same triangle sum as the nested loop with j > i."),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}

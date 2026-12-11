@@ -4,6 +4,7 @@ from exercises.interview_bank import maker
 C = maker("complexity")
 INTRO = "foundations.complexity.algorithms_intro"
 ASYM = "foundations.complexity.asymptotic_notation"
+TIME = "foundations.complexity.time_complexity"
 
 QUESTIONS = [
     C("algorithm_correctness", "conceptual", "beginner",
@@ -88,4 +89,57 @@ items, the "worse" quadratic algorithm can be the faster one.
       topics=[ASYM],
       followups=["Is 2^(n+1) = O(2^n)? Is 2^(2n) = O(2^n)?"],
       practice={"python": "dsa.bigo.crossover"}),
+    C("analyse_loops", "analysis", "beginner",
+      "What is the time complexity of each snippet? (a) `for i in range(n): for j in range(i + 1, n): work()`; "
+      "(b) `while n > 0: n //= 2`; (c) `i = 1; while i < n: [work() for _ in range(i)]; i *= 2`.",
+      """
+Count how many times the innermost line runs **in total**, then simplify.
+
+- **(a) Θ(n^2).** Iteration i runs the inner loop n - 1 - i times, so the total is
+  (n - 1) + (n - 2) + ... + 0 = n(n - 1)/2. That is about half of n^2, but constants are dropped.
+- **(b) Θ(log n).** Each step removes one binary digit of n, so the loop runs floor(log2 n) + 1 times (n.bit_length()):
+  10 for 1000, 30 for one billion.
+- **(c) Θ(n), not Θ(n log n).** The outer loop takes i = 1, 2, 4, ... and the inner work is i each time:
+  1 + 2 + 4 + ... + 2^(k-1) = 2^k - 1, and since 2^(k-1) < n the total is below 2n.
+
+The trap in (c) is multiplying "log n outer iterations" by "up to n inner iterations". That gives a valid upper bound,
+O(n log n), but not the tight one. When the inner bound depends on the outer variable, **sum** the inner lengths.
+""",
+      topics=[TIME],
+      followups=["What if the inner loop in (c) ran n times instead of i times?",
+                 "How would you confirm your answer experimentally?"],
+      practice={"python": "dsa.time.doubling_work"}),
+    C("hidden_quadratic", "scenario", "intermediate",
+      "A function removes duplicates from a list while keeping the first occurrence of each value. It works on test "
+      "data but takes far too long on a list of a million items. Here is the core of it: "
+      "`for x in items: if x not in seen: seen.append(x)`. What is wrong, and how would you fix it?",
+      """
+`seen` is a **list**, and `x not in seen` scans it from the start. With k distinct values seen so far that costs up to
+k comparisons, so for n distinct items the total is 0 + 1 + ... + (n - 1) = n(n - 1)/2: **Θ(n^2)**. For 1000 distinct
+values that is already 499,500 comparisons; for a million it is about 5 * 10^11.
+
+Fix: keep a **set** for membership and a list for the order.
+
+```python
+def dedupe(items):
+    seen = set()
+    out = []
+    for x in items:
+        if x not in seen:      # O(1) on average
+            seen.add(x)
+            out.append(x)
+    return out
+```
+
+This is **Θ(n)** on average, with O(n) extra memory. (`list(dict.fromkeys(items))` does the same in one line,
+because dictionaries keep insertion order.) The values must be hashable; for unhashable items such as lists,
+convert each to a tuple first, or sort if the order does not matter.
+
+The general lesson: a function call or operator inside a loop costs what its body costs. Look for `in`, `index`,
+`remove`, `insert(0, ...)`, slices and `sum` on lists inside loops.
+""",
+      topics=[TIME],
+      followups=["What is the worst case of a set lookup, and when does it happen?",
+                 "How would you dedupe if the items were not hashable?"],
+      practice={"python": "dsa.time.equal_pairs"}),
 ]

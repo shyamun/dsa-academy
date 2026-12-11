@@ -3,6 +3,7 @@ from exercises.question_bank import mcq, multi, numeric, output, tf
 
 INTRO = "foundations.complexity.algorithms_intro"
 ASYM = "foundations.complexity.asymptotic_notation"
+TIME = "foundations.complexity.time_complexity"
 
 QUESTIONS = [
     # ---- What Is an Algorithm? ----
@@ -180,4 +181,111 @@ QUESTIONS = [
        False,
        "Some pairs are incomparable. For example n and n^(1 + sin n): for integer n, sin n keeps returning close to "
        "1 and close to -1, so neither function is eventually bounded by a constant times the other."),
+    # ---- Analysing Running Time ----
+    output("rt-01", TIME, "beginner",
+           "count = 0\n"
+           "for i in range(6):\n"
+           "    for j in range(i):\n"
+           "        count += 1\n"
+           "print(count)",
+           "15",
+           "The inner loop runs 0 + 1 + 2 + 3 + 4 + 5 = 15 times, which is n(n - 1)/2 for n = 6. Dependent nested "
+           "loops need a sum, and this one is Θ(n^2)."),
+    output("rt-02", TIME, "beginner",
+           "count = 0\n"
+           "n = 1000\n"
+           "while n > 0:\n"
+           "    n //= 2\n"
+           "    count += 1\n"
+           "print(count)",
+           "10",
+           "1000, 500, 250, 125, 62, 31, 15, 7, 3, 1, 0: ten halvings. The loop runs floor(log2 n) + 1 times, which "
+           "is n.bit_length()."),
+    mcq("rt-03", TIME, "beginner",
+        "What is the time complexity of this function for a list of length n?",
+        ["Θ(1)", "Θ(log n)", "Θ(n)", "Θ(n^2)"],
+        2,
+        "Two loops in sequence cost n + n = 2n, which is Θ(n). Sequential blocks add; they do not multiply.",
+        code="def stats(nums):\n"
+             "    total = 0\n"
+             "    for x in nums:\n"
+             "        total += x\n"
+             "    biggest = nums[0]\n"
+             "    for x in nums:\n"
+             "        if x > biggest:\n"
+             "            biggest = x\n"
+             "    return total, biggest"),
+    mcq("rt-04", TIME, "intermediate",
+        "`a` has n elements and `b` is a list with m elements. What does this cost?",
+        ["Θ(n)", "Θ(n + m)", "Θ(n · m)", "Θ(n^2)"],
+        2,
+        "`x in b` scans the list b, which costs up to m comparisons, and it runs once per element of a. Converting b "
+        "to a set first makes the whole function Θ(n + m) on average.",
+        code="common = [x for x in a if x in b]"),
+    mcq("rt-05", TIME, "intermediate",
+        "What is the tightest bound on the total number of times `work()` runs?",
+        ["Θ(log n)", "Θ(n)", "Θ(n log n)", "Θ(n^2)"],
+        1,
+        "The inner loop runs 1 + 2 + 4 + ... + 2^(k-1) = 2^k - 1 times, and 2^(k-1) < n, so the total is below 2n. "
+        "Multiplying 'log n outer iterations' by 'up to n inner iterations' gives O(n log n), which is a true bound "
+        "but not tight.",
+        code="i = 1\n"
+             "while i < n:\n"
+             "    for j in range(i):\n"
+             "        work()\n"
+             "    i *= 2"),
+    numeric("rt-06", TIME, "beginner",
+            "How many times does the body of `i = 1` / `while i * i <= n: i += 1` run for n = 100?",
+            10,
+            "It runs for i = 1, 2, ..., 10 and stops at i = 11, because 121 > 100. That is floor(sqrt(n)) = 10 "
+            "iterations: a Θ(sqrt n) loop.",
+            tol=0, verify="__import__('math').isqrt(100)"),
+    multi("rt-07", TIME, "intermediate",
+          "`nums` is a Python list of length n. Which of these operations cost Θ(n) rather than O(1)? Select all that "
+          "apply.",
+          ["nums[i]", "nums[:k] for k close to n", "x in nums", "nums.append(x) (amortised)", "nums.insert(0, x)",
+           "sum(nums)"],
+          [1, 2, 4, 5],
+          "Indexing is O(1) and append is O(1) amortised. A slice copies k elements, `in` scans the list, insert at "
+          "the front shifts every element, and sum visits every element."),
+    numeric("rt-08", TIME, "intermediate",
+            "The loop `for i in range(n): k = n; while k > 0: k //= 2` (the inner `while` inside the `for`). How "
+            "many times does the body of the inner loop run in total for n = 8?",
+            32,
+            "The inner loop always starts from n = 8 and runs 8, 4, 2, 1 -> 4 times. The outer loop runs 8 times: "
+            "8 * 4 = 32. In general n(floor(log2 n) + 1), which is Θ(n log n).",
+            tol=0),
+    tf("rt-09", TIME, "beginner",
+       "Any code with two nested loops runs in Θ(n^2) time.",
+       False,
+       "The total depends on how many times the inner body runs. A doubling outer loop with an inner loop of length "
+       "i is Θ(n); a two-pointer loop whose inner pointer never moves back is Θ(n); nested loops over inputs of sizes "
+       "n and m cost Θ(n · m)."),
+    tf("rt-10", TIME, "intermediate",
+       "When the input size doubles and the operation count roughly quadruples, the algorithm is probably quadratic.",
+       True,
+       "For T(n) = c n^2, T(2n) / T(n) = 4. A ratio near 2 suggests linear, a bit above 2 suggests n log n, and near "
+       "8 suggests cubic."),
+    output("rt-11", TIME, "intermediate",
+           "nums = list(range(20))\n"
+           "copied = 0\n"
+           "for i in range(len(nums)):\n"
+           "    part = nums[:i + 1]\n"
+           "    copied += len(part)\n"
+           "print(copied)",
+           "210",
+           "Each slice copies i + 1 elements, for a total of 1 + 2 + ... + 20 = 20 * 21 / 2 = 210. A slice inside a "
+           "loop turned a linear task into a quadratic one."),
+    mcq("rt-12", TIME, "advanced",
+        "What is the time complexity of this loop, which finds runs of equal values in a list of length n?",
+        ["Θ(n)", "Θ(n log n)", "Θ(n^2)", "It depends on how many runs there are"],
+        0,
+        "The inner loop moves j forward and the outer loop jumps i to j, so every index is passed by j exactly once "
+        "over the whole run. Count the total movement of the pointers, not the product of the loop lengths.",
+        code="i = 0\n"
+             "while i < len(nums):\n"
+             "    j = i\n"
+             "    while j < len(nums) and nums[j] == nums[i]:\n"
+             "        j += 1\n"
+             "    i = j"),
 ]
