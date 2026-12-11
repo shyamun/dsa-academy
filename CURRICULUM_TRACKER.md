@@ -21,22 +21,22 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Status | Topics | Share |
 |---|---|---|
 | Verified | 0 | 0.0 % |
-| Tested | 0 | 0.0 % |
+| Tested | 3 | 3.1 % |
 | Implemented | 0 | 0.0 % |
 | In Progress | 0 | 0.0 % |
-| Not Started | 96 | 100.0 % |
+| Not Started | 93 | 96.9 % |
 
-* Authored lessons: 0 / 96
-* Topics with ≥ 10 quiz questions: 0 / 96 (total questions: 0)
+* Authored lessons: 3 / 96
+* Topics with ≥ 10 quiz questions: 3 / 96 (total questions: 36)
 * Topics with an interactive visualisation: 0
-* Topics with auto-checked Python exercises: 0
-* Topics with interview questions: 0
+* Topics with auto-checked Python exercises: 3
+* Topics with interview questions: 4
 
 ## By domain
 
 | Domain | Topics | Lessons | In progress | Not started | Viz | Exercises | Quiz ≥ 10 |
 |---|---|---|---|---|---|---|---|
-| Foundations | 17 | 0 | 0 | 17 | 0 | 0 | 0 |
+| Foundations | 17 | 3 | 0 | 14 | 0 | 3 | 3 |
 | Linear Data Structures | 17 | 0 | 0 | 17 | 0 | 0 | 0 |
 | Searching and Sorting | 11 | 0 | 0 | 11 | 0 | 0 | 0 |
 | Trees | 10 | 0 | 0 | 10 | 0 | 0 | 0 |
@@ -53,9 +53,9 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 
 | Topic | Status | Content | Math | Code | Viz | Exercises | Tests | Quiz Qs |
 |---|---|---|---|---|---|---|---|---|
-| What Is an Algorithm? | Not Started | — | — | — | — | — | — | 0 |
-| Big-O, Big-Ω and Big-Θ | Not Started | — | — | — | — | — | — | 0 |
-| Analysing Running Time | Not Started | — | — | — | — | — | — | 0 |
+| What Is an Algorithm? | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
+| Big-O, Big-Ω and Big-Θ | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
+| Analysing Running Time | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | Space Complexity | Not Started | — | — | — | — | — | — | 0 |
 | Amortized Analysis | Not Started | — | — | — | — | — | — | 0 |
 | Recurrences and the Master Theorem | Not Started | — | — | — | — | — | — | 0 |
@@ -67,7 +67,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Time Cost of Python Built-ins | Not Started | — | — | — | — | — | — | 0 |
 | deque, Counter and defaultdict | Not Started | — | — | — | — | — | — | 0 |
 | heapq and bisect | Not Started | — | — | — | — | — | — | 0 |
-| Measuring Performance | Not Started | — | — | — | — | — | — | 0 |
+| Measuring Performance | Not Started | ◐ | — | — | — | — | — | 0 |
 
 #### Recursion
 
