@@ -6,7 +6,8 @@ the task list.
 ## Repository
 
 GitHub: `shyamun/dsa-academy`, default branch `main`. The owner wants other Claude sessions (including other
-accounts) to continue the work from `CLAUDE.md` and this file. The folder sits inside the owner's `website` folder,
+accounts) and other AI agents to continue the work from `CLAUDE.md` and this file. `AGENTS.md` points non-Claude
+agents (Codex, Copilot, Cursor and others) to `CLAUDE.md`. The folder sits inside the owner's `website` folder,
 which is a separate Git repository; never touch that one.
 
 ## Origin

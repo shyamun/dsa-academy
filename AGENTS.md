@@ -1,0 +1,28 @@
+# AGENTS.md
+
+Instructions for every AI coding agent working in this repository (Codex, Copilot, Cursor, Gemini, Claude and
+others).
+
+**[`CLAUDE.md`](CLAUDE.md) is the project guide for all agents, not only Claude. Read all of it before you change
+anything.** Then read `handoff.md` (origin and the open decisions), `CHECKLIST.md` (the next tasks) and
+`STATUS.txt`.
+
+## Essentials
+
+`CLAUDE.md` has the details.
+
+- **Setup and tests**
+  - Windows: run `run.bat` once, then `.venv\Scripts\python.exe -m pytest`.
+  - Linux: `apt-get install -y libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3`, then
+    `python3 -m pip install PySide6 QtAwesome numpy matplotlib SQLAlchemy Pygments Markdown pytest`, then
+    `QT_QPA_PLATFORM=offscreen python3 -m pytest`.
+- **Before you commit:** every test must pass. Then regenerate the generated files with
+  `python tools/build_tracker.py`, `python tools/update_status.py` and `python tools/next_tasks.py`.
+- **No invented content:** no placeholders. Every number in a lesson must be printed by the lesson's own code. Never
+  invent links, sources or outputs.
+- **Offline code:** lesson code runs offline and uses only the standard library and `requirements.txt`.
+- **GUI:** PySide6 only.
+- **Git:** work on a branch and open a pull request into `main`. Never push to `main` directly, never force-push, and
+  never commit `user_data/` or `.venv/`.
+- **Ask the owner first** before you restructure the syllabus, change the app percentage or add a language other
+  than Python.
