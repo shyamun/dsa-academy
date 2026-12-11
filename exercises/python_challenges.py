@@ -20,7 +20,178 @@ def ch(id, topic, title, difficulty, prompt, starter, solution, *, tests=None, e
             "setup": setup, "language": "python"}
 
 
-CHALLENGES: list[dict] = []
+CHALLENGES: list[dict] = [
+    # ---- foundations.complexity.algorithms_intro ----
+    ch("dsa.intro.max_index", "foundations.complexity.algorithms_intro", "Position of the maximum", "beginner",
+       "Return the index of the largest value in the list `nums`. If the largest value appears more than once, "
+       "return the **first** index where it appears. Return `-1` for an empty list. Do not use `max` or "
+       "`index`: write the loop yourself.",
+       "def max_index(nums):\n    pass",
+       "def max_index(nums):\n"
+       "    if not nums:\n"
+       "        return -1\n"
+       "    best = 0\n"
+       "    for i in range(1, len(nums)):\n"
+       "        if nums[i] > nums[best]:\n"
+       "            best = i\n"
+       "    return best",
+       tests=[("max_index([3, 9, 2, 9, 4])", 1), ("max_index([7])", 0), ("max_index([])", -1),
+              ("max_index([-5, -2, -9])", 1), ("max_index([1, 2, 3, 4, 10])", 4), ("max_index([10, 1, 2])", 0),
+              ("max_index([4, 4, 4, 4])", 0), ("max_index([2.5, -1, 2.5, 0])", 0)],
+       hints=["Keep the index of the best value seen so far, not the value itself.",
+              "Start from index 0 rather than from a value such as 0: the list may hold only negative numbers.",
+              "Use a strict `>` so that a later equal value does not replace the first one."],
+       explanation="Invariant: after examining indices 0..i, `best` is the first index of the largest value among "
+                   "them. A strict comparison keeps the first of equal values. The loop makes n - 1 comparisons.")
+    ,
+    ch("dsa.intro.count_pair_sums", "foundations.complexity.algorithms_intro", "Count pairs with a given sum",
+       "beginner",
+       "Return how many pairs of **positions** `i < j` satisfy `nums[i] + nums[j] == target`. Each pair of positions "
+       "counts once, an element is never paired with itself, and equal values at different positions are different "
+       "pairs. For example `count_pair_sums([2, 2, 2], 4)` is 3.",
+       "def count_pair_sums(nums, target):\n    pass",
+       "def count_pair_sums(nums, target):\n"
+       "    count = 0\n"
+       "    for i in range(len(nums)):\n"
+       "        for j in range(i + 1, len(nums)):\n"
+       "            if nums[i] + nums[j] == target:\n"
+       "                count += 1\n"
+       "    return count",
+       tests=[("count_pair_sums([1, 2, 3, 4], 5)", 2), ("count_pair_sums([], 3)", 0),
+              ("count_pair_sums([6], 6)", 0), ("count_pair_sums([3], 6)", 0), ("count_pair_sums([3, 3], 6)", 1),
+              ("count_pair_sums([2, 2, 2, 2], 4)", 6), ("count_pair_sums([1, 5, 7, -1, 5], 6)", 3),
+              ("count_pair_sums([0, 0, 0], 1)", 0), ("count_pair_sums([-3, 3, 0, 0], 0)", 2)],
+       hints=["Two nested loops visit every pair of positions. Which range must the inner loop use so that each "
+              "pair is visited exactly once?",
+              "`range(i + 1, len(nums))` skips j == i (pairing an element with itself) and j < i (a pair seen "
+              "already)."],
+       explanation="The inner loop starts at i + 1, so it visits each unordered pair of positions once: "
+                   "n(n - 1)/2 checks in total. Counting j == i would pair 3 with itself for target 6; letting j run "
+                   "over every index would count each pair twice. A dictionary of counts solves it in one pass; the "
+                   "hashing lessons show how."),
+    # ---- foundations.complexity.asymptotic_notation ----
+    ch("dsa.bigo.smallest_n0", "foundations.complexity.asymptotic_notation", "Find the Big-O threshold n0",
+       "intermediate",
+       "`f` and `g` are functions of a positive integer `n`, and `c` is a positive number. Return the smallest "
+       "`n0` in `1..limit` such that `f(n) <= c * g(n)` holds for **every** `n` from `n0` up to and including "
+       "`limit`. Return `-1` if the inequality fails at `n = limit` itself.\n\n"
+       "Careful: an inequality can hold for a small `n`, fail for a while, and then hold again.",
+       "def smallest_n0(f, g, c, limit):\n    pass",
+       "def smallest_n0(f, g, c, limit):\n"
+       "    n0 = -1\n"
+       "    for n in range(limit, 0, -1):\n"
+       "        if f(n) <= c * g(n):\n"
+       "            n0 = n\n"
+       "        else:\n"
+       "            break\n"
+       "    return n0",
+       tests=[("smallest_n0(lambda n: 3*n*n + 5*n + 2, lambda n: n*n, 4, 1000)", 6),
+              ("smallest_n0(lambda n: 3*n*n + 5*n + 2, lambda n: n*n, 10, 1000)", 1),
+              ("smallest_n0(lambda n: 3*n*n + 5*n + 2, lambda n: n*n, 3, 1000)", -1),
+              ("smallest_n0(lambda n: n*n, lambda n: n*n - 4*n + 5, 2, 100)", 7),
+              ("smallest_n0(lambda n: 100*n, lambda n: n*n, 1, 500)", 100),
+              ("smallest_n0(lambda n: n*n, lambda n: n, 50, 50)", 1),
+              ("smallest_n0(lambda n: n*n, lambda n: n, 50, 51)", -1),
+              ("smallest_n0(lambda n: 7, lambda n: 1, 7, 20)", 1),
+              ("smallest_n0(lambda n: n, lambda n: 1, 1, 1)", 1),
+              ("smallest_n0(lambda n: 100*n, lambda n: n*n, 1, 100)", 100)],
+       hints=["Scanning upwards and returning the first n that works is wrong: try f(n) = n*n, "
+              "g(n) = n*n - 4*n + 5, c = 2, which holds at n = 1, fails at n = 2..6 and holds from 7 on.",
+              "Start at `limit` and walk down while the inequality holds. The last n where it held is n0.",
+              "The inequality is `<=`, not `<`: equality counts."],
+       explanation="Walking down from `limit` finds the longest run of valid n that ends at `limit`; the first "
+                   "failure ends the run. It makes at most `limit` checks. Remember that a check up to a finite "
+                   "limit is only evidence for a Big-O claim: the proof is algebra, such as "
+                   "3n^2 + 5n + 2 <= 4n^2 once n^2 - 5n - 2 >= 0, that is n >= 6."),
+    ch("dsa.bigo.crossover", "foundations.complexity.asymptotic_notation", "When does the quadratic lose?",
+       "beginner",
+       "Algorithm A makes `a * n` steps on an input of size `n`; algorithm B makes `b * n * n` steps. `a` and `b` are "
+       "positive integers. Return the smallest integer `n >= 1` for which B makes **strictly more** steps than A. "
+       "Use integer arithmetic; a loop is allowed but a formula is better.",
+       "def crossover(a, b):\n    pass",
+       "def crossover(a, b):\n"
+       "    # b*n*n > a*n  <=>  b*n > a  <=>  n > a / b  (n >= 1)\n"
+       "    return a // b + 1",
+       tests=[("crossover(100, 1)", 101), ("crossover(100, 3)", 34), ("crossover(6, 2)", 4), ("crossover(5, 10)", 1),
+              ("crossover(1, 1)", 2), ("crossover(1000, 7)", 143), ("crossover(12, 4)", 4), ("crossover(2, 3)", 1)],
+       hints=["Divide both sides of b*n*n > a*n by n (which is positive).",
+              "You need the smallest integer strictly greater than a / b. What happens when b divides a exactly?"],
+       explanation="b n^2 > a n is the same as n > a / b. The smallest integer strictly greater than a / b is "
+                   "a // b + 1, whether or not b divides a. Using ceil(a / b) fails when b divides a, because at "
+                   "n = a / b the two costs are equal, not strictly ordered. However large a is, the quadratic "
+                   "eventually costs more: that is what n^2 not being O(n) means."),
+    # ---- foundations.complexity.time_complexity ----
+    ch("dsa.time.halving_steps", "foundations.complexity.time_complexity", "Count the halving steps", "beginner",
+       "Return how many times the body of this loop runs for a non-negative integer `n`:\n\n"
+       "```python-norun\nwhile n > 0:\n    n //= 2\n```\n\n"
+       "Get the exact count for every `n`, including 0 and very large values such as `10**18`.",
+       "def halving_steps(n):\n    pass",
+       "def halving_steps(n):\n"
+       "    steps = 0\n"
+       "    while n > 0:\n"
+       "        n //= 2\n"
+       "        steps += 1\n"
+       "    return steps",
+       tests=[("halving_steps(0)", 0), ("halving_steps(1)", 1), ("halving_steps(2)", 2), ("halving_steps(7)", 3),
+              ("halving_steps(8)", 4), ("halving_steps(1023)", 10), ("halving_steps(1024)", 11),
+              ("halving_steps(10**6)", 20), ("halving_steps(2**53 - 1)", 53), ("halving_steps(10**18)", 60)],
+       hints=["Trace n = 8 by hand: 8, 4, 2, 1, 0. How many halvings was that?",
+              "The answer is floor(log2 n) + 1 for n >= 1, but computing it with floating-point `math.log2` can be "
+              "wrong for large n. Simulate the loop, or use `n.bit_length()`."],
+       explanation="Each iteration removes the lowest binary digit of n, so the loop runs once per binary digit: "
+                   "floor(log2 n) + 1 times for n >= 1, which is exactly `n.bit_length()`. It is Θ(log n): 10**18 "
+                   "needs only 60 steps. `int(math.log2(2**53 - 1)) + 1` gives 54, because the float log2 of that "
+                   "number rounds up to exactly 53.0."),
+    ch("dsa.time.doubling_work", "foundations.complexity.time_complexity", "Total work of a doubling loop",
+       "intermediate",
+       "This code runs `work()` many times:\n\n"
+       "```python-norun\ni = 1\nwhile i < n:\n    for j in range(i):\n        work()\n    i *= 2\n```\n\n"
+       "Return the exact number of calls to `work()` for a non-negative integer `n`, **without** running the inner "
+       "loop: the tests include `n = 10**12`, so your function must not do anything n times.",
+       "def doubling_work(n):\n    pass",
+       "def doubling_work(n):\n"
+       "    total = 0\n"
+       "    i = 1\n"
+       "    while i < n:\n"
+       "        total += i          # the inner loop would run i times\n"
+       "        i *= 2\n"
+       "    return total",
+       tests=[("doubling_work(0)", 0), ("doubling_work(1)", 0), ("doubling_work(2)", 1), ("doubling_work(3)", 3),
+              ("doubling_work(8)", 7), ("doubling_work(9)", 15), ("doubling_work(1000)", 1023),
+              ("doubling_work(1024)", 1023), ("doubling_work(1025)", 2047),
+              ("doubling_work(10**12)", 1099511627775)],
+       hints=["For n = 9 the outer loop runs with i = 1, 2, 4, 8. Add up the inner loop's lengths.",
+              "Keep the outer loop (it runs only about log2 n times) and replace the inner loop by `total += i`.",
+              "Check the boundary: the outer loop needs i < n, so for n = 8 the value i = 8 is not used."],
+       explanation="The inner loop runs 1 + 2 + 4 + ... + 2^(k-1) = 2^k - 1 times, where 2^k is the first power of "
+                   "two that is at least n. Because 2^(k-1) < n, the total is less than 2n: the code is Θ(n) even "
+                   "though it has two nested loops. The function itself takes Θ(log n) steps."),
+    ch("dsa.time.equal_pairs", "foundations.complexity.time_complexity", "Equal pairs in linear time",
+       "intermediate",
+       "Return the number of index pairs `i < j` with `nums[i] == nums[j]`. The values are hashable. The tests include "
+       "lists of 200,000 values, so an algorithm that compares every pair (about 2 * 10^10 comparisons) will run "
+       "out of time: find an O(n) method.",
+       "def equal_pairs(nums):\n    pass",
+       "def equal_pairs(nums):\n"
+       "    counts = {}\n"
+       "    pairs = 0\n"
+       "    for x in nums:\n"
+       "        seen = counts.get(x, 0)\n"
+       "        pairs += seen          # x pairs with every earlier copy of itself\n"
+       "        counts[x] = seen + 1\n"
+       "    return pairs",
+       tests=[("equal_pairs([1, 2, 1, 1])", 3), ("equal_pairs([])", 0), ("equal_pairs([5])", 0),
+              ("equal_pairs([3, 3])", 1), ("equal_pairs([1, 2, 3, 4])", 0), ("equal_pairs([7, 7, 7, 7, 7])", 10),
+              ('equal_pairs(["a", "b", "a", "b", "a"])', 4),
+              ("equal_pairs([i % 7 for i in range(200000)])", 2857042858),
+              ("equal_pairs(list(range(200000)) + [5])", 1)],
+       hints=["When you reach a value, how many pairs does it complete? One for every earlier copy of the same value.",
+              "Keep a dictionary from value to how many times you have seen it so far.",
+              "Alternatively, count every value first: a value that occurs k times forms k(k - 1)/2 pairs."],
+       explanation="Each dictionary lookup and update costs O(1) on average, so one pass costs O(n), against "
+                   "n(n - 1)/2 comparisons for the pairwise method. A value seen k times contributes "
+                   "0 + 1 + ... + (k - 1) = k(k - 1)/2 pairs, the same triangle sum as the nested loop with j > i."),
+]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}
 
