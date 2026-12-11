@@ -3,6 +3,7 @@ from exercises.interview_bank import maker
 
 C = maker("complexity")
 INTRO = "foundations.complexity.algorithms_intro"
+ASYM = "foundations.complexity.asymptotic_notation"
 
 QUESTIONS = [
     C("algorithm_correctness", "conceptual", "beginner",
@@ -47,4 +48,44 @@ Counting predicts; timing confirms. Constant factors still matter when two algor
 """,
       topics=[INTRO, "foundations.python_for_dsa.benchmarking"],
       followups=["When would the algorithm with the worse growth rate be the right choice?"]),
+    C("big_o_omega_theta", "conceptual", "beginner",
+      "Explain the difference between Big-O, Big-Ω and Big-Θ. Is it wrong to say that binary search is O(n)?",
+      """
+All three compare how fast functions grow, ignoring constant factors and small inputs.
+
+- **f = O(g)**: there are constants c > 0 and n0 such that f(n) <= c·g(n) for all n >= n0. An **upper bound**.
+- **f = Ω(g)**: f(n) >= c·g(n) from some n0 on. A **lower bound**.
+- **f = Θ(g)**: both at once. A **tight bound**: f grows at exactly the rate of g.
+
+Example: 3n^2 + 5n + 2 is Θ(n^2), because 3n^2 <= f(n) <= 4n^2 for every n >= 6.
+
+Saying binary search is O(n) is **true but misleading**. Its worst case makes about log2 n + 1 comparisons, and
+log n <= n, so O(n) is a valid upper bound. But it hides the most important fact. The tight statement is
+"Θ(log n) in the worst case", and in an interview you should always give the tightest bound you can justify.
+
+Also keep **cases** separate from **bounds**: the best case of binary search (the middle element is the target) is
+Θ(1), and its worst case is Θ(log n). O does not mean "worst case".
+""",
+      topics=[ASYM],
+      followups=["Give a function that is O(n^2) but not Θ(n^2).",
+                 "What does the limit of f(n)/g(n) tell you about their relationship?"]),
+    C("drop_constants", "analysis", "intermediate",
+      "Simplify each bound and explain your reasoning: O(2n + 10), O(n^2 + n log n), O(n + m) where m is the "
+      "length of a second input, and O(log(n^3)). When do the constants you dropped still matter?",
+      """
+- **O(2n + 10) = O(n).** Constant factors and additive constants are absorbed into the witnesses c and n0:
+  2n + 10 <= 3n for n >= 10.
+- **O(n^2 + n log n) = O(n^2).** The sum rule keeps the larger term; n log n / n^2 = log n / n tends to 0.
+- **O(n + m) stays O(n + m).** n and m are independent, so either may dominate. Dropping one is only allowed if
+  you know, say, m <= n. Graph algorithms are the classic case: Θ(V + E).
+- **O(log(n^3)) = O(log n)**, because log(n^3) = 3 log n. Be careful: (log n)^3 is a genuinely larger class.
+
+**When the constants matter:** whenever two algorithms are in the **same** class (choose the one with the
+smaller constant, which you find by measuring), and whenever inputs are **small**. A cost of 100n is larger than n^2
+until n = 100; the two are equal at n = 100 and n^2 is larger from n = 101. If your inputs never exceed a few dozen
+items, the "worse" quadratic algorithm can be the faster one.
+""",
+      topics=[ASYM],
+      followups=["Is 2^(n+1) = O(2^n)? Is 2^(2n) = O(2^n)?"],
+      practice={"python": "dsa.bigo.crossover"}),
 ]

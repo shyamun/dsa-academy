@@ -2,6 +2,7 @@
 from exercises.question_bank import mcq, multi, numeric, output, tf
 
 INTRO = "foundations.complexity.algorithms_intro"
+ASYM = "foundations.complexity.asymptotic_notation"
 
 QUESTIONS = [
     # ---- What Is an Algorithm? ----
@@ -98,4 +99,85 @@ QUESTIONS = [
            "8 16",
            "6 -> 3 -> 10 -> 5 -> 16 -> 8 -> 4 -> 2 -> 1 is 8 steps; 7 needs 16. The value rises and falls, which is "
            "why proving that this loop always stops is an open problem."),
+    # ---- Big-O, Big-Ω and Big-Θ ----
+    mcq("asym-01", ASYM, "beginner",
+        "What is the tightest growth class of f(n) = 5n^3 + 2n^2 + 7?",
+        ["Θ(n^2)", "Θ(n^3)", "Θ(5n^3)", "Θ(n^3 + n^2)"],
+        1,
+        "Keep the dominant term and drop its coefficient. Θ(5n^3) and Θ(n^3 + n^2) are the same set as Θ(n^3), "
+        "but they are not written in simplest form."),
+    tf("asym-02", ASYM, "beginner",
+       "n = O(n^2).",
+       True,
+       "Big-O is only an upper bound: n <= 1 * n^2 for every n >= 1. It is true but loose; the tight bound is Θ(n)."),
+    tf("asym-03", ASYM, "beginner",
+       "Big-O describes the worst case and Big-Ω describes the best case.",
+       False,
+       "Cases and bounds are independent. Each case (best, average, worst) is a function of n, and each of those "
+       "functions has its own O, Ω and Θ. Linear search has a Θ(1) best case and a Θ(n) worst case."),
+    numeric("asym-04", ASYM, "intermediate",
+            "For f(n) = 3n^2 + 5n + 2 and c = 4, what is the smallest integer n0 such that f(n) <= 4n^2 for every "
+            "n >= n0?",
+            6,
+            "f(n) <= 4n^2 means n^2 - 5n - 2 >= 0. The positive root is (5 + sqrt(33)) / 2, about 5.37, so the "
+            "smallest integer is 6. Check: f(5) = 102 > 100, f(6) = 140 <= 144.",
+            tol=0),
+    multi("asym-05", ASYM, "intermediate",
+          "Which of these statements are true? Select all that apply.",
+          ["2^(n+1) = O(2^n)", "2^(2n) = O(2^n)", "log2(n^2) = O(log n)", "n^2 = O(n log n)"],
+          [0, 2],
+          "2^(n+1) = 2 * 2^n is a constant multiple. 2^(2n) / 2^n = 2^n grows without limit, so 2^(2n) is not O(2^n). "
+          "log2(n^2) = 2 log2 n. n^2 / (n log n) = n / log n grows without limit."),
+    mcq("asym-06", ASYM, "beginner",
+        "Which list is in increasing order of growth?",
+        ["log n, n, n log n, n^2, 2^n", "n, log n, n log n, 2^n, n^2", "log n, n log n, n, n^2, 2^n",
+         "1, n, log n, n^2, n!"],
+        0,
+        "From slowest to fastest: 1, log n, n, n log n, n^2, n^3, 2^n, n!."),
+    output("asym-07", ASYM, "intermediate",
+           "f = lambda n: 3 * n * n + 5 * n + 2\n"
+           "for n in (10, 1000):\n"
+           "    print(round(f(n) / n**2, 3))",
+           "3.52\n3.005",
+           "The ratio tends to the leading coefficient 3: the lower-order terms 5n + 2 fade as n grows. A finite, "
+           "positive limit means f(n) = Θ(n^2)."),
+    numeric("asym-08", ASYM, "intermediate",
+            "Algorithm A makes 100n steps and algorithm B makes n^2 steps. What is the smallest integer n at which B "
+            "makes strictly more steps than A?",
+            101,
+            "n^2 > 100n means n > 100, so the first integer is 101. At n = 100 the two are equal (10000 steps each).",
+            tol=0, verify="next(n for n in range(1, 1000) if n * n > 100 * n)"),
+    mcq("asym-09", ASYM, "intermediate",
+        "Why is the base of the logarithm left out in O(log n)?",
+        ["Because computers always use base 2",
+         "Because logarithms of different bases differ only by a constant factor",
+         "Because log n is so small that its base does not matter",
+         "Because the base is always e in mathematics"],
+        1,
+        "log_a n = log_b n / log_b a, and 1 / log_b a is a constant. Constants are absorbed into c, so every base "
+        "gives the same class."),
+    multi("asym-10", ASYM, "advanced",
+          "A program processes a graph with V vertices and E edges in Θ(V + E) time. Which simplifications are "
+          "valid without knowing anything more about the graph? Select all that apply.",
+          ["Θ(V + E) = Θ(V)", "Θ(V + E) = Θ(max(V, E))", "Θ(V + E) = Θ(E)", "Θ(2V + 3E) = Θ(V + E)"],
+          [1, 3],
+          "With two independent sizes neither term can be dropped: E can be much larger or much smaller than V. "
+          "V + E is always between max(V, E) and 2 max(V, E), and constant multipliers inside are absorbed."),
+    output("asym-11", ASYM, "beginner",
+           "def comparisons(nums, target):\n"
+           "    for count, x in enumerate(nums, start=1):\n"
+           "        if x == target:\n"
+           "            return count\n"
+           "    return len(nums)\n"
+           "nums = list(range(10))\n"
+           "print(comparisons(nums, 0), comparisons(nums, 99))\n"
+           "print(sum(comparisons(nums, t) for t in nums) / len(nums))",
+           "1 10\n5.5",
+           "Best case 1 comparison, worst case n = 10, average (n + 1)/2 = 5.5 over all present targets. The best case "
+           "is Θ(1); the worst and average cases are both Θ(n)."),
+    tf("asym-12", ASYM, "advanced",
+       "For any two cost functions f and g, either f = O(g) or g = O(f).",
+       False,
+       "Some pairs are incomparable. For example n and n^(1 + sin n): for integer n, sin n keeps returning close to "
+       "1 and close to -1, so neither function is eventually bounded by a constant times the other."),
 ]

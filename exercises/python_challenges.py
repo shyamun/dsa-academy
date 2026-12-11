@@ -69,6 +69,57 @@ CHALLENGES: list[dict] = [
                    "n(n - 1)/2 checks in total. Counting j == i would pair 3 with itself for target 6; letting j run "
                    "over every index would count each pair twice. A dictionary of counts solves it in one pass; the "
                    "hashing lessons show how."),
+    # ---- foundations.complexity.asymptotic_notation ----
+    ch("dsa.bigo.smallest_n0", "foundations.complexity.asymptotic_notation", "Find the Big-O threshold n0",
+       "intermediate",
+       "`f` and `g` are functions of a positive integer `n`, and `c` is a positive number. Return the smallest "
+       "`n0` in `1..limit` such that `f(n) <= c * g(n)` holds for **every** `n` from `n0` up to and including "
+       "`limit`. Return `-1` if the inequality fails at `n = limit` itself.\n\n"
+       "Careful: an inequality can hold for a small `n`, fail for a while, and then hold again.",
+       "def smallest_n0(f, g, c, limit):\n    pass",
+       "def smallest_n0(f, g, c, limit):\n"
+       "    n0 = -1\n"
+       "    for n in range(limit, 0, -1):\n"
+       "        if f(n) <= c * g(n):\n"
+       "            n0 = n\n"
+       "        else:\n"
+       "            break\n"
+       "    return n0",
+       tests=[("smallest_n0(lambda n: 3*n*n + 5*n + 2, lambda n: n*n, 4, 1000)", 6),
+              ("smallest_n0(lambda n: 3*n*n + 5*n + 2, lambda n: n*n, 10, 1000)", 1),
+              ("smallest_n0(lambda n: 3*n*n + 5*n + 2, lambda n: n*n, 3, 1000)", -1),
+              ("smallest_n0(lambda n: n*n, lambda n: n*n - 4*n + 5, 2, 100)", 7),
+              ("smallest_n0(lambda n: 100*n, lambda n: n*n, 1, 500)", 100),
+              ("smallest_n0(lambda n: n*n, lambda n: n, 50, 50)", 1),
+              ("smallest_n0(lambda n: n*n, lambda n: n, 50, 51)", -1),
+              ("smallest_n0(lambda n: 7, lambda n: 1, 7, 20)", 1),
+              ("smallest_n0(lambda n: n, lambda n: 1, 1, 1)", 1),
+              ("smallest_n0(lambda n: 100*n, lambda n: n*n, 1, 100)", 100)],
+       hints=["Scanning upwards and returning the first n that works is wrong: try f(n) = n*n, "
+              "g(n) = n*n - 4*n + 5, c = 2, which holds at n = 1, fails at n = 2..6 and holds from 7 on.",
+              "Start at `limit` and walk down while the inequality holds. The last n where it held is n0.",
+              "The inequality is `<=`, not `<`: equality counts."],
+       explanation="Walking down from `limit` finds the longest run of valid n that ends at `limit`; the first "
+                   "failure ends the run. It makes at most `limit` checks. Remember that a check up to a finite "
+                   "limit is only evidence for a Big-O claim: the proof is algebra, such as "
+                   "3n^2 + 5n + 2 <= 4n^2 once n^2 - 5n - 2 >= 0, that is n >= 6."),
+    ch("dsa.bigo.crossover", "foundations.complexity.asymptotic_notation", "When does the quadratic lose?",
+       "beginner",
+       "Algorithm A makes `a * n` steps on an input of size `n`; algorithm B makes `b * n * n` steps. `a` and `b` are "
+       "positive integers. Return the smallest integer `n >= 1` for which B makes **strictly more** steps than A. "
+       "Use integer arithmetic; a loop is allowed but a formula is better.",
+       "def crossover(a, b):\n    pass",
+       "def crossover(a, b):\n"
+       "    # b*n*n > a*n  <=>  b*n > a  <=>  n > a / b  (n >= 1)\n"
+       "    return a // b + 1",
+       tests=[("crossover(100, 1)", 101), ("crossover(100, 3)", 34), ("crossover(6, 2)", 4), ("crossover(5, 10)", 1),
+              ("crossover(1, 1)", 2), ("crossover(1000, 7)", 143), ("crossover(12, 4)", 4), ("crossover(2, 3)", 1)],
+       hints=["Divide both sides of b*n*n > a*n by n (which is positive).",
+              "You need the smallest integer strictly greater than a / b. What happens when b divides a exactly?"],
+       explanation="b n^2 > a n is the same as n > a / b. The smallest integer strictly greater than a / b is "
+                   "a // b + 1, whether or not b divides a. Using ceil(a / b) fails when b divides a, because at "
+                   "n = a / b the two costs are equal, not strictly ordered. However large a is, the quadratic "
+                   "eventually costs more: that is what n^2 not being O(n) means."),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}
