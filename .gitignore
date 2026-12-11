@@ -1,0 +1,6 @@
+# virtual environment and runtime data (database, logs, caches, backups)
+.venv/
+user_data/
+.pytest_cache/
+__pycache__/
+*.pyc

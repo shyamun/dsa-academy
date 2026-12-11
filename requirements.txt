@@ -1,0 +1,10 @@
+# DSA Academy – core dependencies (versions verified with AI & ML Academy on Python 3.15.2, Windows 11)
+# Install:  .venv\Scripts\python.exe -m pip install -r requirements.txt
+PySide6>=6.12.0          # GUI (Qt 6); verified 6.12.0
+numpy>=2.5               # verified 2.5.5
+matplotlib>=3.11         # charts + offline maths rendering (mathtext); verified 3.11.2
+SQLAlchemy>=2.1          # ORM over SQLite; verified 2.1.9
+Pygments>=2.21           # code highlighting in lessons; verified 2.21.0
+Markdown>=3.11           # lesson rendering; verified 3.11.4
+QtAwesome>=1.4           # icons; verified 1.4.2
+pytest>=9.2              # test suite; verified 9.2.0

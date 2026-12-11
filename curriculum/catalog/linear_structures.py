@@ -1,0 +1,52 @@
+from curriculum.schema import domain, module, t
+
+DOMAIN = domain(
+    "linear_structures", "Linear Data Structures",
+    summary="Arrays, strings, hash tables, linked lists, stacks and queues, and the patterns built on them.",
+    icon="mdi6.format-list-numbered", color="#10B981",
+    modules=[
+        module("arrays_strings", "Arrays and Strings", "beginner", [
+            t("arrays", "Arrays and Dynamic Arrays",
+              "Contiguous storage, O(1) indexing, and how a Python list grows when it runs out of room."),
+            t("strings", "Strings",
+              "Immutable strings, building text efficiently with join, and common string manipulations."),
+            t("two_pointers", "Two Pointers",
+              "Moving two indices toward each other or in the same direction to replace a nested loop."),
+            t("sliding_window", "Sliding Window",
+              "Fixed-size and variable-size windows over an array or string in linear time."),
+            t("prefix_sums", "Prefix Sums and Difference Arrays",
+              "Range sums in O(1) after O(n) preprocessing, and range updates with a difference array."),
+            t("matrices", "2-D Arrays and Matrices",
+              "Row-major traversal, spiral and diagonal walks, transposition and rotation."),
+        ], summary="Contiguous sequences and the index tricks that make them fast."),
+        module("hashing", "Hashing", "beginner", [
+            t("hash_tables", "How Hash Tables Work",
+              "Hash functions, collisions, chaining vs open addressing, load factor and resizing."),
+            t("hash_map_patterns", "Hash Map Patterns",
+              "Frequency counting, complement lookups such as two-sum, grouping by key and de-duplication."),
+            t("sets_membership", "Sets and Membership Tests",
+              "Average O(1) membership, set algebra, and when a set beats a list."),
+        ], summary="Constant-time lookup on average, and the problems it turns from O(n²) into O(n)."),
+        module("linked_lists", "Linked Lists", "beginner", [
+            t("singly_linked", "Singly Linked Lists",
+              "Nodes and next pointers: traversal, insertion, deletion and the dummy-head trick."),
+            t("doubly_linked", "Doubly and Circular Linked Lists",
+              "Links in both directions, sentinel nodes and O(1) removal of a known node."),
+            t("fast_slow_pointers", "Fast and Slow Pointers",
+              "Floyd's cycle detection, the middle node and the k-th node from the end."),
+            t("list_manipulation", "Reversing and Merging Lists",
+              "In-place reversal, merging sorted lists and reordering nodes by rewiring pointers."),
+        ], summary="Pointer-based sequences: cheap insertion and deletion, no random access."),
+        module("stacks_queues", "Stacks and Queues", "beginner", [
+            t("stacks", "Stacks",
+              "Last in, first out with a Python list: balanced brackets, expression evaluation and undo."),
+            t("queues", "Queues and Deques",
+              "First in, first out with collections.deque, circular buffers, and why list.pop(0) is O(n)."),
+            t("monotonic_stack", "Monotonic Stacks",
+              "Next greater element, stock span and the largest rectangle in a histogram in O(n).",
+              level="intermediate"),
+            t("monotonic_queue", "Monotonic Queues",
+              "Sliding-window maximum and minimum in O(n) with a deque.", level="intermediate"),
+        ], summary="Restricted-access sequences behind parsing, scheduling and many O(n) tricks."),
+    ],
+)
