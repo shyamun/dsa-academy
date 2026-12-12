@@ -49,8 +49,9 @@ large test exists so that a slow (for example quadratic) answer fails.
 This runs every lesson's Python Implementation block and compares what it prints with the lesson's "Output of this
 program" block. Expected: every line says `MATCH`, and the exit code is 0.
 
-Lessons covered: all twenty-three written so far (`foundations.complexity.*`, `foundations.python_for_dsa.*`,
-`foundations.recursion.*`, `foundations.math_for_dsa.*` and `linear_structures.arrays_strings.*`).
+Lessons covered: all twenty-six written so far (`foundations.complexity.*`, `foundations.python_for_dsa.*`,
+`foundations.recursion.*`, `foundations.math_for_dsa.*`, `linear_structures.arrays_strings.*` and
+`linear_structures.hashing.*`).
 
 Things that may legitimately differ on Windows, and what to do:
 
@@ -115,8 +116,11 @@ formulas (no raw `\(` or `$$` visible), tables have borders and aligned columns,
 | Sliding Window | linear_structures.arrays_strings.sliding_window |
 | Prefix Sums and Difference Arrays | linear_structures.arrays_strings.prefix_sums |
 | 2-D Arrays and Matrices | linear_structures.arrays_strings.matrices |
+| How Hash Tables Work | linear_structures.hashing.hash_tables |
+| Hash Map Patterns | linear_structures.hashing.hash_map_patterns |
+| Sets and Membership Tests | linear_structures.hashing.sets_membership |
 
-- [ ] All twenty-three lessons render correctly (note any formula that shows as raw text, with the lesson and section).
+- [ ] All twenty-six lessons render correctly (note any formula that shows as raw text, with the lesson and section).
 - [ ] The Playground runs each Python Implementation block within the app's 10-second limit.
 
 ## 4. Challenges in the Playground
@@ -267,6 +271,37 @@ Six new lessons (`linear_structures.arrays_strings.*`, listed in step 3), 18 cha
   challenges.
 
 - [ ] Arrays and Strings lessons, challenges, quiz and interview questions behave the same on Windows.
+
+## 11. Hashing module (added after step 10)
+
+Three new lessons (`linear_structures.hashing.*`, listed in step 3), 9 challenges (`dsa.hash.*`, `dsa.hmap.*`,
+`dsa.set.*`), 36 quiz questions (in `exercises/question_bank/linear_structures_q.py`, ids `ht-`, `hm-`, `set-`), 6
+interview questions in a new file (`exercises/interview_bank/hashing_iq.py`, category "Hashing") and one new
+visualisation. Things to check on Windows:
+
+- **`hash_tables` lesson, section 1.** `hash(42) = 42` and `hash(-1) = -2` are CPython rules that hold on every
+  platform. String hashes are randomised per run, so the lesson prints only that equal strings hash equally.
+- **`hash_tables` lesson, section 5 (load factor against probes).** The keys come from a fixed generator, so the
+  measured probe counts should match exactly. If they differ, report the four lines.
+- **`hash_tables` lesson, section 6 (bad hash).** It counts `__eq__` calls inside a real `dict`. The lines are
+  comparisons with wide margins ("at least n(n-1)/4"), because the exact count depends on CPython's probing. If one
+  says `False` on 3.15, report the count (print `BadKey.checks`).
+- **`sets_membership` lesson, section 1.** It counts `__hash__` and `__eq__` calls for set and list membership. The
+  set lines (0 equality checks for misses, 1 per hit) assume distinct integer hashes never share a full hash, which
+  is true in CPython; report the numbers if they differ.
+- **Counting tests in challenges:** `dsa.hash.chained_map` (counts key comparisons with a `_Key` class),
+  `dsa.hmap.*` and `dsa.set.diff_lists`, `dsa.set.common_elements` (count list reads, including `in`, which now
+  counts each element it looks at), `dsa.set.longest_consecutive` (an `int` subclass counts `==` calls, at most 4
+  per value). If a reference solution fails one on 3.15, report the count.
+- **Recursion depth:** `dsa.hash.make_hashable` has a `deep(100)` test, well under the default limit of 1000.
+- **Hash Table visualisation (new):** open **Hash Table: Chaining and Probing** under Linear Structures in
+  **Interactive Visualizations**. Try both modes, several slot counts and inputs, and both themes. In probing mode
+  with 7 slots and input 1, operation 9 (`get(53)`) should walk all 7 slots past a tombstone. The How Hash Tables
+  Work and Sets lessons should show its button, and the hash tables lesson shows it inline under Diagrams.
+- **Quizzes:** a quiz on "Hashing" should offer 36 questions.
+- **Interview Preparation:** "Hashing" should list 6 questions, with practice links to the matching challenges.
+
+- [ ] Hashing lessons, challenges, visualisation, quiz and interview questions behave the same on Windows.
 
 ## Results
 

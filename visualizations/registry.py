@@ -44,6 +44,11 @@ VISUALIZATIONS: tuple[VizSpec, ...] = (
        "fixed-size window sum and the longest run without repeats.",
        "two_pointers:TwoPointersViz", "linear_structures.arrays_strings.two_pointers",
        "linear_structures.arrays_strings.sliding_window"),
+    _v("hash_table", "Hash Table: Chaining and Probing", "Linear Structures",
+       "Run puts, gets and removes on a small hash table and watch each key find its slot, with separate chaining "
+       "or with linear probing and tombstones.",
+       "hash_viz:HashTableViz", "linear_structures.hashing.hash_tables",
+       "linear_structures.hashing.sets_membership"),
 )
 
 _BY_ID = {v.id: v for v in VISUALIZATIONS}

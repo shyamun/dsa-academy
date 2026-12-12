@@ -9,6 +9,7 @@ PS = "linear_structures.arrays_strings.prefix_sums"
 MAT = "linear_structures.arrays_strings.matrices"
 HT = "linear_structures.hashing.hash_tables"
 HM = "linear_structures.hashing.hash_map_patterns"
+SET = "linear_structures.hashing.sets_membership"
 
 QUESTIONS = [
     # ---- Arrays and Dynamic Arrays ----
@@ -855,4 +856,79 @@ QUESTIONS = [
             verify="kept, checks = [], 0\nfor x in [i % 1000 for i in range(2000)]:\n    for y in kept:\n"
                    "        checks += 1\n        if y == x:\n            break\n    else:\n        kept.append(x)\n"
                    "print(checks)"),
+
+    # ---- Sets and Membership Tests ----
+    output("set-01", SET, "beginner",
+           "print(type({}).__name__)",
+           "dict",
+           "Empty braces make an empty dict. An empty set is written set()."),
+    output("set-02", SET, "beginner",
+           'print(len(set("banana")), len({"banana"}))',
+           "3 1",
+           "set(\"banana\") iterates over the string and keeps the distinct letters b, a and n. {\"banana\"} is a set "
+           "holding one string."),
+    output("set-03", SET, "beginner",
+           "a = {1, 2, 3, 4}\nb = {3, 4, 5}\nprint(sorted(a - b), sorted(b - a), sorted(a ^ b))",
+           "[1, 2] [5] [1, 2, 5]",
+           "a - b keeps what is only in a, b - a what is only in b, and a ^ b what is in exactly one of them. "
+           "The results are sorted because a set has no order."),
+    output("set-04", SET, "intermediate",
+           "print({1, 2} <= {1, 2, 3}, {1, 2} < {1, 2}, {1, 2}.isdisjoint({3}))",
+           "True False True",
+           "<= is subset, < is proper subset (a set is not a proper subset of itself), and isdisjoint is True when "
+           "there is no common element."),
+    numeric("set-05", SET, "intermediate",
+            'How many elements does {1, True, 1.0, "1"} have?',
+            2,
+            "1, True and 1.0 are equal and hash the same, so they are one element. The string \"1\" is different.",
+            verify='print(len({1, True, 1.0, "1"}))'),
+    mcq("set-06", SET, "beginner",
+        "Inside a loop that runs n times, the code checks `if x in items`, where items is a list of n values. "
+        "What is the cost of all the checks, and how do you fix it?",
+        ["O(n), nothing to fix",
+         "O(n^2) in the worst case; build set(items) once before the loop to make it O(n) on average",
+         "O(log n) per check, because Python sorts the list",
+         "O(1) per check, because lists are hash tables"],
+        1,
+        "Each `in` on a list may compare with every element, n checks, so n of them cost n^2. A set built once "
+        "answers each check with one hash on average."),
+    numeric("set-07", SET, "intermediate",
+            "A list has 10,000 values and none of your lookups is in it. Counting one operation per comparison or "
+            "hash, how many lookups do you need before building a set first does strictly less work than scanning "
+            "the list each time?",
+            2,
+            "One lookup: list 10,000, set 10,000 + 1. Two lookups: list 20,000, set 10,002. So two.",
+            verify="n = 10000\nq = 1\nwhile not n + q < q * n:\n    q += 1\nprint(q)"),
+    tf("set-08", SET, "beginner",
+       "Iterating over a set of strings gives the same order every time you run the program.",
+       False,
+       "Set order depends on the hashes, and string hashes are randomised for each run. Sort a set before printing "
+       "or comparing it as a sequence."),
+    mcq("set-09", SET, "intermediate",
+        "You want a set of teams, where each team is a set of names and the order of names does not matter. What "
+        "should each team be?",
+        ["A set", "A list", "A frozenset", "A dict"],
+        2,
+        "Elements of a set must be hashable. A set and a list are not; a frozenset is, and it ignores order."),
+    output("set-10", SET, "beginner",
+           "s = {frozenset({1, 2}), frozenset({2, 1})}\nprint(len(s))",
+           "1",
+           "Two frozensets with the same members are equal and hash the same, whatever order they were written in."),
+    mcq("set-11", SET, "intermediate",
+        "To find the longest run of consecutive integers in an unsorted list in O(n), you put the values in a set. "
+        "Why do you only start counting from values x where x - 1 is not in the set?",
+        ["It handles negative numbers",
+         "So each run is walked once from its start, keeping the total work O(n)",
+         "Because sets cannot hold x - 1",
+         "It avoids a KeyError"],
+        1,
+        "Walking up from every value would walk a run of length L about L^2 / 2 times in total. Starting only at "
+        "run starts walks each value once."),
+    multi("set-12", SET, "intermediate",
+          "Which of these are true for a = {1, 2, 3} and b = {3, 4}?",
+          ["len(a | b) == 4", "len(a & b) == 1", "len(a | b) == len(a) + len(b)", "a - b == {1, 2}",
+           "a ^ b == a | b"],
+          [0, 1, 3],
+          "The union has 4 elements because 3 is shared: 3 + 2 - 1. The intersection is {3}. The symmetric "
+          "difference leaves out 3, so it is not the union."),
 ]

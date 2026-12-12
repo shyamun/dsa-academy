@@ -211,12 +211,32 @@ The owner asked for the curriculum to continue at a high standard without asking
   every new challenge against its starter, its wrong answers and at least one other correct solution, then the full
   suite (303 passed, none skipped, 10 min 7 s).
 
+- **Module `linear_structures.hashing` is now complete (3 of 3 lessons):** `hash_tables`, `hash_map_patterns` and
+  `sets_membership`. Each has 3 challenges (9 in all, prefixes `dsa.hash.`, `dsa.hmap.`, `dsa.set.`, with 3 to 4
+  saved wrong answers each), 12 quiz questions (appended to `exercises/question_bank/linear_structures_q.py`, ids
+  `ht-`, `hm-`, `set-`; `st-` was already taken by Strings) and 2 interview questions (new file
+  `exercises/interview_bank/hashing_iq.py`, category `"hashing"`, `H = maker("hashing")`).
+- **Visualisation `hash_table` built** (`visualizations/hash_viz.py`, `HashTableViz`): separate chaining or linear
+  probing with tombstones, one comparison or probe per step, over a deterministic mix of put, get and remove.
+  `tests/test_dsa_visualizations.py::test_hash_table_traces_match_a_dict` checks both traces against a set model for
+  every slot count, length and input, and checks that every live key stays reachable. It is linked from the hash
+  tables lesson (inline under Diagrams) and the sets lesson. Feature 10 is now 6 of 12 built (0.5), app score
+  (10 + 0.5) / 12 = 87.5%, shown as 87%.
+- **New test techniques:** `_Watched.__contains__` now counts each element `in` looks at (used by `dsa.set.*`, so a
+  list-membership answer fails by count before it times out); `_Eq(int)` counts `__eq__` calls with
+  `__hash__ = int.__hash__`, so set lookups are counted through the stored element (`dsa.set.longest_consecutive`);
+  `_Key` counts comparisons inside a learner's own hash map (`dsa.hash.chained_map`).
+- **Timeout-only wrong answers:** still 18; every new O(n^2) wrong answer fails a counting test first.
+- **Lesson facts worth knowing:** the hash tables lesson measures linear-probing probes at four load factors against
+  Knuth's formulas (for example 2.52 against 2.50 probes per hit at 0.75) and counts at least 39,900 equality checks
+  for 400 keys sharing one hash in a real `dict`. The hash map patterns lesson reuses the prefix-sum idea with a
+  first-index map (`longest_balanced`).
+
 ### Next
 
-1. Module `linear_structures.hashing` (hash_tables, hash_map_patterns, sets_membership), then `linked_lists` and
-   `stacks_queues`. `CHECKLIST.md` lists the lessons in order.
-2. The rest of the visualisation target list in `APP_FEATURES.md` as their modules are written (the hash table
-   one next, with `linear_structures.hashing`). Each one built raises feature 10's score by 1/12 of a feature; update
+1. Modules `linear_structures.linked_lists`, then `stacks_queues`. `CHECKLIST.md` lists the lessons in order.
+2. The rest of the visualisation target list in `APP_FEATURES.md` as their modules are written (linked list insert
+   and reverse next, with `linked_lists`). Each one built raises feature 10's score by 1/12 of a feature; update
    `APP_PCT` to match.
 
 ## Verified on 2026-12-11

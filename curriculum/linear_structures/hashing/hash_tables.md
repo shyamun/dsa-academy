@@ -4,7 +4,7 @@ level: beginner
 minutes: 50
 runtime: 0
 prerequisites: linear_structures.arrays_strings.arrays, foundations.python_for_dsa.builtin_costs
-visualizations:
+visualizations: hash_table
 exercises: dsa.hash.chained_map, dsa.hash.probe_ops, dsa.hash.make_hashable
 ---
 
@@ -155,6 +155,10 @@ under random insertion; the full proof is in *The Art of Computer Programming*, 
 checks it empirically instead: at \( \alpha = 0.75 \) it measures 2.52 probes per hit against the formula's 2.50.
 
 ## Diagrams
+
+Step through puts, gets and removes yourself, with chaining or with probing:
+
+[[viz:hash_table|Hash table operations, one comparison or probe per step]]
 
 Separate chaining, 4 buckets, slot = key % 4:
 

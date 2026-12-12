@@ -6311,6 +6311,240 @@ CHALLENGES: list[dict] = [
                "def longest_balanced(bits):\n"
                "    ones = sum(bits)\n"
                "    return 2 * min(ones, len(bits) - ones)")]),
+    # ---- Sets and Membership Tests ----
+    ch("dsa.set.diff_lists", "linear_structures.hashing.sets_membership", "What was added and removed", "beginner",
+       "Given two lists `old` and `new`, return a pair `(added, removed)`:\n\n"
+       "- `added` is the sorted list of distinct values that are in `new` but not in `old`; - `removed` is "
+       "the sorted list of distinct values that are in `old` but not in `new`.\n\n"
+       "For `old = [3, 1, 2, 2]` and `new = [2, 4, 4, 5]` the answer is `([4, 5], [1, 3])`.\n\n"
+       "One test counts the values your code reads from the two lists and allows at most 2 per value.",
+       "def diff_lists(old, new):\n"
+       "    pass",
+       "def diff_lists(old, new):\n"
+       "    a, b = set(old), set(new)                  # one pass over each list\n"
+       "    return sorted(b - a), sorted(a - b)",
+       tests=[("diff_lists([3, 1, 2, 2], [2, 4, 4, 5])", ([4, 5], [1, 3])),
+              ("diff_lists([], [1, 1])", ([1], [])),
+              ("diff_lists([1, 2], [])", ([], [1, 2])),
+              ("diff_lists([1, 2, 3], [3, 2, 1])", ([], [])),
+              ("diff_lists(['b', 'a'], ['c', 'a'])", (['c'], ['b'])),
+              ("diff_lists([5, 5, 5], [5, 6, 6])", ([6], [])),
+              ("few_reads(3000)", True),
+              ("big(200000)", (33333, 66666, [3, 9, 15], [2, 4, 8]))],
+       setup="class _Watched(list):\n"
+             '    """A list that counts the values your code reads, so a test can check how much work it did."""\n'
+             "    reads = 0\n"
+             "    def __getitem__(self, i):\n"
+             "        _Watched.reads += 1 if isinstance(i, int) else len(range(*i.indices(len(self))))\n"
+             "        return list.__getitem__(self, i)\n"
+             "    def __iter__(self):\n"
+             "        for i in range(len(self)):\n"
+             "            yield self[i]\n"
+             "    def __contains__(self, x):\n"
+             "        for i in range(len(self)):\n"
+             "            _Watched.reads += 1\n"
+             "            v = list.__getitem__(self, i)\n"
+             "            if v is x or v == x:\n"
+             "                return True\n"
+             "        return False\n"
+             "\n"
+             "def few_reads(n):\n"
+             "    old = [i * 3 % n for i in range(n)]\n"
+             "    new = [i * 5 % n + n // 2 for i in range(n)]\n"
+             "    _Watched.reads = 0\n"
+             "    added, removed = diff_lists(_Watched(old), _Watched(new))\n"
+             "    ok = added == sorted(set(new) - set(old)) and removed == sorted(set(old) - set(new))\n"
+             "    return ok and _Watched.reads <= 2 * (len(old) + len(new))\n"
+             "def big(n):\n"
+             "    added, removed = diff_lists(list(range(0, n, 2)), list(range(0, n, 3)))\n"
+             "    return len(added), len(removed), added[:3], removed[:3]",
+       hints=["Turn each list into a set; membership in a set is O(1) on average.",
+              "Set difference `b - a` gives the values of `b` that are not in `a`.",
+              "A set has no order, so sort the results."],
+       explanation="Building the two sets reads each value once and removes duplicates. The differences `b "
+                   "- a` and `a - b` then cost O(len(b)) and O(len(a)) average time, because each value is "
+                   "checked with one hash lookup. The whole job is O(n + m) plus the sorting of the "
+                   "answers, instead of the O(n * m) of checking each value with `in` on a list.",
+       wrong=[("checks each value with `in` on the other list",
+               "def diff_lists(old, new):\n"
+               "    added = sorted({x for x in new if x not in old})\n"
+               "    removed = sorted({x for x in old if x not in new})\n"
+               "    return added, removed"),
+              ("swaps added and removed",
+               "def diff_lists(old, new):\n"
+               "    a, b = set(old), set(new)\n"
+               "    return sorted(a - b), sorted(b - a)"),
+              ("uses the symmetric difference for both",
+               "def diff_lists(old, new):\n"
+               "    both = sorted(set(old) ^ set(new))\n"
+               "    return both, both"),
+              ("keeps repeated values",
+               "def diff_lists(old, new):\n"
+               "    a, b = set(old), set(new)\n"
+               "    return sorted(x for x in new if x not in a), sorted(x for x in old if x not in b)")]),
+    ch("dsa.set.common_elements", "linear_structures.hashing.sets_membership", "Values in every list", "beginner",
+       "`lists` is a non-empty list of lists. Return the sorted list of distinct values that appear in "
+       "**every** list.\n\n"
+       "For `lists = [[3, 1, 2, 2], [2, 3, 5], [7, 2, 3, 3]]` the answer is `[2, 3]`.\n\n"
+       "One test counts the values your code reads from the inner lists and allows at most 2 per value.",
+       "def common_elements(lists):\n"
+       "    pass",
+       "def common_elements(lists):\n"
+       "    common = set(lists[0])\n"
+       "    for other in lists[1:]:\n"
+       "        common &= set(other)                   # keep only values also in this list\n"
+       "    return sorted(common)",
+       tests=[("common_elements([[3, 1, 2, 2], [2, 3, 5], [7, 2, 3, 3]])", [2, 3]),
+              ("common_elements([[1, 2, 2]])", [1, 2]),
+              ("common_elements([[1, 1], [2]])", []),
+              ("common_elements([[1, 1], [1]])", [1]),
+              ("common_elements([[1, 2], [2, 3], [3, 4]])", []),
+              ("common_elements([[5, 4], [], [4]])", []),
+              ("common_elements([['x', 'y'], ['y', 'x', 'z'], ['y']])", ['y']),
+              ("few_reads(1500, 4)", True),
+              ("big(100000, 5)", (2620, [0, 40, 60, 120], 199980))],
+       setup="class _Watched(list):\n"
+             '    """A list that counts the values your code reads, so a test can check how much work it did."""\n'
+             "    reads = 0\n"
+             "    def __getitem__(self, i):\n"
+             "        _Watched.reads += 1 if isinstance(i, int) else len(range(*i.indices(len(self))))\n"
+             "        return list.__getitem__(self, i)\n"
+             "    def __iter__(self):\n"
+             "        for i in range(len(self)):\n"
+             "            yield self[i]\n"
+             "    def __contains__(self, x):\n"
+             "        for i in range(len(self)):\n"
+             "            _Watched.reads += 1\n"
+             "            v = list.__getitem__(self, i)\n"
+             "            if v is x or v == x:\n"
+             "                return True\n"
+             "        return False\n"
+             "\n"
+             "def make(n, k):\n"
+             "    return [[(i * (j + 3)) % (2 * n) for i in range(n)] for j in range(k)]\n"
+             "def few_reads(n, k):\n"
+             "    lists = make(n, k)\n"
+             "    watched = [_Watched(x) for x in lists]\n"
+             "    _Watched.reads = 0\n"
+             "    got = common_elements(watched)\n"
+             "    want = set(lists[0])\n"
+             "    for x in lists[1:]:\n"
+             "        want &= set(x)\n"
+             "    return got == sorted(want) and _Watched.reads <= 2 * n * k\n"
+             "def big(n, k):\n"
+             "    got = common_elements(make(n, k))\n"
+             "    return len(got), got[:4], got[-1]",
+       hints=["Start with the set of values in the first list.",
+              "Intersect it with each other list's set: `common &= set(other)`.",
+              "Sets remove repeated values for you; sort at the end."],
+       explanation="The running set holds the values seen in every list so far. Intersecting with each next "
+                   "list's set keeps exactly the values that list also has. Building each set reads each "
+                   "value once, and each intersection costs O(size of the smaller set) on average, so the "
+                   "total is O(total length) plus the final sort. Using sets also means a value repeated "
+                   "inside one list cannot be mistaken for a value that appears in two lists.",
+       wrong=[("checks values of the first list with `in` on every other list",
+               "def common_elements(lists):\n"
+               "    return sorted({x for x in lists[0] if all(x in other for other in lists[1:])})"),
+              ("counts values across all lists, so repeats inside one list count twice",
+               "from collections import Counter\n"
+               "\n"
+               "def common_elements(lists):\n"
+               "    count = Counter(x for lst in lists for x in lst)\n"
+               "    return sorted(x for x, c in count.items() if c == len(lists))"),
+              ("intersects only the first two lists",
+               "def common_elements(lists):\n"
+               "    if len(lists) == 1:\n"
+               "        return sorted(set(lists[0]))\n"
+               "    return sorted(set(lists[0]) & set(lists[1]))"),
+              ("keeps repeated values from the first list",
+               "def common_elements(lists):\n"
+               "    sets = [set(x) for x in lists]\n"
+               "    return sorted(x for x in lists[0] if all(x in s for s in sets))")]),
+    ch("dsa.set.longest_consecutive", "linear_structures.hashing.sets_membership", "Longest run of consecutive numbers", "intermediate",
+       "Return the length of the longest run of consecutive integers that all appear in `nums`, in any "
+       "order. Repeated values count once.\n\n"
+       "For `nums = [100, 4, 200, 1, 3, 2]` the answer is 4 (the run 1, 2, 3, 4).\n\n"
+       "One test counts the equality checks your code makes on the values and allows at most 4 per value, "
+       "so checking membership in a list, or walking up from every value, is too slow.",
+       "def longest_consecutive(nums):\n"
+       "    pass",
+       "def longest_consecutive(nums):\n"
+       "    present = set(nums)\n"
+       "    best = 0\n"
+       "    for x in present:\n"
+       "        if x - 1 not in present:           # only walk up from the start of a run\n"
+       "            y = x\n"
+       "            while y + 1 in present:\n"
+       "                y += 1\n"
+       "            best = max(best, y - x + 1)\n"
+       "    return best",
+       tests=[("longest_consecutive([100, 4, 200, 1, 3, 2])", 4),
+              ("longest_consecutive([0, 3, 7, 2, 5, 8, 4, 6, 0, 1])", 9),
+              ("longest_consecutive([9, 9, 9])", 1),
+              ("longest_consecutive([])", 0),
+              ("longest_consecutive([1, 2, 2, 3])", 3),
+              ("longest_consecutive([-3, -1, -2, 5, 6])", 3),
+              ("longest_consecutive([10, 30, 20])", 1),
+              ("few_checks(2000)", True),
+              ("big(200000)", 100000)],
+       setup="class _Eq(int):\n"
+             '    """An int that counts how often it is compared with ==."""\n'
+             "    checks = 0\n"
+             "    def __eq__(self, other):\n"
+             "        _Eq.checks += 1\n"
+             "        return int(self) == int(other)\n"
+             "    def __ne__(self, other):\n"
+             "        return not self.__eq__(other)\n"
+             "    __hash__ = int.__hash__\n"
+             "def few_checks(n):\n"
+             "    nums = [_Eq(x) for x in range(n, 0, -1)]          # one long run, given backwards\n"
+             "    _Eq.checks = 0\n"
+             "    got = longest_consecutive(nums)\n"
+             "    return got == n and _Eq.checks <= 4 * n\n"
+             "def big(n):\n"
+             "    nums = [(i * 7919) % (n // 2) for i in range(n)] + [10 ** 9 + i for i in range(1000)]\n"
+             "    return longest_consecutive(nums)",
+       hints=["Put the numbers in a set so each membership test is O(1) on average.",
+              "A run starts at x only if x - 1 is not in the set. Walk up from starts only.",
+              "Each number is then visited by at most one walk, so the total work is O(n)."],
+       explanation="After building the set, a value `x` starts a run exactly when `x - 1` is missing. "
+                   "Walking up from each start visits every value of its run once, and values that are not "
+                   "starts never begin a walk, so every value is visited a constant number of times: O(n) "
+                   "average time. Walking up from every value instead costs O(n^2) on a long run, and "
+                   "checking membership in a list costs O(n) per check.",
+       wrong=[("checks membership in the list, O(n) per check",
+               "def longest_consecutive(nums):\n"
+               "    best = 0\n"
+               "    for x in set(nums):\n"
+               "        if x - 1 not in nums:\n"
+               "            y = x\n"
+               "            while y + 1 in nums:\n"
+               "                y += 1\n"
+               "            best = max(best, y - x + 1)\n"
+               "    return best"),
+              ("walks up from every value, O(n^2) on a long run",
+               "def longest_consecutive(nums):\n"
+               "    present = set(nums)\n"
+               "    best = 0\n"
+               "    for x in present:\n"
+               "        y = x\n"
+               "        while y + 1 in present:\n"
+               "            y += 1\n"
+               "        best = max(best, y - x + 1)\n"
+               "    return best"),
+              ("sorts but resets the run at a repeated value",
+               "def longest_consecutive(nums):\n"
+               "    if not nums:\n"
+               "        return 0\n"
+               "    s = sorted(nums)\n"
+               "    best = run = 1\n"
+               "    for a, b in zip(s, s[1:]):\n"
+               "        run = run + 1 if b == a + 1 else 1\n"
+               "        best = max(best, run)\n"
+               "    return best"),
+              ("returns the number of distinct values",
+               "def longest_consecutive(nums):\n"
+               "    return len(set(nums))")]),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}

@@ -20,24 +20,24 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 
 | Status | Topics | Share |
 |---|---|---|
-| Verified | 8 | 8.3 % |
-| Tested | 17 | 17.7 % |
+| Verified | 10 | 10.4 % |
+| Tested | 16 | 16.7 % |
 | Implemented | 0 | 0.0 % |
 | In Progress | 2 | 2.1 % |
-| Not Started | 69 | 71.9 % |
+| Not Started | 68 | 70.8 % |
 
-* Authored lessons: 25 / 96
-* Topics with ≥ 10 quiz questions: 25 / 96 (total questions: 300)
-* Topics with an interactive visualisation: 10
-* Topics with auto-checked Python exercises: 25
-* Topics with interview questions: 32
+* Authored lessons: 26 / 96
+* Topics with ≥ 10 quiz questions: 26 / 96 (total questions: 312)
+* Topics with an interactive visualisation: 12
+* Topics with auto-checked Python exercises: 26
+* Topics with interview questions: 33
 
 ## By domain
 
 | Domain | Topics | Lessons | In progress | Not started | Viz | Exercises | Quiz ≥ 10 |
 |---|---|---|---|---|---|---|---|
 | Foundations | 17 | 17 | 0 | 0 | 6 | 17 | 17 |
-| Linear Data Structures | 17 | 8 | 0 | 9 | 2 | 8 | 8 |
+| Linear Data Structures | 17 | 9 | 0 | 8 | 4 | 9 | 9 |
 | Searching and Sorting | 11 | 0 | 1 | 10 | 1 | 0 | 0 |
 | Trees | 10 | 0 | 1 | 9 | 1 | 0 | 0 |
 | Graphs | 16 | 0 | 0 | 16 | 0 | 0 | 0 |
@@ -103,9 +103,9 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 
 | Topic | Status | Content | Math | Code | Viz | Exercises | Tests | Quiz Qs |
 |---|---|---|---|---|---|---|---|---|
-| How Hash Tables Work | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
+| How Hash Tables Work | Verified | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 12 |
 | Hash Map Patterns | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
-| Sets and Membership Tests | Not Started | — | — | — | — | — | — | 0 |
+| Sets and Membership Tests | Verified | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 12 |
 
 #### Linked Lists
 

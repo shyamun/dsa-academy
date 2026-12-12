@@ -101,3 +101,43 @@ def test_two_pointer_traces_match_brute_force():
             assert all(t["left"] <= t["right"] for t in trace)
             assert [t["left"] for t in trace] == sorted(t["left"] for t in trace)   # left never moves back
     assert set(MODES) == {"pair_sum", "dedup", "fixed_window", "longest_unique"}
+
+
+def test_hash_table_traces_match_a_dict():
+    from visualizations.hash_viz import TOMB, chaining_trace, make_ops, probing_trace
+    for m in range(5, 14):
+        for n in range(4, 17):
+            for seed in range(1, 10):
+                ops = make_ops(n, seed, m)
+                assert len(ops) == n and all(10 <= k <= 99 for _, k in ops)
+                chain, probe = chaining_trace(m, ops), probing_trace(m, ops)
+                model: set[int] = set()
+                for (op, k), c, pr in zip(ops, chain, probe):
+                    present = k in model
+                    if op == "put":
+                        model.add(k)
+                        want = "replaced" if present else "added"
+                    elif op == "get":
+                        want = "found" if present else "missing"
+                    else:
+                        model.discard(k)
+                        want = "removed" if present else "missing"
+                    assert c["result"] == pr["result"] == want
+                    # chaining: every key sits in bucket key % m, and the comparisons are a prefix of the bucket
+                    assert sorted(x for b in c["table"] for x in b) == sorted(model)
+                    assert all(x % m == i for i, b in enumerate(c["table"]) for x in b)
+                    # probing: the path walks forward from the home slot, one slot at a time
+                    path = pr["path"]
+                    assert path[0] == k % m and len(path) <= m
+                    assert all((b - a) % m == 1 for a, b in zip(path, path[1:]))
+                    table = pr["table"]
+                    assert sorted(x for x in table if x is not None and x != TOMB) == sorted(model)
+                    for key in model:                      # every live key is reachable from its home slot
+                        s = key % m
+                        for _ in range(m):
+                            if table[s] == key:
+                                break
+                            assert table[s] is not None
+                            s = (s + 1) % m
+                        assert table[s] == key
+

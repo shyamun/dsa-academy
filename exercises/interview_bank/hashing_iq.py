@@ -4,6 +4,7 @@ from exercises.interview_bank import maker
 H = maker("hashing")
 HT = "linear_structures.hashing.hash_tables"
 HM = "linear_structures.hashing.hash_map_patterns"
+SET = "linear_structures.hashing.sets_membership"
 
 QUESTIONS = [
     H("design_hashmap", "coding", "intermediate",
@@ -106,4 +107,55 @@ This is the prefix-sum trick with a hash map: the same idea finds the longest su
                  "How would you count the balanced runs instead of finding the longest?",
                  "Can you do it with an array instead of a dictionary? What size does it need?"],
       practice={"python": "dsa.hmap.longest_balanced"}),
+    H("longest_consecutive", "coding", "intermediate",
+      "Given an unsorted list of integers, return the length of the longest run of consecutive values, such as "
+      "1, 2, 3, 4. Can you do it in O(n)?",
+      """
+Sorting gives O(n log n). A set gives O(n) on average:
+
+```python
+def longest_consecutive(nums):
+    present = set(nums)
+    best = 0
+    for x in present:
+        if x - 1 not in present:       # x starts a run
+            y = x
+            while y + 1 in present:
+                y += 1
+            best = max(best, y - x + 1)
+    return best
+```
+
+- The check `x - 1 not in present` means a walk starts only at the beginning of a run, so each value is walked over
+  once. Without it, a run of length L is walked about L^2 / 2 times.
+- Iterating over the set, not the list, ignores repeated values.
+- O(n) time on average and O(n) extra space.
+""",
+      topics=[SET],
+      followups=["How would you return the run itself, not just its length?",
+                 "When would the sorting approach be preferable?",
+                 "How would you handle a stream of numbers arriving one at a time?"],
+      practice={"python": "dsa.set.longest_consecutive"}),
+    H("set_or_list", "comparison", "beginner",
+      "When would you convert a list to a set before searching it, and when would you not?",
+      """
+Convert when you will test membership **more than once**. Building a set hashes each of the n values once; after
+that each `in` is O(1) on average, against up to n comparisons on a list. For q lookups that is about n + q work
+instead of q * n.
+
+Keep the list when:
+
+- you only look up once (one scan costs the same as building the set);
+- order matters, or duplicates matter, since a set keeps neither (use `dict.fromkeys` for ordered de-duplication);
+- the values are not hashable, such as lists or dicts;
+- memory is tight, since a set uses several times the memory of a list.
+
+If the list is already sorted and you need range queries or the nearest value, `bisect` gives O(log n) searches
+without extra memory.
+""",
+      topics=[SET],
+      followups=["What does `x in range(10**12)` cost, and why?",
+                 "How would you remove duplicates while keeping order?",
+                 "What happens to set lookups when many values share a hash?"],
+      practice={"python": "dsa.set.diff_lists"}),
 ]
