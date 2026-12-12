@@ -1373,6 +1373,176 @@ CHALLENGES: list[dict] = [
                    "nesting: a `*` is handled deeper, inside term, so it is applied first. Left-to-right order "
                    "comes from the loops. Each token is read once, so the cost is O(length), and the recursion is "
                    "as deep as the parentheses are nested."),
+    ch("dsa.recl.flatten_deep", "foundations.recursion.recursion_limits", "Flatten without recursion",
+       "intermediate",
+       "Write `flatten(items)` that returns the values of a nested list in order, opening only lists (strings and "
+       "tuples stay as single values). This time the nesting can be 100,000 levels deep, far past Python's "
+       "recursion limit, so use a loop with an explicit stack instead of recursion. Do not change `items`, and do "
+       "not raise the recursion limit.",
+       "def flatten(items):\n    pass",
+       "def flatten(items):\n"
+       "    out = []\n"
+       "    stack = [iter(items)]                # one iterator per list we are inside\n"
+       "    while stack:\n"
+       "        for x in stack[-1]:\n"
+       "            if isinstance(x, list):\n"
+       "                stack.append(iter(x))    # go inside; resume this list later\n"
+       "                break\n"
+       "            out.append(x)\n"
+       "        else:\n"
+       "            stack.pop()                  # this list is finished\n"
+       "    return out",
+       tests=[("flatten([1, [2, [3, 4], []], 'ab', (5, 6)])", [1, 2, 3, 4, 'ab', (5, 6)]),
+              ("flatten([])", []), ("flatten([[], [[]], [[], [[]]]])", []),
+              ("flatten([[1, 2], [3, [4, 5]], 6])", [1, 2, 3, 4, 5, 6]),
+              ("unchanged()", [1, [2, [3]]]),
+              ("summary(flatten(deep(100000)))", (100000, 99999, 0)),
+              ("summary(flatten(deep_left(100000)))", (100000, 99999, 0)),
+              ("summary(flatten([[i, [i + 1]] for i in range(0, 300000, 2)]))", (300000, 0, 299999))],
+       setup="import sys as _sys\n"
+             "_sys.setrecursionlimit(1000)\n"
+             "def _blocked(limit):\n"
+             "    raise RuntimeError('raising the recursion limit is not allowed in this exercise')\n"
+             "_sys.setrecursionlimit = _blocked\n"
+             "def deep(n):\n"
+             "    item = []\n"
+             "    for i in range(n):\n"
+             "        item = [i, item]\n"
+             "    return item\n"
+             "def deep_left(n):\n"
+             "    item = []\n"
+             "    for i in range(n - 1, -1, -1):\n"
+             "        item = [item, i]\n"
+             "    return item\n"
+             "def summary(values):\n"
+             "    return len(values), values[0], values[-1]\n"
+             "def unchanged():\n"
+             "    data = [1, [2, [3]]]\n"
+             "    flatten(data)\n"
+             "    return data\n",
+       hints=["Keep a stack of the lists you are inside, and a position in each (an iterator does both).",
+              "When you meet a list, push it and continue from its first item; when a list runs out, pop it and "
+              "carry on with the list below.",
+              "A stack of plain items also works if you push a list's items in reverse order, so that the first "
+              "item is popped first."],
+       explanation="The call stack of the recursive version becomes a list of iterators: each iterator remembers "
+                   "how far through its list we are, exactly what a stack frame remembered. Every value and every "
+                   "list is pushed and popped once, so the time is O(total items) and the extra memory is "
+                   "O(nesting depth). The recursive version fails at a few hundred levels, and pushing items "
+                   "without reversing them returns the values in the wrong order."),
+    ch("dsa.recl.height", "foundations.recursion.recursion_limits", "Height of a deep tree",
+       "intermediate",
+       "A binary tree is `None` (empty) or a tuple `(value, left, right)` whose `left` and `right` are trees. Write "
+       "`height(tree)`, the number of nodes on the longest path from the root down to a leaf: 0 for an empty tree, "
+       "1 for a single node.\n\n"
+       "Some test trees are one long path of 100,000 nodes, so do not use recursion and do not raise the recursion "
+       "limit: keep your own stack of (node, depth) pairs, or process the tree level by level.",
+       "def height(tree):\n    pass",
+       "def height(tree):\n"
+       "    best = 0\n"
+       "    stack = [(tree, 1)]                  # each node with its depth\n"
+       "    while stack:\n"
+       "        node, depth = stack.pop()\n"
+       "        if node is not None:\n"
+       "            best = max(best, depth)\n"
+       "            _, left, right = node\n"
+       "            stack.append((left, depth + 1))\n"
+       "            stack.append((right, depth + 1))\n"
+       "    return best",
+       tests=[("height(None)", 0), ("height(('a', None, None))", 1),
+              ("height(('A', ('B', ('D', None, None), ('E', None, None)), ('C', None, ('F', None, None))))", 3),
+              ("height(full(10))", 10), ("height(path(100000, 'left'))", 100000),
+              ("height(path(100000, 'right'))", 100000), ("height(path(60000, 'zigzag'))", 60000),
+              ("height((1, path(5, 'left'), path(40000, 'right')))", 40001)],
+       setup="import sys as _sys\n"
+             "_sys.setrecursionlimit(1000)\n"
+             "def _blocked(limit):\n"
+             "    raise RuntimeError('raising the recursion limit is not allowed in this exercise')\n"
+             "_sys.setrecursionlimit = _blocked\n"
+             "def full(levels):\n"
+             "    tree = None\n"
+             "    for k in range(levels):\n"
+             "        tree = (k, tree, tree)\n"
+             "    return tree\n"
+             "def path(n, shape):\n"
+             "    tree = None\n"
+             "    for k in range(n):\n"
+             "        go_left = shape == 'left' or (shape == 'zigzag' and k % 2 == 0)\n"
+             "        tree = (k, tree, None) if go_left else (k, None, tree)\n"
+             "    return tree\n",
+       hints=["Push the root with depth 1. When you pop a node, its children get its depth plus one.",
+              "Remember the largest depth of any real node you pop; skip `None` children.",
+              "A queue processed one level at a time also works: count the levels until the queue is empty."],
+       explanation="The recursive one-liner `1 + max(height(left), height(right))` is correct, but on a path of "
+                   "100,000 nodes it needs 100,000 nested calls and raises RecursionError. Carrying the depth with "
+                   "each node on an explicit stack visits every node once, O(n) time, and the stack holds at most "
+                   "about one entry per level plus the waiting siblings. Counting edges instead of nodes gives an "
+                   "answer one too small."),
+    ch("dsa.recl.postorder", "foundations.recursion.recursion_limits", "Post-order without recursion",
+       "advanced",
+       "Using the same trees (`None` or `(value, left, right)`), write `postorder(tree)` that returns the list of "
+       "values in **post-order**: the left subtree, then the right subtree, then the node itself. Do it with a loop "
+       "and an explicit stack (the tests include paths of 50,000 nodes), without raising the recursion limit.\n\n"
+       "This is harder than pre-order, because the node's own value comes *after* the work on its children.",
+       "def postorder(tree):\n    pass",
+       "def postorder(tree):\n"
+       "    out = []\n"
+       "    stack = [(tree, False)]              # (node, children already handled?)\n"
+       "    while stack:\n"
+       "        node, children_done = stack.pop()\n"
+       "        if node is None:\n"
+       "            continue\n"
+       "        value, left, right = node\n"
+       "        if children_done:\n"
+       "            out.append(value)            # the work that came after the recursive calls\n"
+       "        else:\n"
+       "            stack.append((node, True))   # come back to this node after its children\n"
+       "            stack.append((right, False))\n"
+       "            stack.append((left, False))  # pushed last, so handled first\n"
+       "    return out",
+       tests=[("postorder(None)", []), ("postorder(('x', None, None))", ['x']),
+              ("postorder(('A', ('B', ('D', None, None), ('E', None, None)), ('C', None, ('F', None, None))))",
+               ['D', 'E', 'B', 'F', 'C', 'A']),
+              ("matches_reference(12)", True),
+              ("ends(postorder(path(50000, 'left')))", (50000, 0, 49999)),
+              ("ends(postorder(path(50000, 'right')))", (50000, 0, 49999)),
+              ("ends(postorder(path(50000, 'zigzag')))", (50000, 0, 49999)),
+              ("postorder(('r', path(3, 'right'), path(2, 'left')))", [0, 1, 2, 0, 1, 'r'])],
+       setup="import sys as _sys\n"
+             "_sys.setrecursionlimit(1000)\n"
+             "def _blocked(limit):\n"
+             "    raise RuntimeError('raising the recursion limit is not allowed in this exercise')\n"
+             "_sys.setrecursionlimit = _blocked\n"
+             "_counter = [0]\n"
+             "def full(levels):\n"
+             "    if levels == 0:\n"
+             "        return None\n"
+             "    left, right = full(levels - 1), full(levels - 1)\n"
+             "    _counter[0] += 1\n"
+             "    return (_counter[0], left, right)\n"
+             "def reference(node):\n"
+             "    if node is None:\n"
+             "        return []\n"
+             "    return reference(node[1]) + reference(node[2]) + [node[0]]\n"
+             "def matches_reference(levels):\n"
+             "    tree = full(levels)\n"
+             "    return postorder(tree) == reference(tree)\n"
+             "def path(n, shape):\n"
+             "    tree = None\n"
+             "    for k in range(n):\n"
+             "        go_left = shape == 'left' or (shape == 'zigzag' and k % 2 == 0)\n"
+             "        tree = (k, tree, None) if go_left else (k, None, tree)\n"
+             "    return tree\n"
+             "def ends(values):\n"
+             "    return len(values), values[0], values[-1]\n",
+       hints=["Push each node twice: once to expand it, and once, marked as done, to output its value.",
+              "When you expand a node, push (node, True) first, then the right child, then the left child, so the "
+              "left subtree comes off the stack first.",
+              "Another way: collect values in the order node, right, left with a plain stack, then reverse the list."],
+       explanation="A recursive call that has more work to do after its children return is simulated by pushing "
+                   "the node back with a flag before pushing the children. Each node is pushed twice and popped "
+                   "twice, so the time is O(n). Outputting a value the first time a node is popped gives pre-order "
+                   "instead, and pushing the left child before the right one swaps the subtrees."),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}

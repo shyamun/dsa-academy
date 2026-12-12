@@ -4,6 +4,8 @@ from exercises.interview_bank import maker
 BT = maker("backtracking")
 BASICS = "foundations.recursion.recursion_basics"
 PATTERNS = "foundations.recursion.recursion_patterns"
+LIMITS = "foundations.recursion.recursion_limits"
+TREES = maker("trees")
 DP = maker("dp")
 
 QUESTIONS = [
@@ -164,4 +166,90 @@ The alternative is the two-stack (shunting-yard) algorithm, which avoids recursi
        followups=["How would you add unary minus, as in `-(2 + 3)`?",
                   "How would you report a helpful error for `2 + * 3`?"],
        practice={"python": "dsa.recp.evaluate"}),
+    BT("recursion_error_fix", "scenario", "intermediate",
+       "Your recursive function that walks a nested JSON document works in tests, but in production it raises "
+       "`RecursionError: maximum recursion depth exceeded` on some documents. What is happening, and how do you "
+       "fix it properly?",
+       """
+**Cause:** some production documents are nested more deeply than the test data. Each level of nesting costs at least
+one stack frame (more if the code uses generator expressions, lambdas or decorated helpers), and Python's call stack
+is limited to 1000 frames by default. The recursion is correct; the input is just deeper than the stack allows.
+
+**Not the fix:** `sys.setrecursionlimit(100000)`. It moves the failure to a deeper document, changes a global
+setting for the whole process, and can crash the interpreter if deep recursion passes through C code. Tail
+recursion does not help either, because CPython keeps a frame for every call.
+
+**The fix: an explicit stack.** Keep the unfinished work in a list instead of on the call stack.
+
+```python
+def count_values(doc):
+    count, stack = 0, [doc]
+    while stack:
+        x = stack.pop()
+        if isinstance(x, dict):
+            stack.extend(x.values())
+        elif isinstance(x, list):
+            stack.extend(x)
+        else:
+            count += 1
+    return count
+```
+
+Each value is pushed and popped once, so it is O(n) time, and the stack holds O(depth + waiting siblings) entries in
+ordinary memory, limited only by RAM. If the order of the output matters, push children in reverse.
+
+**Also consider:** the input is untrusted, so reject documents above a sensible depth with a clear error, because
+libraries such as `json.dumps` and `copy.deepcopy` recurse too and will fail on the same documents later.
+""",
+       topics=[LIMITS],
+       followups=["How would you keep the output in document order?",
+                  "What would change if you needed to compute something after visiting each sub-document?"],
+       practice={"python": "dsa.recl.flatten_deep"}),
+    TREES("iterative_postorder", "coding", "intermediate",
+          "Write an iterative post-order traversal of a binary tree (left subtree, right subtree, then the node) "
+          "without recursion. Explain how it relates to the recursive version.",
+          """
+The recursive version does its work **after** both recursive calls return:
+
+```python
+def postorder(node, out):
+    if node:
+        postorder(node.left, out)
+        postorder(node.right, out)
+        out.append(node.val)
+```
+
+A frame in the middle of this function remembers "I still have to output my value". The iterative version stores
+that on its own stack as a flag:
+
+```python
+def postorder_iter(root):
+    out, stack = [], [(root, False)]
+    while stack:
+        node, children_done = stack.pop()
+        if node is None:
+            continue
+        if children_done:
+            out.append(node.val)
+        else:
+            stack.append((node, True))      # come back after the children
+            stack.append((node.right, False))
+            stack.append((node.left, False))  # pushed last, popped first
+    return out
+```
+
+Each node is pushed twice and popped twice, so the time is O(n) and the stack holds O(h) entries plus waiting
+siblings, where h is the height. Unlike the recursive version, it works on a tree that has become a path of
+100,000 nodes.
+
+**Alternative:** traverse in the order node, right, left with a plain stack (push left before right), then reverse
+the list. It is shorter but needs the whole output before it can return anything.
+
+The flag trick is general: any recursive function becomes a loop if each stack entry records what the frame would
+have remembered.
+""",
+          topics=[LIMITS],
+          followups=["How would you do an iterative in-order traversal?",
+                     "What is the most space the stack can need for a tree of height h?"],
+          practice={"python": "dsa.recl.postorder"}),
 ]
