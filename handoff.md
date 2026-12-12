@@ -1,6 +1,6 @@
 # Handoff – DSA Academy
 
-Last updated: 2026-12-11. `CLAUDE.md` explains the engine and how to add each kind of content. `CHECKLIST.md` has
+Last updated: 2026-12-12. `CLAUDE.md` explains the engine and how to add each kind of content. `CHECKLIST.md` has
 the task list.
 
 ## Repository
@@ -50,6 +50,41 @@ page and its two source roadmaps, the AI/ML visualisations and figures, `assets/
   sample challenge, so the harness is tested while the bank is empty), `test_gui.py` (every section and every topic
   page opens) and `test_rendering_and_viz.py`. `test_repositories.py` and `test_wheel_guard.py` are unchanged.
 
+## Curriculum work log
+
+### 2026-12-12 (branch `claude/dsa-curriculum-build`, from `claude/complexity-lessons-intro`)
+
+The owner asked for the curriculum to continue at a high standard without asking about each lesson. The
+`claude/complexity-lessons-intro` branch was left untouched; all new work is on `claude/dsa-curriculum-build`.
+
+- **Syllabus reviewed and kept.** The 96-topic outline covers placement preparation well, so it was not restructured
+  (restructuring still needs the owner's word). A gap worth raising with the owner: design problems such as an LRU
+  cache or a rate limiter.
+- **Module `foundations.complexity` is now complete (6 of 6 lessons).** Added `space_complexity.md`,
+  `amortized_analysis.md` and `recurrences.md`, each with 3 coding challenges, 12 quiz questions and 2–3 interview
+  questions (totals now: 16 challenges, 72 quiz questions, 13 interview questions).
+- **Standard raised for these lessons** (keep it for new ones):
+  - Challenges test the complexity, not only the answer. Space challenges measure peak memory with `tracemalloc`
+    (for example, in-place rotation must stay below n bytes extra); time challenges use inputs big enough that a
+    slower approach times out (100,000-deep chains, 300,000 queue operations, n = 10^18).
+  - Every challenge was checked against its starter and against at least one plausible wrong answer (copying instead
+    of rotating, recursive DFS on a deep chain, float log in the master theorem, `<=` in the resize bound, and so on).
+    Each wrong answer fails at least one test.
+  - Expected values in tests come from running the reference solution, never from mental arithmetic.
+  - Derivations are written out exactly (for example, binary-counter flips = 2n − popcount(n)), and every number in
+    the prose matches a printed line of the lesson's own code.
+  - Numbers that depend on the Python version (byte sizes, `sys.getsizeof`) are printed only as comparisons
+    (`True`/`False` or "fewer than"), so the lesson output does not change between 3.13 and 3.15.
+- **Checks run on Linux, Python 3.13:** `tools/dev/mathcheck.py` and `tools/dev/smoke_lessons.py` on each new lesson,
+  then the full test suite: **65 passed, 0 skipped, 0 failed** (Linux, offscreen Qt).
+- **Not checked:** a run on the owner's Windows laptop and a click-through of the new lessons in the real app.
+
+### Next
+
+1. Module `foundations.python_for_dsa` (4 topics), then `foundations.recursion`. `CHECKLIST.md` lists them in order.
+2. First visualisations (open decision 4). Recursion-tree and call-stack views would serve the recurrences and space
+   lessons, which already describe their diagrams in text.
+
 ## Verified on 2026-12-11
 
 - Full suite: **43 passed, 2 skipped**. Two runs took 3 min 43 s and 4 min 16 s on the owner's laptop. Both skips
@@ -59,8 +94,8 @@ page and its two source roadmaps, the AI/ML visualisations and figures, `assets/
 
 ## Open decisions (ask the user)
 
-1. **Syllabus:** `curriculum/catalog/*.py` is a draft (8 domains, 27 modules, 96 topics). Review its order, scope and
-   topic choice before writing lessons.
+1. **Syllabus:** `curriculum/catalog/*.py` (8 domains, 27 modules, 96 topics) was reviewed on 2026-12-12 and kept.
+   The owner has not signed it off; ask before restructuring it.
 2. **Language:** Python only, which the current sandbox runs, or also C++/Java, which needs compilers and a new runner.
 3. **AI & ML features to bring back in DSA form:** an algorithm encyclopedia (complexities and trade-offs), projects,
    resources (free books and courses), and a roadmap (for example, a problem sheet mapped onto topics).

@@ -10,13 +10,15 @@ Read these first:
 3. `handoff.md` – where the code came from, what changed, and the **open decisions to ask the owner about**.
 4. `CURRICULUM_TRACKER.md` – the state of every topic. Generated.
 
-## Current state (2026-12-11)
+## Current state (2026-12-12)
 
 - The engine works. The full test suite passes on Windows 11 with Python 3.15.2 (43 passed, 2 skipped; the skips are
   checks with nothing to run until there are lessons and challenges).
 - The curriculum in `curriculum/catalog/` is a **draft outline** of 8 domains, 27 modules and 96 topics. The owner has
   not reviewed it yet, so ask before you restructure it. Adding lessons for the listed topics is the normal work.
-- There are no lessons, coding challenges, quiz questions, interview questions or visualisations yet.
+- Module `foundations.complexity` is complete: 6 lessons, 16 coding challenges, 72 quiz questions and 13 interview
+  questions. There are no visualisations yet. `handoff.md` ("Curriculum work log") lists the standard new lessons
+  should keep.
 - Code runs in Python only (the sandbox runs Python). C++/Java is an open decision; do not add it unasked.
 
 ## Owner's rules
