@@ -8,6 +8,7 @@ SW = "linear_structures.arrays_strings.sliding_window"
 PS = "linear_structures.arrays_strings.prefix_sums"
 MAT = "linear_structures.arrays_strings.matrices"
 HT = "linear_structures.hashing.hash_tables"
+HM = "linear_structures.hashing.hash_map_patterns"
 
 QUESTIONS = [
     # ---- Arrays and Dynamic Arrays ----
@@ -768,4 +769,90 @@ QUESTIONS = [
             "once more to 2048 (load 0.488).",
             verify="cap, n = 4, 0\nfor _ in range(1000):\n    n += 1\n    if n / cap > 0.75:\n        cap *= 2\n"
                    "print(cap)"),
+
+    # ---- Hash Map Patterns ----
+    output("hm-01", HM, "beginner",
+           'from collections import Counter\nprint(Counter("banana").most_common(1))',
+           "[('a', 3)]",
+           "\"banana\" has 3 a's, 2 n's and 1 b. most_common(1) returns a list with the single most frequent pair."),
+    output("hm-02", HM, "beginner",
+           'print(list(dict.fromkeys("abracadabra")))',
+           "['a', 'b', 'r', 'c', 'd']",
+           "dict.fromkeys keeps the first copy of each key in the order it was first seen, so this removes "
+           "duplicates without losing order."),
+    tf("hm-03", HM, "beginner",
+       'Two strings are anagrams exactly when set(a) == set(b).',
+       False,
+       "A set forgets how many times each letter appears. \"aab\" and \"abb\" have the same set of letters but are "
+       "not anagrams; compare Counter(a) == Counter(b) instead."),
+    mcq("hm-04", HM, "beginner",
+        "In one-pass two-sum, why do you look up `target - x` before storing `x` in the dictionary?",
+        ["Storing first would make the dictionary too large",
+         "Otherwise x could be paired with itself when target = 2 * x",
+         "Dictionary lookups are faster than stores",
+         "It makes the answer come out sorted"],
+        1,
+        "If x is already stored, looking up target - x = x finds the same index, giving a pair of one element. "
+        "Looking first means only earlier values are candidates."),
+    output("hm-05", HM, "intermediate",
+           "first, last = {}, {}\nfor i, x in enumerate([5, 3, 5, 3, 5]):\n    first.setdefault(x, i)\n"
+           "    last[x] = i\nprint(first, last)",
+           "{5: 0, 3: 1} {5: 4, 3: 3}",
+           "setdefault only stores a key the first time, so it keeps first indices. Plain assignment overwrites, so "
+           "it keeps last indices."),
+    mcq("hm-06", HM, "intermediate",
+        "To find the longest run with as many 0s as 1s, you map each running balance to an index. Which index should "
+        "you keep for each balance?",
+        ["The last index where the balance occurred",
+         "The first index where the balance occurred",
+         "The middle index",
+         "Any index, the answer is the same"],
+        1,
+        "For a fixed end, the longest run starts right after the earliest index with the same balance. Overwriting "
+        "with later indices makes runs shorter."),
+    numeric("hm-07", HM, "intermediate",
+            "How many index pairs (i, j) with i < j have abs(nums[i] - nums[j]) == 2 in nums = [2, 2, 2, 4, 4]?",
+            6,
+            "Each of the three 2s pairs with each of the two 4s: 3 * 2 = 6.",
+            verify="nums = [2, 2, 2, 4, 4]\nprint(sum(1 for i in range(5) for j in range(i + 1, 5) "
+                   "if abs(nums[i] - nums[j]) == 2))"),
+    numeric("hm-08", HM, "intermediate",
+            "How many index pairs (i, j) with i < j have nums[i] == nums[j] in nums = [7, 7, 7, 7]?",
+            6,
+            "Four equal values give 4 * 3 / 2 = 6 pairs.",
+            verify="nums = [7, 7, 7, 7]\nprint(sum(1 for i in range(4) for j in range(i + 1, 4) if nums[i] == nums[j]))"),
+    output("hm-09", HM, "beginner",
+           'from collections import defaultdict\ng = defaultdict(list)\nfor w in ["ab", "ba", "abc", "cab", "x"]:\n'
+           '    g[len(w)].append(w)\nprint(dict(g))',
+           "{2: ['ab', 'ba'], 3: ['abc', 'cab'], 1: ['x']}",
+           "defaultdict(list) creates an empty list the first time a key is used. Keys appear in the order they were "
+           "first added."),
+    mcq("hm-10", HM, "intermediate",
+        "You check whether the pattern \"abba\" matches the words \"dog dog dog dog\" with one dictionary from letters "
+        "to words. What goes wrong?",
+        ["Nothing, one dictionary is enough",
+         "It raises KeyError",
+         "It accepts the match, because it never checks that two letters map to different words",
+         "It rejects every input"],
+        2,
+        "a maps to dog and b maps to dog, which one dictionary allows. A one-to-one match also needs a dictionary "
+        "from words back to letters."),
+    multi("hm-11", HM, "intermediate",
+          "Which of these can be used as the grouping key to put anagrams in the same group?",
+          ['"".join(sorted(word))', "sorted(word)", "tuple(sorted(word))", "set(word)", "len(word)"],
+          [0, 2],
+          "The key must be hashable and equal exactly for anagrams. A sorted list is unhashable; a set ignores "
+          "repeated letters; length puts non-anagrams together."),
+    numeric("hm-12", HM, "beginner",
+            "Removing duplicates from 2000 values with `if x not in kept: kept.append(x)`, where the values are 1000 "
+            "distinct numbers each appearing twice (the first 1000 values all distinct), how many equality checks "
+            "does `in` make in total? Count one check per kept value it compares with, and assume none are the same "
+            "object.",
+            1000000,
+            "The first 1000 values each scan the whole kept list: 0 + 1 + ... + 999 = 499,500 checks. Each of the "
+            "second 1000 finds its first copy at position i, after i + 1 checks: 1 + 2 + ... + 1000 = 500,500. "
+            "Total 1,000,000, the number the lesson's program counts.",
+            verify="kept, checks = [], 0\nfor x in [i % 1000 for i in range(2000)]:\n    for y in kept:\n"
+                   "        checks += 1\n        if y == x:\n            break\n    else:\n        kept.append(x)\n"
+                   "print(checks)"),
 ]

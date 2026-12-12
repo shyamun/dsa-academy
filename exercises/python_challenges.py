@@ -6029,6 +6029,288 @@ CHALLENGES: list[dict] = [
                "    if isinstance(value, dict):\n"
                "        return frozenset((k, make_hashable(v)) for k, v in value.items())\n"
                "    return value")]),
+    # ---- Hash Map Patterns ----
+    ch("dsa.hmap.two_sum", "linear_structures.hashing.hash_map_patterns", "Two sum with indices", "beginner",
+       "Return a pair of indices `(i, j)` with `i < j` and `nums[i] + nums[j] == target`, or `None` if "
+       "there is no such pair. If several pairs work, choose the smallest `j`, and for that `j` the "
+       "smallest `i`.\n\n"
+       "For `nums = [2, 7, 11, 15]` and `target = 9` the answer is `(0, 1)`.\n\n"
+       "One test counts the values your code reads from `nums` and allows at most 2 per value.",
+       "def two_sum(nums, target):\n"
+       "    pass",
+       "def two_sum(nums, target):\n"
+       "    first = {}                            # value -> first index where it appeared\n"
+       "    for j, x in enumerate(nums):\n"
+       "        if target - x in first:           # look before storing x, so x is never paired with itself\n"
+       "            return (first[target - x], j)\n"
+       "        if x not in first:\n"
+       "            first[x] = j\n"
+       "    return None",
+       tests=[("two_sum([2, 7, 11, 15], 9)", (0, 1)),
+              ("two_sum([3, 2, 4], 6)", (1, 2)),
+              ("two_sum([3, 3], 6)", (0, 1)),
+              ("two_sum([3], 6)", None),
+              ("two_sum([], 1)", None),
+              ("two_sum([3, 1, 3, 5], 8)", (0, 3)),
+              ("two_sum([2, 3, 1, 4], 5)", (0, 1)),
+              ("two_sum([-4, 10, 7, -1, 0], -5)", (0, 3)),
+              ("two_sum([1, 2, 3], 100)", None),
+              ("few_reads(2000)", True),
+              ("big(200000)", (100000, 199999))],
+       setup="class _Watched(list):\n"
+             '    """A list that counts the values your code reads, so a test can check how much work it did."""\n'
+             "    reads = 0\n"
+             "    def __getitem__(self, i):\n"
+             "        _Watched.reads += 1 if isinstance(i, int) else len(range(*i.indices(len(self))))\n"
+             "        return list.__getitem__(self, i)\n"
+             "    def __iter__(self):\n"
+             "        for i in range(len(self)):\n"
+             "            yield self[i]\n"
+             "\n"
+             "def late_pair(n):\n"
+             "    nums = [2 * i for i in range(n - 1)] + [1]          # only the last value is odd\n"
+             "    return nums, 1 + 2 * (n // 2)\n"
+             "def few_reads(n):\n"
+             "    nums, target = late_pair(n)\n"
+             "    _Watched.reads = 0\n"
+             "    got = two_sum(_Watched(nums), target)\n"
+             "    return got == (n // 2, n - 1) and _Watched.reads <= 2 * n\n"
+             "def big(n):\n"
+             "    nums, target = late_pair(n)\n"
+             "    return two_sum(nums, target)",
+       hints=["For each value x, the value you need is `target - x`. Have you seen it already?",
+              "Keep a dictionary from each value to the first index where it appeared.",
+              "Check the dictionary before you store the current value, so a value is never paired with "
+              "itself."],
+       explanation="Scanning left to right, the first `j` that has a partner is the smallest `j` with an "
+                   "answer. The dictionary maps each earlier value to its first index, so the partner found "
+                   "is the smallest `i` for that `j`. Each value costs one dictionary lookup and at most "
+                   "one store, O(1) on average, so the whole scan is O(n) instead of the O(n^2) of trying "
+                   "every pair. Looking up before storing stops a single value from being used twice.",
+       wrong=[("tries every pair, O(n^2)",
+               "def two_sum(nums, target):\n"
+               "    for j in range(len(nums)):\n"
+               "        for i in range(j):\n"
+               "            if nums[i] + nums[j] == target:\n"
+               "                return (i, j)\n"
+               "    return None"),
+              ("stores the last index of each value, not the first",
+               "def two_sum(nums, target):\n"
+               "    last = {}\n"
+               "    for j, x in enumerate(nums):\n"
+               "        if target - x in last:\n"
+               "            return (last[target - x], j)\n"
+               "        last[x] = j\n"
+               "    return None"),
+              ("stores x before looking, so x can pair with itself",
+               "def two_sum(nums, target):\n"
+               "    first = {}\n"
+               "    for j, x in enumerate(nums):\n"
+               "        if x not in first:\n"
+               "            first[x] = j\n"
+               "        if target - x in first:\n"
+               "            return (first[target - x], j)\n"
+               "    return None"),
+              ("sorts and uses two pointers, so it finds a different pair",
+               "def two_sum(nums, target):\n"
+               "    order = sorted(range(len(nums)), key=lambda i: nums[i])\n"
+               "    lo, hi = 0, len(order) - 1\n"
+               "    while lo < hi:\n"
+               "        s = nums[order[lo]] + nums[order[hi]]\n"
+               "        if s == target:\n"
+               "            return tuple(sorted((order[lo], order[hi])))\n"
+               "        if s < target:\n"
+               "            lo += 1\n"
+               "        else:\n"
+               "            hi -= 1\n"
+               "    return None")]),
+    ch("dsa.hmap.count_pairs_diff", "linear_structures.hashing.hash_map_patterns", "Count pairs with a difference", "intermediate",
+       "Return the number of index pairs `(i, j)` with `i < j` and `abs(nums[i] - nums[j]) == k`, where `k "
+       ">= 0`. Equal values at different indices count as different pairs.\n\n"
+       "For `nums = [1, 5, 3, 4, 2]` and `k = 2` the answer is 3 (the pairs of values 1 and 3, 5 and 3, 4 "
+       "and 2). For `nums = [1, 1, 1]` and `k = 0` it is 3.\n\n"
+       "One test counts the values your code reads from `nums` and allows at most 2 per value.",
+       "def count_pairs_diff(nums, k):\n"
+       "    pass",
+       "from collections import Counter\n"
+       "\n"
+       "def count_pairs_diff(nums, k):\n"
+       "    count = Counter(nums)                 # value -> how many times it appears\n"
+       "    if k == 0:\n"
+       "        return sum(m * (m - 1) // 2 for m in count.values())\n"
+       "    return sum(m * count[x + k] for x, m in count.items() if x + k in count)",
+       tests=[("count_pairs_diff([1, 5, 3, 4, 2], 2)", 3),
+              ("count_pairs_diff([1, 1, 1], 0)", 3),
+              ("count_pairs_diff([1, 1, 3, 3], 2)", 4),
+              ("count_pairs_diff([1, 2, 3, 4, 5], 1)", 4),
+              ("count_pairs_diff([1, 1, 3], 2)", 2),
+              ("count_pairs_diff([7], 0)", 0),
+              ("count_pairs_diff([], 3)", 0),
+              ("count_pairs_diff([-2, 0, 2, 4, 0], 2)", 5),
+              ("count_pairs_diff([5, 5, 5, 5], 0)", 6),
+              ("count_pairs_diff([1, 2, 3], 10)", 0),
+              ("few_reads(1500)", True),
+              ("big(200000)", (19900000, 39800000, 40000))],
+       setup="class _Watched(list):\n"
+             '    """A list that counts the values your code reads, so a test can check how much work it did."""\n'
+             "    reads = 0\n"
+             "    def __getitem__(self, i):\n"
+             "        _Watched.reads += 1 if isinstance(i, int) else len(range(*i.indices(len(self))))\n"
+             "        return list.__getitem__(self, i)\n"
+             "    def __iter__(self):\n"
+             "        for i in range(len(self)):\n"
+             "            yield self[i]\n"
+             "\n"
+             "def values(n):\n"
+             "    return [(i * 7919) % 1000 for i in range(n)]\n"
+             "def few_reads(n):\n"
+             "    nums = values(n)\n"
+             "    _Watched.reads = 0\n"
+             "    got = count_pairs_diff(_Watched(nums), 3)\n"
+             "    from collections import Counter\n"
+             "    c = Counter(nums)\n"
+             "    want = sum(m * c[x + 3] for x, m in c.items())\n"
+             "    return got == want and _Watched.reads <= 2 * n\n"
+             "def big(n):\n"
+             "    nums = values(n)\n"
+             "    return count_pairs_diff(nums, 0), count_pairs_diff(nums, 5), count_pairs_diff(nums, 999)",
+       hints=["Count how many times each value appears first.",
+              "For k > 0, every copy of x pairs with every copy of x + k. Look only upwards, so each pair "
+              "counts once.",
+              "For k = 0, a value that appears m times gives m * (m - 1) / 2 pairs."],
+       explanation="After counting, a pair with difference `k > 0` is one copy of some value `x` and one "
+                   "copy of `x + k`, so there are `count[x] * count[x + k]` of them. Looking only at `x + "
+                   "k`, never `x - k`, counts each pair once. For `k = 0` both values are the same, and `m` "
+                   "copies make `m * (m - 1) / 2` pairs. Counting is one pass and the sum is one pass over "
+                   "the distinct values, O(n) on average.",
+       wrong=[("checks every pair, O(n^2)",
+               "def count_pairs_diff(nums, k):\n"
+               "    n = len(nums)\n"
+               "    return sum(1 for i in range(n) for j in range(i + 1, n) if abs(nums[i] - nums[j]) == k)"),
+              ("looks both up and down, so every pair counts twice",
+               "from collections import Counter\n"
+               "\n"
+               "def count_pairs_diff(nums, k):\n"
+               "    count = Counter(nums)\n"
+               "    if k == 0:\n"
+               "        return sum(m * (m - 1) // 2 for m in count.values())\n"
+               "    return sum(m * (count[x + k] + count[x - k]) for x, m in count.items())"),
+              ("pairs each value with itself when k = 0, m * m",
+               "from collections import Counter\n"
+               "\n"
+               "def count_pairs_diff(nums, k):\n"
+               "    count = Counter(nums)\n"
+               "    if k == 0:\n"
+               "        return sum(m * m for m in count.values())\n"
+               "    return sum(m * count[x + k] for x, m in count.items() if x + k in count)"),
+              ("counts distinct values, so repeats are lost",
+               "def count_pairs_diff(nums, k):\n"
+               "    values = set(nums)\n"
+               "    if k == 0:\n"
+               "        return len(nums) - len(values)\n"
+               "    return sum(1 for x in values if x + k in values)")]),
+    ch("dsa.hmap.longest_balanced", "linear_structures.hashing.hash_map_patterns", "Longest run with equal 0s and 1s", "intermediate",
+       "`bits` is a list of 0s and 1s. Return the length of the longest run of consecutive values that "
+       "holds as many 0s as 1s, or 0 if there is none.\n\n"
+       "For `bits = [0, 1, 1, 0, 1, 1, 1, 0]` the answer is 4 (for example the run `[0, 1, 1, 0]`).\n\n"
+       "One test counts the values your code reads from `bits` and allows at most 2 per value.",
+       "def longest_balanced(bits):\n"
+       "    pass",
+       "def longest_balanced(bits):\n"
+       '    first = {0: -1}               # balance -> first index where it was reached; -1 is "before the list"\n'
+       "    balance = best = 0\n"
+       "    for i, b in enumerate(bits):\n"
+       "        balance += 1 if b == 1 else -1\n"
+       "        if balance in first:\n"
+       "            best = max(best, i - first[balance])\n"
+       "        else:\n"
+       "            first[balance] = i\n"
+       "    return best",
+       tests=[("longest_balanced([0, 1, 1, 0, 1, 1, 1, 0])", 4),
+              ("longest_balanced([0, 1])", 2),
+              ("longest_balanced([1, 1, 1])", 0),
+              ("longest_balanced([])", 0),
+              ("longest_balanced([0, 0, 1, 0, 1, 1, 0, 1])", 8),
+              ("longest_balanced([0, 1, 1, 1, 1, 0])", 2),
+              ("longest_balanced([1, 0, 1, 1, 1, 0, 0])", 6),
+              ("longest_balanced([1, 1, 0, 1, 1, 0, 0, 0, 1])", 8),
+              ("few_reads(3000)", True),
+              ("big(200000)", (187742, 200000, 0))],
+       setup="class _Watched(list):\n"
+             '    """A list that counts the values your code reads, so a test can check how much work it did."""\n'
+             "    reads = 0\n"
+             "    def __getitem__(self, i):\n"
+             "        _Watched.reads += 1 if isinstance(i, int) else len(range(*i.indices(len(self))))\n"
+             "        return list.__getitem__(self, i)\n"
+             "    def __iter__(self):\n"
+             "        for i in range(len(self)):\n"
+             "            yield self[i]\n"
+             "\n"
+             "def pattern(n):\n"
+             "    out, x = [], 12345\n"
+             "    for _ in range(n):\n"
+             "        x = (x * 1103515245 + 12345) % 2 ** 31     # a fixed pseudo-random sequence\n"
+             "        out.append((x >> 16) & 1)\n"
+             "    return out\n"
+             "def few_reads(n):\n"
+             "    bits = pattern(n)\n"
+             "    _Watched.reads = 0\n"
+             "    got = longest_balanced(_Watched(bits))\n"
+             "    first, bal, want = {0: -1}, 0, 0\n"
+             "    for i, b in enumerate(bits):\n"
+             "        bal += 1 if b else -1\n"
+             "        if bal in first:\n"
+             "            want = max(want, i - first[bal])\n"
+             "        else:\n"
+             "            first[bal] = i\n"
+             "    return got == want and _Watched.reads <= 2 * n\n"
+             "def big(n):\n"
+             "    return longest_balanced(pattern(n)), longest_balanced([1, 0] * (n // 2)), longest_balanced([1] * n)",
+       hints=["Count +1 for each 1 and -1 for each 0. A run is balanced when this running balance is the "
+              "same at both of its ends.",
+              "To make the run as long as possible, pair each index with the first index that reached the "
+              "same balance.",
+              "Start the dictionary with balance 0 at index -1, so runs that begin at index 0 are found."],
+       explanation="The running balance (+1 per 1, -1 per 0) after index `i` minus the balance after index "
+                   "`j` is the number of 1s minus 0s in `bits[j+1..i]`, so the run is balanced exactly when "
+                   "the two balances are equal. Storing only the first index of each balance gives the "
+                   "longest run ending at each `i`. The entry `{0: -1}` stands for the empty prefix. One "
+                   "pass with O(1) average dictionary work per value gives O(n) time.",
+       wrong=[("tries every start, O(n^2)",
+               "def longest_balanced(bits):\n"
+               "    best = 0\n"
+               "    for i in range(len(bits)):\n"
+               "        bal = 0\n"
+               "        for j in range(i, len(bits)):\n"
+               "            bal += 1 if bits[j] == 1 else -1\n"
+               "            if bal == 0:\n"
+               "                best = max(best, j - i + 1)\n"
+               "    return best"),
+              ("overwrites with the last index, so runs come out short",
+               "def longest_balanced(bits):\n"
+               "    seen = {0: -1}\n"
+               "    balance = best = 0\n"
+               "    for i, b in enumerate(bits):\n"
+               "        balance += 1 if b == 1 else -1\n"
+               "        if balance in seen:\n"
+               "            best = max(best, i - seen[balance])\n"
+               "        seen[balance] = i\n"
+               "    return best"),
+              ("starts with an empty dictionary, missing runs from index 0",
+               "def longest_balanced(bits):\n"
+               "    first = {}\n"
+               "    balance = best = 0\n"
+               "    for i, b in enumerate(bits):\n"
+               "        balance += 1 if b == 1 else -1\n"
+               "        if balance in first:\n"
+               "            best = max(best, i - first[balance])\n"
+               "        else:\n"
+               "            first[balance] = i\n"
+               "    return best"),
+              ("counts the whole list, 2 * min(zeros, ones)",
+               "def longest_balanced(bits):\n"
+               "    ones = sum(bits)\n"
+               "    return 2 * min(ones, len(bits) - ones)")]),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}

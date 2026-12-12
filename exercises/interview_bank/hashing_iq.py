@@ -3,6 +3,7 @@ from exercises.interview_bank import maker
 
 H = maker("hashing")
 HT = "linear_structures.hashing.hash_tables"
+HM = "linear_structures.hashing.hash_map_patterns"
 
 QUESTIONS = [
     H("design_hashmap", "coding", "intermediate",
@@ -49,4 +50,60 @@ that you later change gives a key that is in the dict but cannot be found, even 
                  "Why does `{1: 'a', True: 'b'}` have only one entry?",
                  "Why does CPython randomise string hashes between runs?"],
       practice={"python": "dsa.hash.make_hashable"}),
+    H("two_sum", "coding", "beginner",
+      "Given a list of integers and a target, return the indices of two different elements that add up to the "
+      "target. Can you do better than checking every pair?",
+      """
+Checking every pair is O(n^2). One pass with a dictionary is O(n) on average:
+
+```python
+def two_sum(nums, target):
+    first = {}                         # value -> first index where it appeared
+    for j, x in enumerate(nums):
+        if target - x in first:        # look up before storing, so x never pairs with itself
+            return first[target - x], j
+        first.setdefault(x, j)
+    return None
+```
+
+- Each value's partner is fixed, `target - x`, so the question "is there a pair" becomes "have I seen the partner".
+- Looking up before storing handles `target = 2 * x` correctly: two equal values at different indices pair, a
+  single value does not.
+- It uses O(n) extra memory. If the list is already sorted, two pointers find a pair with O(1) extra memory.
+""",
+      topics=[HM],
+      followups=["How would you return every pair of values that sums to the target, each pair once?",
+                 "How does the answer change if the list is sorted?",
+                 "How would you count the pairs instead of returning one?"],
+      practice={"python": "dsa.hmap.two_sum"}),
+    H("longest_balanced", "coding", "intermediate",
+      "Given a list of 0s and 1s, find the length of the longest contiguous run with as many 0s as 1s.",
+      """
+Count +1 for each 1 and -1 for each 0. The run between two positions is balanced exactly when the running balance
+is the same at both ends, so remember the **first** index where each balance appeared:
+
+```python
+def longest_balanced(bits):
+    first = {0: -1}                    # the empty prefix has balance 0
+    balance = best = 0
+    for i, b in enumerate(bits):
+        balance += 1 if b else -1
+        if balance in first:
+            best = max(best, i - first[balance])
+        else:
+            first[balance] = i
+    return best
+```
+
+- Keeping the first index, not the last, gives the longest run ending at each position.
+- The `{0: -1}` entry finds runs that start at index 0.
+- O(n) time and O(n) extra space, against O(n^2) for trying every start.
+
+This is the prefix-sum trick with a hash map: the same idea finds the longest subarray with sum `k`.
+""",
+      topics=[HM, "linear_structures.arrays_strings.prefix_sums"],
+      followups=["How would you find the longest subarray whose sum is exactly k?",
+                 "How would you count the balanced runs instead of finding the longest?",
+                 "Can you do it with an array instead of a dictionary? What size does it need?"],
+      practice={"python": "dsa.hmap.longest_balanced"}),
 ]
