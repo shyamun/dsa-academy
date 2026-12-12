@@ -67,3 +67,65 @@ the loop never ends.
                  "What changes if you are not allowed to modify the input?"],
       practice={"python": "dsa.arr.first_missing_positive"}),
 ]
+
+STR = "linear_structures.arrays_strings.strings"
+
+QUESTIONS += [
+    A("string_building", "analysis", "beginner",
+      "What does this function cost for n pieces, and how would you fix it?\n\n"
+      "```python\ndef build(pieces):\n    out = \"\"\n    for p in pieces:\n        out += p\n    return out\n```",
+      """
+Python strings are **immutable**, so `out += p` cannot extend `out` where it stands in general: it builds a new
+string of the combined length and copies both parts into it.
+
+With one-character pieces, step k copies k characters, so the total is 1 + 2 + ... + n = n(n + 1)/2: **O(n^2)**.
+For 1000 pieces that is 500500 copies instead of 1000.
+
+The fix is to collect the parts and join once:
+
+```python
+def build(pieces):
+    return "".join(pieces)
+```
+
+`join` adds up the lengths, allocates the result once and copies each piece once: **O(total length)**.
+
+Worth mentioning: CPython can sometimes grow `out` in place when nothing else refers to it, so the slow version may
+look fine in a quick test. That is an implementation detail, it stops working as soon as another name holds the
+string, and it does not exist in other Python implementations, so do not rely on it.
+""",
+      topics=[STR],
+      followups=["How would you build a string when the parts arrive one at a time from a loop?",
+                 "Why does `\",\".join(fields)` never leave a trailing comma?",
+                 "When would io.StringIO be a better fit than a list and join?"]),
+    A("first_unique_char", "coding", "beginner",
+      "Return the index of the first character in a string that appears exactly once, or -1 if there is none.",
+      """
+**Two passes:** count every character, then find the first one counted once.
+
+```python
+from collections import Counter
+
+def first_unique(s):
+    counts = Counter(s)
+    for i, ch in enumerate(s):
+        if counts[ch] == 1:
+            return i
+    return -1
+```
+
+**Cost:** O(n) time and O(k) memory for k distinct characters. For lowercase letters only, a list of 26 counts
+indexed by `ord(ch) - ord("a")` makes the memory O(1).
+
+**Common wrong versions:**
+
+- `if s.count(ch) == 1` inside the loop rescans the string for every character: O(n^2).
+- `if ch not in s[i + 1:]` only checks the characters after `i`, so in `"aabb"` it wrongly returns 1, and the slice
+  makes it quadratic too.
+- Returning `ch` instead of `i` answers a different question.
+""",
+      topics=[STR],
+      followups=["How would you answer the same question for a stream of characters, one query after each new character?",
+                 "What changes if the string can contain any Unicode character?"],
+      practice={"python": "dsa.str.first_unique"}),
+]

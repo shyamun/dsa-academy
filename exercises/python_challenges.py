@@ -3899,6 +3899,211 @@ CHALLENGES: list[dict] = [
                "        if nums[i] != i + 1:\n"
                "            return i + 1\n"
                "    return max(n, 1)")]),
+    # ---- Strings ----
+    ch("dsa.str.reverse_words", "linear_structures.arrays_strings.strings", "Reverse the words", "beginner",
+       "Return the words of `s` in reverse order, joined by single spaces. A word is a run of characters "
+       "that are not spaces. `s` may have spaces at the start, at the end and several between words; none "
+       "of them appear in the answer.\n\n"
+       'For `" the sky is blue "` the answer is `"blue is sky the"`.',
+       "def reverse_words(s):\n"
+       "    pass",
+       "def reverse_words(s):\n"
+       '    return " ".join(reversed(s.split()))    # split() with no argument drops every run of spaces',
+       tests=[('reverse_words("the sky is blue")', 'blue is sky the'),
+              ('reverse_words("  hello world  ")', 'world hello'),
+              ('reverse_words("a good   example")', 'example good a'),
+              ('reverse_words("one")', 'one'),
+              ('reverse_words("   ")', ''),
+              ('reverse_words("")', ''),
+              ('reverse_words("  Bob    Loves  Alice   ")', 'Alice Loves Bob'),
+              ('reverse_words("ab cd")', 'cd ab'),
+              ('len(reverse_words("word " * 100000))', 499999)],
+       hints=["Split the text into words, reverse the list, and join it back.",
+              "`s.split(' ')` keeps an empty string for every extra space. What does `s.split()` with no "
+              "argument do?"],
+       explanation="`str.split()` with no argument splits on runs of whitespace and ignores whitespace at "
+                   "both ends, so it returns exactly the words. Reversing the list and joining with one "
+                   "space builds the answer in O(n). Reversing the whole string with `s[::-1]` would "
+                   "reverse the letters inside each word too.",
+       wrong=[("splits on single spaces, keeping the empty strings",
+               "def reverse_words(s):\n"
+               '    return " ".join(reversed(s.split(" ")))'),
+              ("reverses the characters instead of the words",
+               "def reverse_words(s):\n"
+               '    return " ".join(s[::-1].split())'),
+              ("strips the ends but keeps the extra spaces between words",
+               "def reverse_words(s):\n"
+               '    return " ".join(reversed(s.strip().split(" ")))')]),
+    ch("dsa.str.compress", "linear_structures.arrays_strings.strings", "Run-length encoding", "beginner",
+       "Compress `s` by replacing each run of the same character with the character and the length of the "
+       'run. `"aaabccdddd"` becomes `"a3b1c2d4"`. If the compressed text is not shorter than `s`, return '
+       "`s` unchanged.\n\n"
+       'A run can be longer than 9, so `"a" * 12` becomes `"a12"`. Build the result with a list and `join`, '
+       "not with `+=` in a loop.",
+       "def compress(s):\n"
+       "    pass",
+       "def compress(s):\n"
+       "    parts, i = [], 0\n"
+       "    while i < len(s):\n"
+       "        j = i\n"
+       "        while j < len(s) and s[j] == s[i]:\n"
+       "            j += 1                     # s[i:j] is one run\n"
+       "        parts.append(s[i] + str(j - i))\n"
+       "        i = j\n"
+       '    out = "".join(parts)\n'
+       "    return out if len(out) < len(s) else s",
+       tests=[('compress("aaabccdddd")', 'a3b1c2d4'),
+              ('compress("abc")', 'abc'),
+              ('compress("")', ''),
+              ('compress("aabb")', 'aabb'),
+              ('compress("aaab")', 'aaab'),
+              ('compress("a" * 12)', 'a12'),
+              ('compress("aabbaaa")', 'a2b2a3'),
+              ('compress("zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz")', 'z36'),
+              ('compress("AAaa")', 'AAaa'),
+              ('len(compress("ab" * 50000 + "c" * 200000))', 200007)],
+       hints=["Walk the string and find where each run ends: the first index whose character differs.",
+              "Remember the last run: it ends at the end of the string, not at a change of character.",
+              "Compare the lengths at the end, and return s when the compressed text is not shorter."],
+       explanation="Two indices mark each run: `i` at its start and `j` just past its end. Each character "
+                   "is looked at a constant number of times, so the loop is O(n), and collecting the parts "
+                   "in a list and joining once avoids copying the growing result on every step. A count of "
+                   "the whole string, such as `s.count(c)`, is wrong because a character can come back "
+                   'later in a separate run, as in `"aabbaaa"`.',
+       wrong=[("counts each character in the whole string, merging separate runs",
+               "def compress(s):\n"
+               "    parts, i = [], 0\n"
+               "    while i < len(s):\n"
+               "        parts.append(s[i] + str(s.count(s[i])))\n"
+               "        j = i\n"
+               "        while j < len(s) and s[j] == s[i]:\n"
+               "            j += 1\n"
+               "        i = j\n"
+               '    out = "".join(parts)\n'
+               "    return out if len(out) < len(s) else s"),
+              ("forgets to add the last run",
+               "def compress(s):\n"
+               "    parts, run = [], 1\n"
+               "    for k in range(1, len(s)):\n"
+               "        if s[k] == s[k - 1]:\n"
+               "            run += 1\n"
+               "        else:\n"
+               "            parts.append(s[k - 1] + str(run))\n"
+               "            run = 1\n"
+               '    out = "".join(parts)\n'
+               "    return out if len(out) < len(s) else s"),
+              ("always returns the compressed text, even when it is longer",
+               "def compress(s):\n"
+               "    parts, i = [], 0\n"
+               "    while i < len(s):\n"
+               "        j = i\n"
+               "        while j < len(s) and s[j] == s[i]:\n"
+               "            j += 1\n"
+               "        parts.append(s[i] + str(j - i))\n"
+               "        i = j\n"
+               '    return "".join(parts)'),
+              ("caps each run at 9, writing only the last digit of longer runs",
+               "def compress(s):\n"
+               "    parts, i = [], 0\n"
+               "    while i < len(s):\n"
+               "        j = i\n"
+               "        while j < len(s) and s[j] == s[i]:\n"
+               "            j += 1\n"
+               "        parts.append(s[i] + str((j - i) % 10))\n"
+               "        i = j\n"
+               '    out = "".join(parts)\n'
+               "    return out if len(out) < len(s) else s")]),
+    ch("dsa.str.first_unique", "linear_structures.arrays_strings.strings", "First character that appears once", "intermediate",
+       "Return the index of the first character in `s` that appears exactly once in `s`, or -1 if there is "
+       'none. For `"loveleetcode"` the answer is 2 (the `v`), and for `"aabb"` it is -1.\n\n'
+       "Use O(n) time. One test counts the characters your code scans with `s.count`, `s.find`, `s.index`, "
+       "`in` on the string or slicing, and allows at most 4 per character.",
+       "def first_unique(s):\n"
+       "    pass",
+       "from collections import Counter\n"
+       "\n"
+       "def first_unique(s):\n"
+       "    counts = Counter(s)            # one pass to count every character\n"
+       "    for i, ch in enumerate(s):     # a second pass finds the first one counted once\n"
+       "        if counts[ch] == 1:\n"
+       "            return i\n"
+       "    return -1",
+       tests=[('first_unique("leetcode")', 0),
+              ('first_unique("loveleetcode")', 2),
+              ('first_unique("aabb")', -1),
+              ('first_unique("")', -1),
+              ('first_unique("z")', 0),
+              ('first_unique("abcabd")', 2),
+              ('first_unique("aA")', 0),
+              ('first_unique("xxyzz")', 2),
+              ("few_scans(20000)", True),
+              ("first_unique(big(300000))", 300000)],
+       setup="class _Watched(str):\n"
+             '    """A string that counts the characters scanned by count, find, index, in and slicing."""\n'
+             "    scanned = 0\n"
+             "    def _add(self):\n"
+             "        _Watched.scanned += len(self)\n"
+             "    def count(self, *a):\n"
+             "        self._add(); return str.count(self, *a)\n"
+             "    def find(self, *a):\n"
+             "        self._add(); return str.find(self, *a)\n"
+             "    def rfind(self, *a):\n"
+             "        self._add(); return str.rfind(self, *a)\n"
+             "    def index(self, *a):\n"
+             "        self._add(); return str.index(self, *a)\n"
+             "    def rindex(self, *a):\n"
+             "        self._add(); return str.rindex(self, *a)\n"
+             "    def __contains__(self, x):\n"
+             "        self._add(); return str.__contains__(self, x)\n"
+             "    def __getitem__(self, k):\n"
+             "        if isinstance(k, slice):\n"
+             "            self._add()\n"
+             "        return str.__getitem__(self, k)\n"
+             "def big(n):\n"
+             '    """n characters where every letter repeats, except one \'Z\' near the end."""\n'
+             '    letters = "abcdefghijklmnopqrstuvwxy"\n'
+             '    body = "".join(letters[(i * 7) % 25] for i in range(n))\n'
+             '    return body + "Z" + body[:50]\n'
+             "def few_scans(n):\n"
+             "    s = big(n)\n"
+             "    _Watched.scanned = 0\n"
+             "    got = first_unique(_Watched(s))\n"
+             "    return got == n and _Watched.scanned <= 4 * len(s)",
+       hints=["Calling s.count(ch) for each character is O(n) per call, so O(n^2) in all.",
+              "Count every character once first, with a dict or collections.Counter.",
+              "Then walk s again from the start and return the first index whose character was counted "
+              "once."],
+       explanation="Two passes: the first counts each character with a `Counter` (O(n)), the second returns "
+                   "the first index whose count is 1 (O(n)). The counts take O(k) memory for k distinct "
+                   "characters. Calling `s.count(ch)` or testing `ch in s[i + 1:]` inside the loop rescans "
+                   "the string for every character, which is O(n^2).",
+       wrong=[("calls s.count for every character, O(n^2)",
+               "def first_unique(s):\n"
+               "    for i, ch in enumerate(s):\n"
+               "        if s.count(ch) == 1:\n"
+               "            return i\n"
+               "    return -1"),
+              ("checks only the characters after i, not those before",
+               "def first_unique(s):\n"
+               "    for i, ch in enumerate(s):\n"
+               "        if ch not in s[i + 1:]:\n"
+               "            return i\n"
+               "    return -1"),
+              ("returns the character instead of its index",
+               "from collections import Counter\n"
+               "\n"
+               "def first_unique(s):\n"
+               "    counts = Counter(s)\n"
+               "    for ch in s:\n"
+               "        if counts[ch] == 1:\n"
+               "            return ch\n"
+               "    return -1"),
+              ("returns the first character that differs from its neighbours",
+               "def first_unique(s):\n"
+               "    for i, ch in enumerate(s):\n"
+               "        if (i == 0 or s[i - 1] != ch) and (i == len(s) - 1 or s[i + 1] != ch):\n"
+               "            return i\n"
+               "    return -1")]),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}

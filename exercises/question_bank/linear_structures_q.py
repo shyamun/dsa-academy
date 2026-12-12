@@ -2,6 +2,7 @@
 from exercises.question_bank import mcq, multi, numeric, output, tf
 
 ARR = "linear_structures.arrays_strings.arrays"
+STR = "linear_structures.arrays_strings.strings"
 
 QUESTIONS = [
     # ---- Arrays and Dynamic Arrays ----
@@ -110,4 +111,97 @@ QUESTIONS = [
         2,
         "Each answer is (product of everything left of i) times (product of everything right of i). Two passes with "
         "a running product build both. The nested loop is O(n^2), and division is not allowed and fails on zeros."),
+
+    # ---- Strings ----
+    output("st-01", STR, "beginner",
+           "s = \"hello\"\n"
+           "t = s.upper()\n"
+           "s.replace(\"l\", \"L\")\n"
+           "print(s, t)",
+           "hello HELLO",
+           "Strings are immutable. `upper` and `replace` return new strings; the result of `replace` was thrown "
+           "away, so `s` is still `hello`."),
+    output("st-02", STR, "beginner",
+           "line = \" a  b \"\n"
+           "print(line.split())\n"
+           "print(line.split(\" \"))",
+           "['a', 'b']\n['', 'a', '', 'b', '']",
+           "`split()` with no argument splits on runs of whitespace and ignores the ends. `split(\" \")` splits at "
+           "every single space, so each extra space leaves an empty string."),
+    numeric("st-03", STR, "intermediate",
+            "A loop appends 200 one-character pieces to a string with `s = s + piece`. If every `+` builds a new "
+            "string and copies all of its characters, how many characters are copied in total?",
+            20100,
+            "The k-th step builds a string of length k, so the copies are 1 + 2 + ... + 200 = 200 * 201 / 2 = 20100. "
+            "`\"\".join(pieces)` copies 200.",
+            verify="print(sum(range(1, 201)))"),
+    numeric("st-04", STR, "beginner",
+            "How many non-empty substrings does a string of length 8 have?",
+            36,
+            "Choose a start i and an end j with 0 <= i < j <= 8: 8 + 7 + ... + 1 = 8 * 9 / 2 = 36.",
+            verify="s = 'abcdefgh'\nprint(len([s[i:j] for i in range(8) for j in range(i + 1, 9)]))"),
+    output("st-05", STR, "beginner",
+           "counts = [0] * 26\n"
+           "for ch in \"mississippi\":\n"
+           "    counts[ord(ch) - ord(\"a\")] += 1\n"
+           "print(counts[ord(\"s\") - ord(\"a\")], counts[ord(\"p\") - ord(\"a\")])",
+           "4 2",
+           "`ord(ch) - ord(\"a\")` maps each lowercase letter to 0..25. \"mississippi\" has four s's and two p's."),
+    mcq("st-06", STR, "beginner",
+        "What does `sorted([\"banana\", \"Cherry\", \"apple\"])` return?",
+        ["['apple', 'banana', 'Cherry']", "['Cherry', 'apple', 'banana']", "['banana', 'Cherry', 'apple']",
+         "['apple', 'Cherry', 'banana']"],
+        1,
+        "Strings compare by code point, and every capital letter has a smaller code point than every small letter, "
+        "so `Cherry` comes first. Use `key=str.lower` to ignore case."),
+    tf("st-07", STR, "intermediate",
+       "`len(\"café\")` and `len(\"café\".encode(\"utf-8\"))` are equal.",
+       False,
+       "`len` of a str counts code points: 4. In UTF-8 the `é` takes two bytes, so the encoded form has 5."),
+    output("st-08", STR, "intermediate",
+           "a = \"\\u00e9\"\n"
+           "b = \"e\\u0301\"\n"
+           "print(len(a), len(b), a == b)",
+           "1 2 False",
+           "Both display as é, but `a` is one precomposed code point and `b` is `e` followed by a combining accent. "
+           "They compare unequal until both are normalised, for example with `unicodedata.normalize(\"NFC\", ...)`."),
+    mcq("st-09", STR, "beginner",
+        "`\"data\".find(\"z\")` and `\"data\".index(\"z\")` both look for a missing substring. What happens?",
+        ["Both return -1", "find returns -1 and index raises ValueError", "Both raise ValueError",
+         "find returns None and index returns -1"],
+        1,
+        "`find` reports a miss with -1; `index` raises `ValueError`. Use `find` when a miss is normal, `index` "
+        "when it is an error."),
+    multi("st-10", STR, "intermediate",
+          "Which of these find the first character that appears once in a string of length n in O(n) time? Choose "
+          "all that apply.",
+          ["Count with a Counter, then scan s for the first character with count 1",
+           "For each index i, return i if `s.count(s[i]) == 1`",
+           "Count with a 26-slot list (lowercase letters only), then scan s again",
+           "Sort the characters and look for one that differs from both neighbours"],
+          [0, 2],
+          "Counting once and scanning once is O(n) with either a Counter or a fixed list. Calling `count` inside the "
+          "loop is O(n^2). Sorting is O(n log n) and also loses the original positions."),
+    output("st-11", STR, "intermediate",
+           "def compress(s):\n"
+           "    parts, i = [], 0\n"
+           "    while i < len(s):\n"
+           "        j = i\n"
+           "        while j < len(s) and s[j] == s[i]:\n"
+           "            j += 1\n"
+           "        parts.append(s[i] + str(j - i))\n"
+           "        i = j\n"
+           "    return \"\".join(parts)\n"
+           "\n"
+           "print(compress(\"aabbbaz\"))",
+           "a2b3a1z1",
+           "Each run is encoded separately, so the `a` after the b's starts a new run of length 1. The whole-string "
+           "count of `a` (3) would be wrong here."),
+    mcq("st-12", STR, "advanced",
+        "A recursive palindrome check is written as `return s[0] == s[-1] and is_pal(s[1:-1])`. What is its total "
+        "running time for a string of length n?",
+        ["O(n)", "O(n log n)", "O(n^2)", "O(2^n)"],
+        2,
+        "Each call makes the slice `s[1:-1]`, which copies about n - 2 characters, then n - 4, and so on: about "
+        "n^2 / 4 copies in all. Passing two indices instead of slicing makes it O(n)."),
 ]
