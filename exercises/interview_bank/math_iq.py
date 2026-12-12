@@ -3,6 +3,7 @@ from exercises.interview_bank import maker
 
 M = maker("math")
 NT = "foundations.math_for_dsa.number_theory"
+MOD = "foundations.math_for_dsa.modular_arithmetic"
 
 QUESTIONS = [
     M("gcd_lcm", "coding", "beginner",
@@ -85,4 +86,77 @@ sieve handles ranges too large to hold at once.
       followups=["Why is the sieve O(n log log n) and not O(n log n)?",
                  "How would you factorise every number up to n quickly?"],
       practice={"python": "dsa.nt.prime_counts"}),
+    M("power_mod", "coding", "intermediate",
+      "Implement `power_mod(a, n, m)` = a^n mod m without `pow` or `**`, for n up to 10^18. What does it cost, and "
+      "what edge cases matter?",
+      """
+**Repeated squaring.** Read n in binary from the lowest digit. Keep `base` = a^(2^i) mod m by squaring it each
+step, and multiply it into the result when digit i is 1:
+
+```python
+def power_mod(a, n, m):
+    result, base = 1 % m, a % m
+    while n > 0:
+        if n & 1:
+            result = result * base % m
+        base = base * base % m
+        n >>= 1
+    return result
+```
+
+**Cost:** one squaring per binary digit and one more multiplication per 1 digit, so at most 2 * floor(log2 n) + 2
+multiplications: O(log n), about 120 for n = 10^18. Reducing after every multiplication keeps each number below m
+squared.
+
+**Edge cases:**
+
+- `m = 1`: every answer is 0, so start from `1 % m`, not 1.
+- `n = 0`: the loop does nothing and returns 1 % m.
+- `a >= m`: reduce `a % m` first.
+- In C++ or Java, `result * base` can overflow 64 bits when m is above about 3 * 10^9; Python integers do not
+  overflow.
+
+**Recursive version:** compute `half = power_mod(a, n // 2, m)` **once**, then return `half * half % m`, times a
+when n is odd. Calling it twice makes O(n) calls.
+""",
+      topics=[MOD],
+      followups=["How would you compute the inverse of a modulo a prime p with this function?",
+                 "Why does `a ** n % m` fail for n = 10^18?"],
+      practice={"python": "dsa.mod.power_mod"}),
+    M("mod_inverse", "conceptual", "intermediate",
+      "What is a modular inverse? When does it exist, and how do you compute it for a modulus that is not prime?",
+      """
+**Definition:** the inverse of a modulo m is the x in [0, m) with a * x % m == 1. Dividing by a modulo m means
+multiplying by it, because ordinary division does not respect remainders.
+
+**When it exists:** exactly when gcd(a, m) = 1. If the gcd is d > 1, then a*x + m*y is always a multiple of d, so
+a*x can never be 1 modulo m. Example: 2 has no inverse modulo 4, since 2x is always even; 3 has inverse 7 modulo
+10.
+
+**How, for any m: the extended Euclidean algorithm.** It returns x, y with a*x + m*y = gcd(a, m). If the gcd is 1,
+x mod m is the inverse:
+
+```python
+def mod_inverse(a, m):
+    old_r, r = a % m, m
+    old_x, x = 1, 0
+    while r:
+        q = old_r // r
+        old_r, r = r, old_r - q * r
+        old_x, x = x, old_x - q * x
+    return old_x % m if old_r == 1 else -1
+```
+
+The invariant is that each remainder r equals x * a modulo m. It takes O(log m) steps, like Euclid. The final
+`% m` matters, because x can be negative.
+
+**When m is prime:** Fermat's little theorem gives a^(m-1) = 1, so the inverse is `pow(a, m - 2, m)`. That is
+wrong for composite m: for a = 3, m = 10 it gives 1, not 7.
+
+**In Python 3.8+:** `pow(a, -1, m)` returns the inverse and raises ValueError when there is none.
+""",
+      topics=[MOD, NT],
+      followups=["Why do contest problems usually use a prime modulus such as 10^9 + 7?",
+                 "How would you compute n choose k modulo a prime for many queries?"],
+      practice={"python": "dsa.mod.inverse"}),
 ]

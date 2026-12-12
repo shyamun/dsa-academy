@@ -2,6 +2,7 @@
 from exercises.question_bank import mcq, multi, numeric, output, tf
 
 NT = "foundations.math_for_dsa.number_theory"
+MOD = "foundations.math_for_dsa.modular_arithmetic"
 
 QUESTIONS = [
     # ---- GCD, LCM and Primes ----
@@ -96,4 +97,88 @@ QUESTIONS = [
           [2, 4],
           "0 and 1 are not prime by definition. 91 = 7 * 13 and 221 = 13 * 17. 2 is the only even prime, and 97 has "
           "no divisor up to its square root (2, 3, 5 and 7 all fail)."),
+    # ---- Modular Arithmetic ----
+    output("ma-01", MOD, "beginner",
+           "print(-7 % 3, -7 // 3)",
+           "2 -3",
+           "Python's `//` rounds down, so -7 // 3 is -3, and the remainder is chosen so that (-7 // 3) * 3 + (-7 % 3) "
+           "equals -7: that is 2. C and Java round towards zero and would give -2 and -1."),
+    tf("ma-02", MOD, "beginner",
+       "(a * b) % m always equals ((a % m) * (b % m)) % m for whole numbers a, b and m >= 1.",
+       True,
+       "Writing a = q1*m + r1 and b = q2*m + r2, the product is a multiple of m plus r1*r2. So multiplication, like "
+       "addition and subtraction, can be reduced modulo m at every step."),
+    mcq("ma-03", MOD, "intermediate",
+        "Why is `(a // b) % m` not a correct way to divide modulo m after a has already been reduced modulo m?",
+        ["Because // rounds the wrong way for negative numbers",
+         "Because division does not respect remainders; you must multiply by the inverse of b instead",
+         "Because b must be reduced modulo m first",
+         "Because % binds tighter than //"],
+        1,
+        "Remainders survive +, - and *, but not division. For example 10 / 4 modulo 7 is 6, since 4 * 6 = 24 and "
+        "24 % 7 = 3 = 10 % 7, but (10 % 7) // 4 is 0. Division by b means multiplying by b's modular inverse."),
+    numeric("ma-04", MOD, "intermediate",
+            "How many multiplications does repeated squaring make for a^45 (45 = 101101 in binary), counting one "
+            "squaring per binary digit and one extra multiplication per 1 digit?",
+            10,
+            "45 has 6 binary digits, so 6 squarings, and 4 of the digits are 1, so 4 extra multiplications: 10 in "
+            "total, against 45 for multiplying by a one step at a time.",
+            verify="n = 45\nprint(n.bit_length() + bin(n).count('1'))"),
+    output("ma-05", MOD, "beginner",
+           "print(pow(3, 13, 7))",
+           "3",
+           "pow with three arguments computes 3^13 modulo 7 by repeated squaring. 3^6 is 1 modulo 7 (Fermat, since "
+           "7 is prime), so 3^13 = (3^6)^2 * 3 leaves 3."),
+    mcq("ma-06", MOD, "beginner",
+        "Which number has no inverse modulo 15?",
+        ["2", "4", "6", "7"],
+        2,
+        "An inverse exists exactly when gcd(a, 15) = 1. gcd(6, 15) = 3, so 6x is always a multiple of 3 modulo 15 and "
+        "can never be 1. 2, 4 and 7 share no factor with 15."),
+    numeric("ma-07", MOD, "intermediate",
+            "What is the inverse of 5 modulo 11, as a number from 0 to 10?",
+            9,
+            "5 * 9 = 45 = 4 * 11 + 1. Since 11 is prime, Fermat also gives it as 5^9 modulo 11.",
+            verify="print(pow(5, -1, 11))"),
+    mcq("ma-08", MOD, "intermediate",
+        "`pow(a, m - 2, m)` gives the inverse of a modulo m when...",
+        ["m is any number greater than 2",
+         "m is prime and m does not divide a",
+         "a is prime",
+         "a and m are both odd"],
+        1,
+        "Fermat's little theorem says a^(p-1) is 1 modulo a prime p that does not divide a, so a * a^(p-2) is 1. For "
+        "a composite m this fails: for a = 3 and m = 10 it gives 3^8 modulo 10 = 1, but the inverse of 3 is 7."),
+    tf("ma-09", MOD, "advanced",
+       "If pow(a, n - 1, n) == 1 for every a that shares no factor with n, then n is prime.",
+       False,
+       "Carmichael numbers break this. 561 = 3 * 11 * 17 passes for every one of the 320 bases that share no factor "
+       "with it. Miller-Rabin adds a check on the square roots of 1 that Carmichael numbers fail."),
+    mcq("ma-10", MOD, "intermediate",
+        "You need to count pairs i < j with (nums[i] + nums[j]) % k == 0 for 200,000 numbers. Which approach is "
+        "O(n + k)?",
+        ["Sort the list, then use two pointers",
+         "Check every pair",
+         "Count remainders while scanning; each number pairs with the count of remainder (k - r) % k seen so far",
+         "Use binary search for k - nums[i]"],
+        2,
+        "Divisibility of a sum depends only on the remainders. Scanning once and keeping a count of each remainder "
+        "lets each number add the number of earlier partners in O(1). Checking every pair is O(n^2), and the "
+        "sorting approaches look for one exact sum, not every multiple of k."),
+    numeric("ma-11", MOD, "beginner",
+            "What is 10! modulo 13, reducing after every multiplication?",
+            6,
+            "Reducing at every step gives the same remainder as computing 10! = 3628800 and reducing once: 3628800 = "
+            "279138 * 13 + 6.",
+            verify="r = 1\nfor k in range(1, 11):\n    r = r * k % 13\nprint(r)"),
+    multi("ma-12", MOD, "intermediate",
+          "Which of these are good reasons to ask for an answer modulo 10^9 + 7?",
+          ["The true answer may have thousands of digits",
+           "10^9 + 7 is prime, so every non-zero remainder has an inverse",
+           "The product of two remainders fits in a 64-bit integer",
+           "Every answer modulo 10^9 + 7 is even"],
+          [0, 1, 2],
+          "Reducing keeps numbers small and comparable, primality makes division possible through inverses, and "
+          "(10^9 + 7)^2 is below 2^63, so other languages can multiply two remainders without overflow. Remainders "
+          "can be odd or even."),
 ]

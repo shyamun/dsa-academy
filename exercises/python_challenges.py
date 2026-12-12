@@ -2745,6 +2745,308 @@ CHALLENGES: list[dict] = [
                "    if n > 1:\n"
                "        factors.append(n)\n"
                "    return factors")]),
+    # ---- Modular Arithmetic ----
+    ch("dsa.mod.power_mod", "foundations.math_for_dsa.modular_arithmetic", "Fast modular power", "beginner",
+       "Write `power_mod(a, n, m)` that returns `a` to the power `n`, modulo `m`, for whole numbers `a >= "
+       "0`, `n >= 0` and `m >= 1`. Treat `0` to the power `0` as 1, so `power_mod(0, 0, 5)` is 1, and "
+       "remember that every number is 0 modulo 1. Do not use `pow` or `**`.\n\n"
+       "Use repeated squaring. One test counts the multiplications and `%` operations on `a` and `m`: at "
+       "most 4 per bit of `n`, plus 9. Another uses an exponent of 10^18.",
+       "def power_mod(a, n, m):\n"
+       "    pass",
+       "def power_mod(a, n, m):\n"
+       "    result = 1 % m              # 1 % m is 0 when m is 1\n"
+       "    base = a % m\n"
+       "    while n > 0:\n"
+       "        if n % 2 == 1:          # this binary digit of n is 1\n"
+       "            result = result * base % m\n"
+       "        base = base * base % m  # a, a^2, a^4, a^8, ... modulo m\n"
+       "        n //= 2\n"
+       "    return result",
+       tests=[("power_mod(2, 10, 1000)", 24),
+              ("power_mod(3, 0, 7)", 1),
+              ("power_mod(5, 0, 1)", 0),
+              ("power_mod(0, 0, 5)", 1),
+              ("power_mod(0, 5, 7)", 0),
+              ("power_mod(10**20, 3, 97)", 47),
+              ("power_mod(4, 13, 497)", 445),
+              ("few_mults(3, 100_003, 10**9 + 7)", True),
+              ("few_mults(12345, 2**40 - 1, 998244353)", True),
+              ("power_mod(7, 10**18, 10**9 + 7)", 259616729),
+              ("power_mod(123456789, 987654321, 1_000_000_007)", 652541198),
+              ("power_mod(2, 10**100, 10**9 + 9)", 95895988)],
+       setup="import builtins as _builtins\n"
+             "class _Num(int):\n"
+             '    """An int that counts * and %, so a test can check how much work your code did."""\n'
+             "    ops = 0\n"
+             "    def _count(self, v):\n"
+             "        _Num.ops += 1\n"
+             "        return _Num(v)\n"
+             "    def __mul__(self, o): return self._count(int.__mul__(self, o))\n"
+             "    def __rmul__(self, o): return self._count(int.__rmul__(self, o))\n"
+             "    def __mod__(self, o): return self._count(int.__mod__(self, o))\n"
+             "    def __rmod__(self, o): return self._count(int.__rmod__(self, o))\n"
+             '    def __pow__(self, *args): raise RuntimeError("use repeated squaring, not ** or pow")\n'
+             '    def __rpow__(self, *args): raise RuntimeError("use repeated squaring, not ** or pow")\n'
+             "_user_power_mod = power_mod\n"
+             "def _no_pow(*args):\n"
+             '    raise RuntimeError("pow is not allowed in this exercise")\n'
+             "def power_mod(a, n, m):\n"
+             "    real = _builtins.pow\n"
+             "    _builtins.pow = _no_pow\n"
+             "    try:\n"
+             "        return _user_power_mod(a, n, m)\n"
+             "    finally:\n"
+             "        _builtins.pow = real\n"
+             "def few_mults(a, n, m):\n"
+             "    _Num.ops = 0\n"
+             "    got = power_mod(_Num(a), n, _Num(m))\n"
+             "    return got == pow(a, n, m) and _Num.ops <= 4 * n.bit_length() + 9",
+       hints=["Multiplying by `a` n times is n steps: a billion steps for n = 10^9.",
+              "Square the base each step (a, a^2, a^4, ...) and multiply it into the result when the "
+              "matching binary digit of n is 1.",
+              "Take `% m` after every multiplication so the numbers never grow beyond m squared. Start the "
+              "result at `1 % m`, not 1."],
+       explanation="Writing n in binary, a^n is the product of a^(2^i) over the 1 digits of n. Squaring the "
+                   "base once per digit and multiplying it in when the digit is 1 takes at most 2 "
+                   "multiplications per binary digit, so O(log n) in total: about 120 for n = 10^18 instead "
+                   "of 10^18. Reducing modulo m after each multiplication keeps every number below m "
+                   "squared. Python's built-in `pow(a, n, m)` does the same thing.",
+       wrong=[("multiplies by a, n times",
+               "def power_mod(a, n, m):\n"
+               "    result = 1 % m\n"
+               "    for _ in range(n):\n"
+               "        result = result * a % m\n"
+               "    return result"),
+              ("starts the result at 1, so power_mod(5, 0, 1) returns 1",
+               "def power_mod(a, n, m):\n"
+               "    result = 1\n"
+               "    base = a % m\n"
+               "    while n > 0:\n"
+               "        if n % 2 == 1:\n"
+               "            result = result * base % m\n"
+               "        base = base * base % m\n"
+               "        n //= 2\n"
+               "    return result"),
+              ("calls itself twice on n // 2, so it makes about 2n calls",
+               "def power_mod(a, n, m):\n"
+               "    if n == 0:\n"
+               "        return 1 % m\n"
+               "    result = power_mod(a, n // 2, m) * power_mod(a, n // 2, m) % m\n"
+               "    if n % 2 == 1:\n"
+               "        result = result * a % m\n"
+               "    return result"),
+              ("uses ** and reduces only at the end",
+               "def power_mod(a, n, m):\n"
+               "    return a ** n % m")]),
+    ch("dsa.mod.inverse", "foundations.math_for_dsa.modular_arithmetic", "Modular inverse", "intermediate",
+       "Write `mod_inverse(a, m)` for whole numbers `a >= 0` and `m >= 2`. Return the `x` with `0 <= x < m` "
+       "and `a * x % m == 1`, or `-1` if there is none. `m` need not be prime: 3 has the inverse 7 modulo "
+       "10, and 2 has no inverse modulo 4. Do not use `pow`.\n\n"
+       "Use the extended Euclidean algorithm. One test counts the `%`, `//` and `divmod` operations on `a` "
+       "and `m`: at most 10 per decimal digit of `m`, plus 10.",
+       "def mod_inverse(a, m):\n"
+       "    pass",
+       "def mod_inverse(a, m):\n"
+       "    # keep old_r = old_x * a (mod m) and r = x * a (mod m) while running Euclid on (a, m)\n"
+       "    old_r, r = a % m, m\n"
+       "    old_x, x = 1, 0\n"
+       "    while r:\n"
+       "        q = old_r // r\n"
+       "        old_r, r = r, old_r - q * r\n"
+       "        old_x, x = x, old_x - q * x\n"
+       "    if old_r != 1:              # gcd(a, m) is not 1: no inverse\n"
+       "        return -1\n"
+       "    return old_x % m",
+       tests=[("mod_inverse(3, 7)", 5),
+              ("mod_inverse(3, 10)", 7),
+              ("mod_inverse(2, 4)", -1),
+              ("mod_inverse(17, 3120)", 2753),
+              ("mod_inverse(1, 2)", 1),
+              ("mod_inverse(0, 5)", -1),
+              ("mod_inverse(10, 7)", 5),
+              ("mod_inverse(6, 9)", -1),
+              ("mod_inverse(7, 7)", -1),
+              ("few_ops(2, 1_000_003)", True),
+              ("few_ops(123456789, 10**12 + 39)", True),
+              ("mod_inverse(10**18 + 3, 10**18 + 9)", 166666666666666668),
+              ("mod_inverse(2**61 - 2, 2**61 - 1)", 2305843009213693950)],
+       setup="import builtins as _builtins, math as _math\n"
+             "class _Num(int):\n"
+             '    """An int that counts %, // and divmod, so a test can check how much work your code did."""\n'
+             "    ops = 0\n"
+             "    def _count(self, v):\n"
+             "        _Num.ops += 1\n"
+             "        return _Num(v)\n"
+             "    def __mod__(self, o): return self._count(int.__mod__(self, o))\n"
+             "    def __rmod__(self, o): return self._count(int.__rmod__(self, o))\n"
+             "    def __floordiv__(self, o): return self._count(int.__floordiv__(self, o))\n"
+             "    def __rfloordiv__(self, o): return self._count(int.__rfloordiv__(self, o))\n"
+             "    def __divmod__(self, o):\n"
+             "        _Num.ops += 1\n"
+             "        q, r = int.__divmod__(self, o)\n"
+             "        return _Num(q), _Num(r)\n"
+             "    def __rdivmod__(self, o):\n"
+             "        _Num.ops += 1\n"
+             "        q, r = int.__rdivmod__(self, o)\n"
+             "        return _Num(q), _Num(r)\n"
+             "    def __sub__(self, o): return _Num(int.__sub__(self, o))\n"
+             "    def __rsub__(self, o): return _Num(int.__rsub__(self, o))\n"
+             "    def __mul__(self, o): return _Num(int.__mul__(self, o))\n"
+             "    def __rmul__(self, o): return _Num(int.__rmul__(self, o))\n"
+             "_user_mod_inverse = mod_inverse\n"
+             "def _no_pow(*args):\n"
+             '    raise RuntimeError("pow is not allowed in this exercise")\n'
+             "def mod_inverse(a, m):\n"
+             "    real = _builtins.pow\n"
+             "    _builtins.pow = _no_pow\n"
+             "    try:\n"
+             "        return _user_mod_inverse(a, m)\n"
+             "    finally:\n"
+             "        _builtins.pow = real\n"
+             "def few_ops(a, m):\n"
+             "    _Num.ops = 0\n"
+             "    got = mod_inverse(_Num(a), _Num(m))\n"
+             "    good = (got == -1) if _math.gcd(a, m) != 1 else (0 <= got < m and a * got % m == 1)\n"
+             "    return good and _Num.ops <= 10 * len(str(m)) + 10",
+       hints=["Trying every x from 1 to m - 1 works, but for m near 10^12 that is a trillion tries.",
+              "The extended Euclidean algorithm finds x and y with a*x + m*y = gcd(a, m). If the gcd is 1, "
+              "then a*x is 1 modulo m.",
+              "Fermat's a^(m-2) only works when m is prime. Here m can be 10, so use the extended "
+              "algorithm, and finish with `x % m` because x can be negative."],
+       explanation="Euclid's algorithm on (a, m) can carry along, for each remainder r, a number x with r "
+                   "equal to x * a modulo m. When the remainder reaches gcd(a, m), its x is the answer if "
+                   "the gcd is 1; otherwise a*x is always a multiple of the gcd plus a multiple of m, so it "
+                   "can never be 1 and there is no inverse. The loop runs O(log m) times, like Euclid. The "
+                   "x it finds can be negative, so the answer is `x % m`.",
+       wrong=[("tries every x from 1 to m - 1",
+               "def mod_inverse(a, m):\n"
+               "    for x in range(1, m):\n"
+               "        if a * x % m == 1:\n"
+               "            return x\n"
+               "    return -1"),
+              ("uses Fermat's a^(m-2), which needs a prime m",
+               "def mod_inverse(a, m):\n"
+               "    result, base, n = 1 % m, a % m, m - 2\n"
+               "    while n > 0:\n"
+               "        if n % 2 == 1:\n"
+               "            result = result * base % m\n"
+               "        base = base * base % m\n"
+               "        n //= 2\n"
+               "    return result if a * result % m == 1 else -1"),
+              ("returns the coefficient without % m, so it can be negative",
+               "def mod_inverse(a, m):\n"
+               "    old_r, r = a % m, m\n"
+               "    old_x, x = 1, 0\n"
+               "    while r:\n"
+               "        q = old_r // r\n"
+               "        old_r, r = r, old_r - q * r\n"
+               "        old_x, x = x, old_x - q * x\n"
+               "    if old_r != 1:\n"
+               "        return -1\n"
+               "    return old_x"),
+              ("never checks the gcd, so 2 gets an inverse modulo 4",
+               "def mod_inverse(a, m):\n"
+               "    old_r, r = a % m, m\n"
+               "    old_x, x = 1, 0\n"
+               "    while r:\n"
+               "        q = old_r // r\n"
+               "        old_r, r = r, old_r - q * r\n"
+               "        old_x, x = x, old_x - q * x\n"
+               "    return old_x % m")]),
+    ch("dsa.mod.pairs_divisible", "foundations.math_for_dsa.modular_arithmetic", "Pairs with a sum divisible by k", "intermediate",
+       "Return how many pairs of positions `i < j` in the list `nums` have `nums[i] + nums[j]` divisible by "
+       "`k`, for `k >= 1`. The numbers can be negative. For `nums = [1, 2, 3, 4, 5]` and `k = 3` the answer "
+       "is 4: 1 + 2, 1 + 5, 2 + 4 and 4 + 5.\n\n"
+       "Make it O(n + k): one test counts the additions and `%` operations on the numbers (at most 3 per "
+       "number), and one has 200,000 numbers.",
+       "def count_pairs(nums, k):\n"
+       "    pass",
+       "def count_pairs(nums, k):\n"
+       "    seen = [0] * k              # seen[r] = how many earlier numbers have remainder r\n"
+       "    pairs = 0\n"
+       "    for x in nums:\n"
+       "        r = x % k               # Python's % is never negative for k > 0\n"
+       "        pairs += seen[(k - r) % k]\n"
+       "        seen[r] += 1\n"
+       "    return pairs",
+       tests=[("count_pairs([1, 2, 3, 4, 5], 3)", 4),
+              ("count_pairs([], 5)", 0),
+              ("count_pairs([7], 7)", 0),
+              ("count_pairs([3, 3, 3], 3)", 3),
+              ("count_pairs([2, 2, 2, 2], 4)", 6),
+              ("count_pairs([-1, 1, 4, -4, 6], 5)", 6),
+              ("count_pairs([5, 10, 15], 1)", 3),
+              ("count_pairs([1, 3, 5, 7], 2)", 6),
+              ("count_pairs([-7, -3, 10, 0], 10)", 2),
+              ("count_pairs([-1, 4], 5)", 0),
+              ("few_ops(1000, 7)", True),
+              ("count_pairs(big_nums(200000), 1000)", 19999845),
+              ("count_pairs(big_nums(200000), 2)", 9999900025)],
+       setup="class _Num(int):\n"
+             '    """An int that counts + and %, so a test can check how much work your code did."""\n'
+             "    ops = 0\n"
+             "    def _count(self, v):\n"
+             "        _Num.ops += 1\n"
+             "        return _Num(v)\n"
+             "    def __add__(self, o): return self._count(int.__add__(self, o))\n"
+             "    def __radd__(self, o): return self._count(int.__radd__(self, o))\n"
+             "    def __mod__(self, o): return self._count(int.__mod__(self, o))\n"
+             "    def __rmod__(self, o): return self._count(int.__rmod__(self, o))\n"
+             "def big_nums(n):\n"
+             "    return [(i * 7919) % 20001 - 10000 for i in range(n)]\n"
+             "def few_ops(n, k):\n"
+             "    plain = big_nums(n)\n"
+             "    expected = sum(1 for i in range(n) for j in range(i + 1, n) if (plain[i] + plain[j]) % k == 0)\n"
+             "    _Num.ops = 0\n"
+             "    got = count_pairs([_Num(x) for x in plain], k)\n"
+             "    return got == expected and _Num.ops <= 3 * n",
+       hints=["Checking every pair is n(n - 1)/2 sums: 20 billion for 200,000 numbers.",
+              "Only the remainders modulo k matter. A number with remainder r pairs with numbers whose "
+              "remainder is (k - r) % k.",
+              "Walk the list once, keeping a count of the remainders seen so far. Each number adds the "
+              "count of its partner remainder, then records its own."],
+       explanation="Whether `a + b` is divisible by `k` depends only on `a % k` and `b % k`: the remainders "
+                   "must add up to 0 or k. Counting the remainders seen so far and, for each new number, "
+                   "adding the count of the partner remainder `(k - r) % k` counts every pair once, with "
+                   "the later number doing the counting. That is O(n + k) time and O(k) memory. Python's "
+                   "`%` gives a remainder between 0 and k - 1 even for negative numbers, so -1 has "
+                   "remainder 4 modulo 5 and pairs with 1.",
+       wrong=[("checks every pair, O(n^2)",
+               "def count_pairs(nums, k):\n"
+               "    n = len(nums)\n"
+               "    return sum(1 for i in range(n) for j in range(i + 1, n) if (nums[i] + nums[j]) % k == 0)"),
+              ("pairs each remainder with itself as c * c, counting a number with itself",
+               "def count_pairs(nums, k):\n"
+               "    counts = [0] * k\n"
+               "    for x in nums:\n"
+               "        counts[x % k] += 1\n"
+               "    pairs = 0\n"
+               "    for r in range(k):\n"
+               "        s = (k - r) % k\n"
+               "        if r < s:\n"
+               "            pairs += counts[r] * counts[s]\n"
+               "        elif r == s:\n"
+               "            pairs += counts[r] * counts[r]\n"
+               "    return pairs"),
+              ("uses abs(x) % k, which gives the wrong remainder for negatives",
+               "def count_pairs(nums, k):\n"
+               "    seen = [0] * k\n"
+               "    pairs = 0\n"
+               "    for x in nums:\n"
+               "        r = abs(x) % k\n"
+               "        pairs += seen[(k - r) % k]\n"
+               "        seen[r] += 1\n"
+               "    return pairs"),
+              ("looks up seen[k - r], which is out of range when r is 0",
+               "def count_pairs(nums, k):\n"
+               "    seen = [0] * (k + 1)\n"
+               "    pairs = 0\n"
+               "    for x in nums:\n"
+               "        r = x % k\n"
+               "        pairs += seen[k - r]\n"
+               "        seen[r] += 1\n"
+               "    return pairs")]),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}
