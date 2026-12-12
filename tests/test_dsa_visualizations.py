@@ -35,3 +35,34 @@ def test_growth_classes_are_in_order_for_large_n():
     for n in (16, 32, 64):
         values = [fn(n) for _, fn, _ in CLASSES]
         assert values == sorted(values)
+
+
+def _fib(n):
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+
+
+def test_recursion_traces_count_calls_exactly():
+    from visualizations.recursion_viz import trace_factorial, trace_fibonacci, trace_power, tree_layout
+    for n in range(1, 9):
+        t = trace_factorial(n)
+        assert len(t.nodes) == n and t.nodes[0]["value"] == math.factorial(n)
+    for n in range(0, 7):
+        plain, memo = trace_fibonacci(n, False), trace_fibonacci(n, True)
+        assert plain.nodes[0]["value"] == memo.nodes[0]["value"] == _fib(n)
+        assert len(plain.nodes) == 2 * _fib(n + 1) - 1            # plain Fibonacci call count
+        assert len(memo.nodes) == max(1, 2 * n - 1)               # memoised call count
+    for n in range(0, 41):
+        t = trace_power(n)
+        assert t.nodes[0]["value"] == 2 ** n
+        assert len(t.nodes) == n.bit_length() + 1                  # one call per binary digit, plus n = 0
+    t = trace_fibonacci(5, False)
+    # every call is followed by its return; the stack is empty only at the end
+    assert sum(e["kind"] == "call" for e in t.events) == sum(e["kind"] == "return" for e in t.events) == len(t.nodes)
+    assert t.events[-1]["stack"] == [] and all(e["stack"] for e in t.events[:-1])
+    layout = tree_layout(t.nodes)
+    for i, nd in enumerate(t.nodes):                               # children sit one level below their parent
+        if nd["parent"] is not None:
+            assert layout[i][1] == layout[nd["parent"]][1] + 1

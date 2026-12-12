@@ -103,11 +103,33 @@ The owner asked for the curriculum to continue at a high standard without asking
   and looked at in both themes.
 - **Not checked:** the Windows run and a click-through in the real app; see `desktop_pending.md`.
 
+- **Module `foundations.recursion` is now complete (3 of 3 lessons):** `recursion_basics.md`,
+  `recursion_patterns.md` and `recursion_limits.md`, each with 3 coding challenges, 12 quiz questions and 2 interview
+  questions (module totals: 9 challenges, 36 quiz questions, 6 interview questions; whole app: 37 challenges, 156
+  quiz questions, 28 interview questions). New techniques in the challenges, worth reusing:
+  - `setup` can wrap the learner's function to count recursive calls, because the recursion goes through the global
+    name (`dsa.recb.power` limits calls to bit length + 2 and multiplications to 2 × bit length + 1, using a class
+    that supports `*` but not `**`).
+  - `dsa.recp.evaluate` forbids `eval` by swapping `builtins.eval` only while the learner's function runs (the
+    harness itself needs `eval`).
+  - `dsa.recl.*` force an iterative answer with 50,000 to 100,000-level inputs, and block raising the limit by
+    resetting it to 1000 and replacing `sys.setrecursionlimit` in `setup`.
+- **Surprise found and taught:** `sum(f(x) for x in item)` uses two frames per level, because the generator
+  expression has a frame of its own, so a recursive nested-list sum fails at nesting depth 600 with the default limit
+  of 1000. List comprehensions are inlined since Python 3.12 and add no frame (quiz rl-07 checks this).
+- **Fourth visualisation `recursion_stack`** (`visualizations/recursion_viz.py`): the call stack and the recursion
+  tree for factorial, Fibonacci (with or without a memo) and fast power, built by running the function and recording
+  every call. Tests check the call counts against 2F(n+1) − 1, 2n − 1 and bit length + 1. Feature 10 is now 4 of 12,
+  so the score is 77.8%, still shown as 77%.
+- **Checks run on Linux, Python 3.13:** mathcheck and smoke on each lesson, `check_outputs.py` (13 of 13 match), every
+  challenge against its starter and 3 to 5 wrong answers, then the full suite (97 passed, none skipped).
+
 ### Next
 
-1. Module `foundations.recursion`, then `linear_structures`. `CHECKLIST.md` lists them in order.
-2. A recursion call-stack visualisation alongside the recursion module, then the rest of the target list in
-   `APP_FEATURES.md`. Each one built raises feature 10's score by 1/12 of a feature; update `APP_PCT` to match.
+1. Module `foundations.math_for_dsa`, then `linear_structures`. `CHECKLIST.md` lists them in order.
+2. The rest of the visualisation target list in `APP_FEATURES.md` as their modules are written (two pointers and
+   sliding window next, with `linear_structures`). Each one built raises feature 10's score by 1/12 of a feature;
+   update `APP_PCT` to match.
 
 ## Verified on 2026-12-11
 

@@ -4,7 +4,7 @@ level: beginner
 minutes: 45
 runtime: 0
 prerequisites: foundations.complexity.time_complexity, foundations.python_for_dsa.builtin_costs
-visualizations:
+visualizations: recursion_stack
 exercises: dsa.recb.power, dsa.recb.flatten, dsa.recb.palindrome
 ---
 

@@ -4,7 +4,7 @@ level: intermediate
 minutes: 50
 runtime: 0
 prerequisites: foundations.recursion.recursion_basics, foundations.recursion.recursion_patterns
-visualizations:
+visualizations: recursion_stack
 exercises: dsa.recl.flatten_deep, dsa.recl.height, dsa.recl.postorder
 ---
 

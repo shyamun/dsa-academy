@@ -49,7 +49,8 @@ large test exists so that a slow (for example quadratic) answer fails.
 This runs every lesson's Python Implementation block and compares what it prints with the lesson's "Output of this
 program" block. Expected: every line says `MATCH`, and the exit code is 0.
 
-Lessons covered: all ten written so far (`foundations.complexity.*` and `foundations.python_for_dsa.*`).
+Lessons covered: all thirteen written so far (`foundations.complexity.*`, `foundations.python_for_dsa.*` and
+`foundations.recursion.*`).
 
 Things that may legitimately differ on Windows, and what to do:
 
@@ -62,6 +63,13 @@ Things that may legitimately differ on Windows, and what to do:
   update the text that mentions 100000.
 - `benchmarking`: the three doubling lines must say `constant`, `linear` and `quadratic`. If one is misclassified,
   re-run with nothing else running. If it still fails, enlarge the sizes in the `for fn, sizes in (...)` loop.
+- `recursion_limits`: written and checked on Python 3.13. Lines that depend on the interpreter, to look at first if
+  anything differs on 3.15: "frames added per nesting level by nested_sum_recursive: 2" (the generator expression
+  has its own frame), "nesting depth 300 ... 300" and "nesting depth 600 ... RecursionError", and "with the limit at
+  6000: sum_to(5000) = 12502500". If 3.15 inlines generator expressions (the count becomes 1), the lesson text that
+  explains two frames per level must change with the output: re-run `check_outputs.py`, then rewrite the
+  "Hidden frames count too" paragraph, step 5 and step 6 of the code explanation, Common Mistake 3, the Summary line
+  and quiz `rl-07` together.
 
 - [ ] `check_outputs.py` reports MATCH for every lesson.
 
@@ -83,8 +91,11 @@ formulas (no raw `\(` or `$$` visible), tables have borders and aligned columns,
 | deque, Counter and defaultdict | foundations.python_for_dsa.collections_module |
 | heapq and bisect | foundations.python_for_dsa.heapq_bisect |
 | Measuring Performance | foundations.python_for_dsa.benchmarking |
+| Recursion Basics | foundations.recursion.recursion_basics |
+| Recursion Patterns | foundations.recursion.recursion_patterns |
+| Recursion Limits and Iteration | foundations.recursion.recursion_limits |
 
-- [ ] All ten lessons render correctly (note any formula that shows as raw text, with the lesson and section).
+- [ ] All thirteen lessons render correctly (note any formula that shows as raw text, with the lesson and section).
 - [ ] The Playground runs each Python Implementation block within the app's 10-second limit.
 
 ## 4. Challenges in the Playground
@@ -97,6 +108,11 @@ solution passes every test** and the **starter code fails**:
 - Large-input tests (200,000 to 300,000 items): `dsa.coll.window_max`, `dsa.coll.group_anagrams`,
   `dsa.coll.top_k_words`, `dsa.heap.min_rooms`, `dsa.bench.summary`.
 - Fake-clock test: `dsa.bench.measure`.
+- Recursion module: `dsa.recb.power` (counts calls and multiplications), `dsa.recb.palindrome` (memory test),
+  `dsa.recp.evaluate` (must reject a solution that calls `eval`: paste `def evaluate(text): return eval(text)` and
+  check every test fails with "eval is not allowed"), and `dsa.recl.flatten_deep`, `dsa.recl.height`,
+  `dsa.recl.postorder` (100,000-level inputs; a recursive answer must fail with RecursionError, and an answer that
+  calls `sys.setrecursionlimit` must fail with "raising the recursion limit is not allowed").
 
 The slow test suite in step 1 already runs every reference solution, so this step is about the app's own
 challenge screen: the hints appear one at a time, the explanation shows after a pass, and a failing test shows the
@@ -106,12 +122,15 @@ expression, the expected value and what the code returned.
 
 ## 5. Quizzes and interview questions
 
-- **Quizzes & Assessments**: start a quiz on "Python for DSA" (48 questions) and on "Complexity" (72 questions).
+- **Quizzes & Assessments**: start a quiz on "Python for DSA" (48 questions), "Complexity" (72 questions) and
+  "Recursion" (36 questions).
   Answer a few of each type: multiple choice, multiple answers, true/false, code output and numeric. Check that
   correct answers are accepted, wrong ones rejected, and the explanation appears.
 - **Interview Preparation**: open the categories Complexity, Hashing, Stacks & Queues, Heaps and Searching &
   Sorting. The new questions should appear, for example "check_complexity_empirically", "benchmark_pitfalls",
-  "sliding_window_max" and "kth_largest_heap". Open one and check that its answer renders and its practice link opens
+  "sliding_window_max" and "kth_largest_heap". The Recursion & Backtracking, Dynamic Programming and Trees
+  categories now have recursion questions too ("recursion_cost", "fast_power", "recursive_descent",
+  "recursion_error_fix", "memoise_fibonacci", "iterative_postorder"). Open one and check that its answer renders and its practice link opens
   the matching challenge.
 
 - [ ] Quizzes grade correctly.
@@ -137,6 +156,21 @@ Open **Interactive Visualizations**. Three are new: **Growth of Complexity Class
 
 - [ ] All three visualisations work in both themes.
 - [ ] The log-scale checkbox is visible and works.
+
+## 7. Recursion visualisation (added after the first desktop run)
+
+Open **Interactive Visualizations → Recursion: Call Stack and Tree**.
+
+- Try each function: factorial (n up to 8), Fibonacci (n up to 6) and fast power (n up to 40). A larger n is capped,
+  and the first caption says so.
+- With Fibonacci at n = 6 the tree switches to compact nodes (argument above, value below). Check that no two nodes
+  overlap and the text is readable at the window size you normally use.
+- Tick **Memoise Fibonacci**: the n = 6 run should end with "11 calls in total"; unticked it says 25. The checkbox
+  had the same offscreen rendering issue as the log-scale box: the tick mark showed only when ticked. Check that the
+  empty box is visible.
+- The three recursion lessons should show a button for this visualisation.
+
+- [ ] Recursion visualisation works in both themes, for all three functions.
 
 ## Results
 

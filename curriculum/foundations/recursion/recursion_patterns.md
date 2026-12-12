@@ -4,7 +4,7 @@ level: beginner
 minutes: 50
 runtime: 0
 prerequisites: foundations.recursion.recursion_basics
-visualizations:
+visualizations: recursion_stack
 exercises: dsa.recp.subsets, dsa.recp.climb_ways, dsa.recp.evaluate
 ---
 

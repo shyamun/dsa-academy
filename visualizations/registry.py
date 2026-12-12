@@ -34,6 +34,11 @@ VISUALIZATIONS: tuple[VizSpec, ...] = (
     _v("binary_heap", "Binary Heap: Push and Pop", "Trees",
        "Watch a binary min-heap push and pop sift items up and down, shown as a tree and as the underlying list.",
        "heap_viz:HeapViz", "trees.heaps.binary_heap", "foundations.python_for_dsa.heapq_bisect"),
+    _v("recursion_stack", "Recursion: Call Stack and Tree", "Foundations",
+       "Run factorial, Fibonacci (with or without a memo) or fast power, and watch frames push and pop on the call "
+       "stack while the recursion tree grows.",
+       "recursion_viz:RecursionViz", "foundations.recursion.recursion_basics",
+       "foundations.recursion.recursion_patterns", "foundations.recursion.recursion_limits"),
 )
 
 _BY_ID = {v.id: v for v in VISUALIZATIONS}

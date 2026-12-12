@@ -20,15 +20,15 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 
 | Status | Topics | Share |
 |---|---|---|
-| Verified | 3 | 3.1 % |
-| Tested | 10 | 10.4 % |
+| Verified | 6 | 6.2 % |
+| Tested | 7 | 7.3 % |
 | Implemented | 0 | 0.0 % |
 | In Progress | 2 | 2.1 % |
 | Not Started | 81 | 84.4 % |
 
 * Authored lessons: 13 / 96
 * Topics with ≥ 10 quiz questions: 13 / 96 (total questions: 156)
-* Topics with an interactive visualisation: 5
+* Topics with an interactive visualisation: 8
 * Topics with auto-checked Python exercises: 13
 * Topics with interview questions: 21
 
@@ -36,7 +36,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 
 | Domain | Topics | Lessons | In progress | Not started | Viz | Exercises | Quiz ≥ 10 |
 |---|---|---|---|---|---|---|---|
-| Foundations | 17 | 13 | 0 | 4 | 3 | 13 | 13 |
+| Foundations | 17 | 13 | 0 | 4 | 6 | 13 | 13 |
 | Linear Data Structures | 17 | 0 | 0 | 17 | 0 | 0 | 0 |
 | Searching and Sorting | 11 | 0 | 1 | 10 | 1 | 0 | 0 |
 | Trees | 10 | 0 | 1 | 9 | 1 | 0 | 0 |
@@ -73,9 +73,9 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 
 | Topic | Status | Content | Math | Code | Viz | Exercises | Tests | Quiz Qs |
 |---|---|---|---|---|---|---|---|---|
-| Recursion Basics | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
-| Recursion Patterns | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
-| Recursion Limits and Iteration | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
+| Recursion Basics | Verified | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 12 |
+| Recursion Patterns | Verified | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 12 |
+| Recursion Limits and Iteration | Verified | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 12 |
 
 #### Mathematics for DSA
 
