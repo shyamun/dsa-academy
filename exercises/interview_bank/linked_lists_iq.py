@@ -3,6 +3,7 @@ from exercises.interview_bank import maker
 
 L = maker("linked_lists")
 SLL = "linear_structures.linked_lists.singly_linked"
+DLL = "linear_structures.linked_lists.doubly_linked"
 
 QUESTIONS = [
     L("remove_all", "coding", "beginner",
@@ -66,4 +67,61 @@ the next `add_at_tail` links a node after one that is no longer in the list, and
                  "How would you add `pop_back` cheaply?",
                  "When would you use `collections.deque` instead of writing this class?"],
       practice={"python": "dsa.ll.linked_list_class"}),
+    L("lru_cache", "coding", "intermediate",
+      "Design an LRU (least recently used) cache with a fixed capacity, where `get(key)` and `put(key, value)` are "
+      "both O(1). What data structures do you use, and what are the tricky cases?",
+      """
+Combine two structures:
+
+- a **dict** from key to node, to find any entry in O(1) on average;
+- a **doubly linked list** of nodes in order of use, least recent at the front and most recent at the back, so a
+  node can be unlinked and moved in O(1). Two sentinel nodes at the ends remove the empty-list special cases.
+
+Operations:
+
+- `get(key)`: if the key is missing return -1. Otherwise unlink its node, link it at the back, return the value.
+- `put(key, value)`: if the key exists, update the value and move the node to the back; **nothing is evicted**.
+  Otherwise, if the cache is full, remove the node after the front sentinel and delete its key from the dict, then
+  add a new node at the back and in the dict.
+
+Tricky cases:
+
+- The node must store its **key**, or eviction cannot delete the dict entry.
+- A successful `get` counts as a use; forgetting to move the node makes the cache evict the wrong key.
+- Updating an existing key in a full cache must not evict anything.
+- A Python list for the order looks simpler but makes every use O(capacity), because `list.remove` scans.
+
+In Python, `OrderedDict` with `move_to_end` and `popitem(last=False)` gives the same behaviour, because it is built
+exactly this way; interviewers usually want to see the dict plus linked list version.
+""",
+      topics=[DLL],
+      followups=["How would you make the cache safe to use from several threads?",
+                 "How would an LFU (least frequently used) cache differ?",
+                 "How would you add an expiry time to each entry?"],
+      practice={"python": "dsa.dll.lru_cache"}),
+    L("why_doubly", "comparison", "beginner",
+      "When would you choose a doubly linked list over a singly linked list, and what does it cost?",
+      """
+Choose a doubly linked list when you need to:
+
+- **remove a node you already hold** in O(1), for example a node found through a dict, as in an LRU cache;
+- **insert before** a node you hold in O(1);
+- **remove from the end** in O(1) (the last node's predecessor is stored);
+- **walk backwards**, as in browser history or an editor's cursor.
+
+A singly linked list can only reach a predecessor by walking from the head, so each of these is O(n) there.
+
+The costs:
+
+- **Memory:** every node stores one more reference.
+- **Complexity:** every insert and delete updates both directions, roughly twice as many links to get right, and a
+  bug can leave the list correct one way and broken the other.
+
+If you only add and remove at the front, as in a stack, a singly linked list (or a Python list) is enough. For a
+queue or deque in Python, `collections.deque` is already a doubly linked structure written in C.
+""",
+      topics=[DLL, SLL],
+      followups=["How does a sentinel node simplify a doubly linked list?",
+                 "Could you get O(1) deletion of a given node in a singly linked list by copying the next node's value "
+                 "into it? When does that trick fail?"]),
 ]

@@ -11,6 +11,7 @@ HT = "linear_structures.hashing.hash_tables"
 HM = "linear_structures.hashing.hash_map_patterns"
 SET = "linear_structures.hashing.sets_membership"
 SLL = "linear_structures.linked_lists.singly_linked"
+DLL = "linear_structures.linked_lists.doubly_linked"
 
 QUESTIONS = [
     # ---- Arrays and Dynamic Arrays ----
@@ -1045,4 +1046,116 @@ QUESTIONS = [
         1,
         "list.insert(0, x) moves every item, O(n). deque is built from linked blocks and adds and removes at "
         "both ends in O(1), so you rarely need to write your own linked list for a queue."),
+
+    mcq("dll-01", DLL, "beginner",
+        "You hold a reference to a node in the middle of a list. Removing it is O(1) in which kind of list?",
+        ["Singly linked", "Doubly linked", "Both", "Neither"],
+        1,
+        "Removing a node changes its predecessor's next link. A doubly linked node stores its predecessor; a singly "
+        "linked list has to walk from the head to find it."),
+    output("dll-02", DLL, "intermediate",
+           "class DNode:\n    def __init__(self, val=None):\n        self.val = val\n        self.prev = self.next = None\n"
+           "s = DNode()\n"
+           "s.prev = s.next = s\n"
+           "def push_back(val):\n"
+           "    new = DNode(val)\n"
+           "    new.prev, new.next = s.prev, s\n"
+           "    s.prev.next = new\n"
+           "    s.prev = new\n"
+           "    return new\n"
+           "a, b, c = push_back(1), push_back(2), push_back(3)\n"
+           "b.prev.next, b.next.prev = b.next, b.prev\n"
+           "out, cur = [], s.prev\n"
+           "while cur is not s:\n"
+           "    out.append(cur.val)\n"
+           "    cur = cur.prev\n"
+           "print(out)",
+           "[3, 1]",
+           "Removing b joins 1 and 3 in both directions. The walk goes backwards from the last node, s.prev, and stops "
+           "at the sentinel."),
+    tf("dll-03", DLL, "beginner",
+       "In a doubly linked list with a single sentinel node, an empty list is the sentinel with prev and next both "
+       "pointing at itself.",
+       True,
+       "That is what makes insertion uniform: inserting after the sentinel in an empty list sets the new node's "
+       "neighbours to the sentinel on both sides, with no special case."),
+    output("dll-04", DLL, "intermediate",
+           "class DNode:\n    def __init__(self, val=None):\n        self.val = val\n        self.prev = self.next = None\n"
+           "a, b = DNode('a'), DNode('b')\n"
+           "a.next, b.prev = b, a\n"
+           "new = DNode('x')\n"
+           "a.next = new\n"
+           "new.prev, new.next = a, a.next\n"
+           "print(new.next is new, b.prev.val)",
+           "True a",
+           "a.next was changed before new.next was set from it, so new points at itself and b still points back at a. "
+           "Set the new node's links from the old neighbours first, then change the neighbours."),
+    mcq("dll-05", DLL, "intermediate",
+        "An LRU cache uses a dict from key to node and a doubly linked list in order of use. Why must each node also "
+        "store its key?",
+        ["To keep the list sorted",
+         "So that evicting the least recently used node can delete its key from the dict",
+         "Because dict values must be hashable",
+         "To make get O(1)"],
+        1,
+        "Eviction finds the oldest node at the front of the list. Without its key you cannot remove the matching "
+        "dict entry, and the dict would keep pointing at a removed node."),
+    output("dll-06", DLL, "intermediate",
+           "from collections import OrderedDict\n"
+           "cache = OrderedDict()\n"
+           "for key in ['a', 'b', 'c']:\n"
+           "    cache[key] = key.upper()\n"
+           "cache.move_to_end('a')\n"
+           "cache['d'] = 'D'\n"
+           "cache.popitem(last=False)\n"
+           "print(list(cache))",
+           "['c', 'a', 'd']",
+           "After move_to_end('a') the order is b, c, a. Adding d gives b, c, a, d, and popitem(last=False) removes "
+           "the oldest, b. This is an LRU cache step."),
+    multi("dll-07", DLL, "intermediate",
+          "A doubly linked list has a sentinel and a size counter. Which of these are O(1)?",
+          ["Remove the last node", "Insert before a node you hold", "Find the node holding a given value",
+           "Read position n // 2", "len()", "Insert at the front"],
+          [0, 1, 4, 5],
+          "The last node is sentinel.prev and every node knows both neighbours, so the ends and held nodes are O(1). "
+          "Searching by value and reaching the middle still walk the list."),
+    numeric("dll-08", DLL, "intermediate",
+            "A circular linked list holds 50 people. Every 4th person leaves until no one is left, and each round "
+            "walks 3 links to the person before the one who leaves, then unlinks them. How many links are walked in "
+            "total?",
+            150,
+            "Each of the 50 rounds walks k - 1 = 3 links, so n(k - 1) = 50 * 3 = 150.",
+            verify="n, k = 50, 4\nprint(n * (k - 1))"),
+    output("dll-09", DLL, "advanced",
+           "def survivor(n, k):\n"
+           "    j = 0\n"
+           "    for m in range(2, n + 1):\n"
+           "        j = (j + k) % m\n"
+           "    return j + 1\n"
+           "print(survivor(7, 3), survivor(10, 2))",
+           "4 5",
+           "The Josephus recurrence J(m) = (J(m - 1) + k) mod m, numbered from 0, gives the last person standing "
+           "without simulating: person 4 for n = 7, k = 3 and person 5 for n = 10, k = 2."),
+    mcq("dll-10", DLL, "beginner",
+        "A walk round a circular linked list uses `while cur is not None: ...; cur = cur.next`. What happens?",
+        ["It visits each node once", "It never stops, because no node's next is None",
+         "It raises AttributeError at the end", "It skips the first node"],
+        1,
+        "In a circular list the last node points back to the first, so None never appears. Stop when you return to "
+        "the starting node or the sentinel."),
+    tf("dll-11", DLL, "beginner",
+       "Python's collections.OrderedDict can move a key to either end in O(1) because it keeps a doubly linked list "
+       "of its keys next to its hash table.",
+       True,
+       "The hash table finds the key's link and the doubly linked list lets it be unlinked and relinked at an end in "
+       "O(1). The same idea is the LRU cache."),
+    mcq("dll-12", DLL, "intermediate",
+        "Compared with a singly linked list of the same values, a doubly linked list...",
+        ["uses less memory, because it needs no head pointer",
+         "uses more memory, because every node stores one more reference",
+         "uses the same memory",
+         "uses more memory only when it is circular"],
+        1,
+        "Each node holds prev as well as next. The lesson measures 100,000 doubly linked nodes using more memory "
+        "than 100,000 singly linked ones."),
 ]

@@ -21,7 +21,8 @@ def test_every_timeout_only_wrong_answer_gets_a_specific_hint(ch, wrong):
     ("dsa.builtin.first_repeat", "in seen"), ("dsa.coll.window_max", "pop(0)"), ("dsa.recp.climb_ways", "memo"),
     ("dsa.builtin.remove_value", "remove"), ("dsa.builtin.range_sums", "sum(...)"),
     ("dsa.heap.kth_largest", "sorted(self.nums)"), ("dsa.amort.two_stack_queue", "every time `pop`"),
-    ("dsa.coll.top_k_words", "words.count"), ("dsa.comb.binomials", "`fact_mod(...)` runs a loop of its own")])
+    ("dsa.coll.top_k_words", "words.count"), ("dsa.comb.binomials", "`fact_mod(...)` runs a loop of its own"),
+    ("dsa.dll.josephus", "removes from the middle of a list")])
 def test_slow_spots_name_the_cause(cid, pattern):
     texts = " ".join(t for w in CHALLENGE_BY_ID[cid]["wrong"] for _, t in slow_spots(w["code"]))
     assert pattern in texts
@@ -39,6 +40,8 @@ def test_linear_solutions_raise_no_alarm():
     for cid in ("dsa.time.equal_pairs", "dsa.builtin.first_repeat", "dsa.builtin.range_sums",
                 "dsa.builtin.remove_value", "dsa.coll.top_k_words", "dsa.heap.kth_largest"):
         assert slow_spots(CHALLENGE_BY_ID[cid]["solution"]) == [], cid
+    assert slow_spots("def f(stack):\n    out = []\n    while out:\n        out.pop(-1)\n    return out\n") == []
+    assert slow_spots("def f(d, keys):\n    for k in keys:\n        d.pop(k, None)\n") == []
     assert slow_spots("def f(:\n") == []          # code that does not parse gives no advice, not an error
 
 

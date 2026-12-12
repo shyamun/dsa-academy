@@ -7078,6 +7078,415 @@ CHALLENGES: list[dict] = [
                "            self.size -= 1\n"
                "    def __len__(self):\n"
                "        return self.size")]),
+    # ---- Doubly and Circular Linked Lists ----
+    ch("dsa.dll.lru_cache", "linear_structures.linked_lists.doubly_linked", "LRU cache", "intermediate",
+       "Write a class `LRUCache(capacity)` with two methods, both O(1) on average:\n\n"
+       "- `get(key)` returns the value stored for `key`, or -1 if it is not there. A successful `get` "
+       "counts as a use. - `put(key, value)` stores the value. Storing counts as a use, also when it "
+       "replaces an existing value. If a new key would make the cache hold more than `capacity` keys, first "
+       "remove the **least recently used** key.\n\n"
+       "Do not use `OrderedDict` or `functools.lru_cache`: combine a dict with a doubly linked list. One "
+       "test counts how often keys are compared with `==` and allows at most 4 comparisons per operation, "
+       "and one runs 200,000 operations.",
+       "class LRUCache:\n"
+       "    def __init__(self, capacity):\n"
+       "        pass\n"
+       "\n"
+       "    def get(self, key):\n"
+       "        pass\n"
+       "\n"
+       "    def put(self, key, value):\n"
+       "        pass",
+       "class _Node:\n"
+       '    __slots__ = ("key", "val", "prev", "next")\n'
+       "    def __init__(self, key=None, val=None):\n"
+       "        self.key, self.val = key, val\n"
+       "        self.prev = self.next = None\n"
+       "\n"
+       "class LRUCache:\n"
+       "    def __init__(self, capacity):\n"
+       "        self.capacity = capacity\n"
+       "        self.nodes = {}                        # key -> node\n"
+       "        self.head = _Node()                    # sentinel: head.next is the least recently used\n"
+       "        self.tail = _Node()                    # sentinel: tail.prev is the most recently used\n"
+       "        self.head.next, self.tail.prev = self.tail, self.head\n"
+       "\n"
+       "    def _unlink(self, node):\n"
+       "        node.prev.next, node.next.prev = node.next, node.prev\n"
+       "\n"
+       "    def _push_back(self, node):                # mark as most recently used\n"
+       "        node.prev, node.next = self.tail.prev, self.tail\n"
+       "        self.tail.prev.next = node\n"
+       "        self.tail.prev = node\n"
+       "\n"
+       "    def get(self, key):\n"
+       "        node = self.nodes.get(key)\n"
+       "        if node is None:\n"
+       "            return -1\n"
+       "        self._unlink(node)\n"
+       "        self._push_back(node)\n"
+       "        return node.val\n"
+       "\n"
+       "    def put(self, key, value):\n"
+       "        node = self.nodes.get(key)\n"
+       "        if node is not None:                   # replace and refresh, nothing is evicted\n"
+       "            node.val = value\n"
+       "            self._unlink(node)\n"
+       "            self._push_back(node)\n"
+       "            return\n"
+       "        if len(self.nodes) == self.capacity:\n"
+       "            oldest = self.head.next\n"
+       "            self._unlink(oldest)\n"
+       "            del self.nodes[oldest.key]\n"
+       "        node = _Node(key, value)\n"
+       "        self.nodes[key] = node\n"
+       "        self._push_back(node)",
+       tests=[("run(2, [('put', 1, 1), ('put', 2, 2), ('get', 1), ('put', 3, 3), ('get', 2), ('put', 4, 4), ('get', 1), ('get', 3), ('get', 4)])", [1, -1, -1, 3, 4]),
+              ("run(1, [('put', 1, 10), ('get', 1), ('put', 2, 20), ('get', 1), ('get', 2)])", [10, -1, 20]),
+              ("run(2, [('put', 1, 1), ('put', 2, 2), ('put', 1, 100), ('put', 3, 3), ('get', 1), ('get', 2), ('get', 3)])", [100, -1, 3]),
+              ("run(2, [('put', 1, 1), ('put', 2, 2), ('put', 2, 20), ('get', 1), ('get', 2)])", [1, 20]),
+              ("run(3, [('get', 7), ('put', 7, 70), ('get', 7)])", [-1, 70]),
+              ("matches(5, 2000, 12, 99)", True),
+              ("few_checks(4000)", True),
+              ("big(200000)", (66678, 44381, 2225272510))],
+       setup="class _Eq(int):\n"
+             '    """An int that counts how often it is compared with ==."""\n'
+             "    checks = 0\n"
+             "    def __eq__(self, other):\n"
+             "        _Eq.checks += 1\n"
+             "        return int(self) == int(other)\n"
+             "    def __ne__(self, other):\n"
+             "        return not self.__eq__(other)\n"
+             "    __hash__ = int.__hash__\n"
+             "def run(capacity, ops):\n"
+             "    cache = LRUCache(capacity)\n"
+             "    out = []\n"
+             "    for op in ops:\n"
+             '        if op[0] == "put":\n'
+             "            cache.put(op[1], op[2])\n"
+             "        else:\n"
+             "            out.append(cache.get(op[1]))\n"
+             "    return out\n"
+             "def lcg_ops(n, keys, seed=12345):\n"
+             "    ops, x = [], seed\n"
+             "    for i in range(n):\n"
+             "        x = (1103515245 * x + 12345) % 2 ** 31\n"
+             "        key = (x >> 8) % keys\n"
+             '        ops.append(("put", key, i) if (x >> 4) % 3 else ("get", key))\n'
+             "    return ops\n"
+             "def reference(capacity, ops):\n"
+             "    from collections import OrderedDict\n"
+             "    data, out = OrderedDict(), []\n"
+             "    for op in ops:\n"
+             '        if op[0] == "put":\n'
+             "            if op[1] in data:\n"
+             "                data.move_to_end(op[1])\n"
+             "            elif len(data) == capacity:\n"
+             "                data.popitem(last=False)\n"
+             "            data[op[1]] = op[2]\n"
+             "        else:\n"
+             "            if op[1] in data:\n"
+             "                data.move_to_end(op[1])\n"
+             "                out.append(data[op[1]])\n"
+             "            else:\n"
+             "                out.append(-1)\n"
+             "    return out\n"
+             "def matches(capacity, n, keys, seed):\n"
+             "    ops = lcg_ops(n, keys, seed)\n"
+             "    return run(capacity, ops) == reference(capacity, ops)\n"
+             "def few_checks(n):\n"
+             "    ops = [(op[0], _Eq(op[1])) + op[2:] for op in lcg_ops(n, 100, 777)]\n"
+             "    _Eq.checks = 0\n"
+             "    got = run(50, ops)\n"
+             "    return got == reference(50, lcg_ops(n, 100, 777)) and _Eq.checks <= 4 * n\n"
+             "def big(n):\n"
+             "    got = run(1000, lcg_ops(n, 3000, 4242))\n"
+             "    return len(got), sum(1 for v in got if v == -1), sum(got)",
+       hints=["The dict maps each key to its node, so you can find a node in O(1).",
+              "Keep the nodes in a doubly linked list in order of use, so moving a node to the most recent "
+              "end is O(1).",
+              "Store the key inside each node too: when you evict the oldest node you need its key to "
+              "delete it from the dict.",
+              "Two sentinel nodes, one at each end, remove the empty and single-node special cases."],
+       explanation='The dict answers "where is this key?" in O(1) and the doubly linked list keeps the keys '
+                   "in order of use. A use unlinks the node (its neighbours point at each other) and links "
+                   "it at the most recent end, a fixed number of pointer changes. Eviction removes the node "
+                   "after the head sentinel, and the key stored in that node deletes it from the dict. "
+                   "Updating an existing key must refresh it and must not evict anything. A Python list for "
+                   "the order would make every use O(capacity), because `list.remove` compares the key with "
+                   "the items in front of it; the counting test catches that.",
+       wrong=[("keeps the order in a Python list",
+               "class LRUCache:\n"
+               "    def __init__(self, capacity):\n"
+               "        self.capacity, self.data, self.order = capacity, {}, []\n"
+               "    def get(self, key):\n"
+               "        if key not in self.data:\n"
+               "            return -1\n"
+               "        self.order.remove(key)\n"
+               "        self.order.append(key)\n"
+               "        return self.data[key]\n"
+               "    def put(self, key, value):\n"
+               "        if key in self.data:\n"
+               "            self.order.remove(key)\n"
+               "        elif len(self.data) == self.capacity:\n"
+               "            del self.data[self.order.pop(0)]\n"
+               "        self.data[key] = value\n"
+               "        self.order.append(key)"),
+              ("get does not count as a use",
+               "class LRUCache:\n"
+               "    def __init__(self, capacity):\n"
+               "        self.capacity, self.data = capacity, {}\n"
+               "    def get(self, key):\n"
+               "        return self.data.get(key, -1)\n"
+               "    def put(self, key, value):\n"
+               "        if key in self.data:\n"
+               "            del self.data[key]\n"
+               "        elif len(self.data) == self.capacity:\n"
+               "            del self.data[next(iter(self.data))]\n"
+               "        self.data[key] = value"),
+              ("replacing a value does not refresh it",
+               "class LRUCache:\n"
+               "    def __init__(self, capacity):\n"
+               "        self.capacity, self.data = capacity, {}\n"
+               "    def get(self, key):\n"
+               "        if key not in self.data:\n"
+               "            return -1\n"
+               "        value = self.data.pop(key)\n"
+               "        self.data[key] = value\n"
+               "        return value\n"
+               "    def put(self, key, value):\n"
+               "        if key in self.data:\n"
+               "            self.data[key] = value\n"
+               "            return\n"
+               "        if len(self.data) == self.capacity:\n"
+               "            del self.data[next(iter(self.data))]\n"
+               "        self.data[key] = value"),
+              ("evicts when the cache is full even if the key is already there",
+               "class LRUCache:\n"
+               "    def __init__(self, capacity):\n"
+               "        self.capacity, self.data = capacity, {}\n"
+               "    def get(self, key):\n"
+               "        if key not in self.data:\n"
+               "            return -1\n"
+               "        value = self.data.pop(key)\n"
+               "        self.data[key] = value\n"
+               "        return value\n"
+               "    def put(self, key, value):\n"
+               "        if len(self.data) == self.capacity:\n"
+               "            del self.data[next(iter(self.data))]\n"
+               "        self.data.pop(key, None)\n"
+               "        self.data[key] = value"),
+              ("evicts the most recently used key",
+               "class LRUCache:\n"
+               "    def __init__(self, capacity):\n"
+               "        self.capacity, self.data = capacity, {}\n"
+               "    def get(self, key):\n"
+               "        if key not in self.data:\n"
+               "            return -1\n"
+               "        value = self.data.pop(key)\n"
+               "        self.data[key] = value\n"
+               "        return value\n"
+               "    def put(self, key, value):\n"
+               "        if key in self.data:\n"
+               "            del self.data[key]\n"
+               "        elif len(self.data) == self.capacity:\n"
+               "            self.data.popitem()\n"
+               "        self.data[key] = value")]),
+    ch("dsa.dll.browser_history", "linear_structures.linked_lists.doubly_linked", "Browser history", "beginner",
+       "Write a class `BrowserHistory(homepage)` for one browser tab:\n\n"
+       "- `visit(url)` opens `url` from the current page and **clears all forward history**. - "
+       "`back(steps)` moves back up to `steps` pages (never past the homepage) and returns the current url. "
+       "- `forward(steps)` moves forward up to `steps` pages (never past the newest page) and returns the "
+       "current url.\n\n"
+       "The pages form a doubly linked list: each page knows the page before and after it.",
+       "class BrowserHistory:\n"
+       "    def __init__(self, homepage):\n"
+       "        pass\n"
+       "\n"
+       "    def visit(self, url):\n"
+       "        pass\n"
+       "\n"
+       "    def back(self, steps):\n"
+       "        pass\n"
+       "\n"
+       "    def forward(self, steps):\n"
+       "        pass",
+       "class _Page:\n"
+       '    __slots__ = ("url", "prev", "next")\n'
+       "    def __init__(self, url, prev=None):\n"
+       "        self.url, self.prev, self.next = url, prev, None\n"
+       "\n"
+       "class BrowserHistory:\n"
+       "    def __init__(self, homepage):\n"
+       "        self.cur = _Page(homepage)\n"
+       "\n"
+       "    def visit(self, url):\n"
+       "        page = _Page(url, self.cur)\n"
+       "        self.cur.next = page                   # replaces the old forward pages, which become unreachable\n"
+       "        self.cur = page\n"
+       "\n"
+       "    def back(self, steps):\n"
+       "        while steps > 0 and self.cur.prev is not None:\n"
+       "            self.cur = self.cur.prev\n"
+       "            steps -= 1\n"
+       "        return self.cur.url\n"
+       "\n"
+       "    def forward(self, steps):\n"
+       "        while steps > 0 and self.cur.next is not None:\n"
+       "            self.cur = self.cur.next\n"
+       "            steps -= 1\n"
+       "        return self.cur.url",
+       tests=[("script('a.com', [('visit', 'b.com'), ('visit', 'c.com'), ('visit', 'd.com'), ('back', 1), ('back', 1), ('forward', 1), ('visit', 'e.com'), ('forward', 2), ('back', 2), ('back', 7)])", ['c.com', 'b.com', 'c.com', 'e.com', 'b.com', 'a.com']),
+              ("script('home', [('back', 3), ('forward', 3)])", ['home', 'home']),
+              ("script('home', [('visit', 'x'), ('back', 1), ('visit', 'y'), ('forward', 1), ('back', 1), ('forward', 5)])", ['home', 'y', 'home', 'y']),
+              ("script('p0', [('visit', 'p1'), ('visit', 'p2'), ('back', 2), ('forward', 1), ('forward', 1), ('forward', 1)])", ['p0', 'p1', 'p2', 'p2']),
+              ("script('h', [('visit', 'h'), ('visit', 'h'), ('back', 1), ('back', 1), ('back', 1)])", ['h', 'h', 'h']),
+              ("big(100000)", ('p49999', 'new', 'p0', 'new'))],
+       setup="def script(home, ops):\n"
+             "    b = BrowserHistory(home)\n"
+             "    out = []\n"
+             "    for op, arg in ops:\n"
+             "        r = getattr(b, op)(arg)\n"
+             '        if op != "visit":\n'
+             "            out.append(r)\n"
+             "    return out\n"
+             "def big(n):\n"
+             '    b = BrowserHistory("p0")\n'
+             "    for i in range(1, n):\n"
+             '        b.visit("p%d" % i)\n'
+             "    first = b.back(n // 2)\n"
+             '    b.visit("new")\n'
+             "    return first, b.forward(10), b.back(10 ** 9), b.forward(10 ** 9)",
+       hints=["Keep a pointer to the current page. Each page has `prev` and `next`.",
+              "`visit` links the new page as the current page's `next`, which drops whatever was there "
+              "before.",
+              "`back` and `forward` stop early when there is no page in that direction."],
+       explanation="Each page node points to the page before and after it, and the class keeps only the "
+                   "current page. `back` and `forward` follow `prev` or `next` until they run out of steps "
+                   "or pages, so they cost O(steps). `visit` sets `cur.next` to the new page, which cuts "
+                   "off all the old forward pages in one assignment, and they are freed once nothing refers "
+                   "to them. A list with an index works too, as long as `visit` truncates the list after "
+                   "the current position.",
+       wrong=[("visit keeps the old forward pages",
+               "class BrowserHistory:\n"
+               "    def __init__(self, homepage):\n"
+               "        self.pages, self.i = [homepage], 0\n"
+               "    def visit(self, url):\n"
+               "        self.i += 1\n"
+               "        self.pages.insert(self.i, url)\n"
+               "    def back(self, steps):\n"
+               "        self.i = max(0, self.i - steps)\n"
+               "        return self.pages[self.i]\n"
+               "    def forward(self, steps):\n"
+               "        self.i = min(len(self.pages) - 1, self.i + steps)\n"
+               "        return self.pages[self.i]"),
+              ("forward can move past the newest page left over before a visit",
+               "class BrowserHistory:\n"
+               "    def __init__(self, homepage):\n"
+               "        self.pages, self.i = [homepage], 0\n"
+               "    def visit(self, url):\n"
+               "        self.i += 1\n"
+               "        if self.i < len(self.pages):\n"
+               "            self.pages[self.i] = url\n"
+               "        else:\n"
+               "            self.pages.append(url)\n"
+               "    def back(self, steps):\n"
+               "        self.i = max(0, self.i - steps)\n"
+               "        return self.pages[self.i]\n"
+               "    def forward(self, steps):\n"
+               "        self.i = min(len(self.pages) - 1, self.i + steps)\n"
+               "        return self.pages[self.i]"),
+              ("back can move before the homepage",
+               "class BrowserHistory:\n"
+               "    def __init__(self, homepage):\n"
+               "        self.pages, self.i = [homepage], 0\n"
+               "    def visit(self, url):\n"
+               "        del self.pages[self.i + 1:]\n"
+               "        self.pages.append(url)\n"
+               "        self.i += 1\n"
+               "    def back(self, steps):\n"
+               "        self.i -= steps\n"
+               "        return self.pages[self.i]\n"
+               "    def forward(self, steps):\n"
+               "        self.i = min(len(self.pages) - 1, self.i + steps)\n"
+               "        return self.pages[self.i]")]),
+    ch("dsa.dll.josephus", "linear_structures.linked_lists.doubly_linked", "Josephus circle", "intermediate",
+       "People numbered 1 to `n` stand in a circle. Starting from person 1, count `k` people round the "
+       "circle; the `k`-th person leaves. Counting starts again from the next person, and so on until "
+       "everyone has left. Return the list of people in the order they leave.\n\n"
+       "For `n = 7, k = 3` the answer is `[3, 6, 2, 7, 5, 1, 4]`.\n\n"
+       "Model the circle as a circular linked list, so that removing a person is O(1). One test has "
+       "2,000,000 people and `k = 2`, so removing from the middle of a Python list (O(n) each time) is far "
+       "too slow.",
+       "def josephus(n, k):\n"
+       "    pass",
+       "def josephus(n, k):\n"
+       "    # A circular linked list stored in an array: nxt[i] is the person after person i (0-based).\n"
+       "    nxt = [(i + 1) % n for i in range(n)]\n"
+       "    prev = n - 1                           # the person before person 0, so counting starts at person 0\n"
+       "    order = []\n"
+       "    for _ in range(n):\n"
+       "        for _ in range(k - 1):             # skip k - 1 people\n"
+       "            prev = nxt[prev]\n"
+       "        gone = nxt[prev]\n"
+       "        order.append(gone + 1)\n"
+       "        nxt[prev] = nxt[gone]              # unlink: O(1)\n"
+       "    return order",
+       tests=[("josephus(7, 3)", [3, 6, 2, 7, 5, 1, 4]),
+              ("josephus(1, 5)", [1]),
+              ("josephus(5, 1)", [1, 2, 3, 4, 5]),
+              ("josephus(10, 2)", [2, 4, 6, 8, 10, 3, 7, 1, 9, 5]),
+              ("josephus(6, 7)", [1, 3, 6, 2, 4, 5]),
+              ("josephus(2, 2)", [2, 1]),
+              ("survivor_check(41, 3)", True),
+              ("big(2000000, 2)", (2000000, [2, 4, 6, 8, 10], 1902849))],
+       setup="def survivor_check(n, k):\n"
+             "    order = josephus(n, k)\n"
+             "    j = 0\n"
+             "    for m in range(2, n + 1):\n"
+             "        j = (j + k) % m\n"
+             "    return order[-1] == j + 1 and sorted(order) == list(range(1, n + 1))\n"
+             "def big(n, k):\n"
+             "    order = josephus(n, k)\n"
+             "    return len(order), order[:5], order[-1]",
+       hints=["Keep, for each person, who stands next in the circle. A list `nxt` of size n can hold these "
+              "links.",
+              "Keep a pointer to the person **before** the next one to leave, so you can unlink them.",
+              "To remove person `g` after `p`, set `nxt[p] = nxt[g]`. Each round costs k - 1 steps plus one "
+              "unlink."],
+       explanation="The circle is a circular singly linked list. The array `nxt` stores the links by index, "
+                   "which uses far less memory than node objects for 2,000,000 people but is the same "
+                   "structure. Each round walks `k - 1` links and unlinks one person in O(1), so the whole "
+                   "run costs O(nk). Removing from a Python list with `pop(i)` shifts every later item, "
+                   "O(n) per removal and O(n^2) in total. `collections.deque` with `rotate` is another "
+                   "O(nk) answer. The survivor alone also follows from the recurrence J(1) = 0, J(m) = (J(m "
+                   "- 1) + k) mod m.",
+       wrong=[("counts k + 1 people instead of k",
+               "def josephus(n, k):\n"
+               "    nxt = [(i + 1) % n for i in range(n)]\n"
+               "    prev, order = n - 1, []\n"
+               "    for _ in range(n):\n"
+               "        for _ in range(k):\n"
+               "            prev = nxt[prev]\n"
+               "        gone = nxt[prev]\n"
+               "        order.append(gone + 1)\n"
+               "        nxt[prev] = nxt[gone]\n"
+               "    return order"),
+              ("starts counting again from the person who left",
+               "def josephus(n, k):\n"
+               "    people, i, order = list(range(1, n + 1)), 0, []\n"
+               "    while people:\n"
+               "        i = (i + k - 1) % len(people)\n"
+               "        order.append(people.pop(i))\n"
+               "        i = (i - 1) % len(people) if people else 0\n"
+               "    return order"),
+              ("pops from a Python list, O(n) per removal",
+               "def josephus(n, k):\n"
+               "    people, i, order = list(range(1, n + 1)), 0, []\n"
+               "    while people:\n"
+               "        i = (i + k - 1) % len(people)\n"
+               "        order.append(people.pop(i))\n"
+               "    return order", "timeout")]),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}

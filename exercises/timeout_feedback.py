@@ -5,8 +5,8 @@ arrive are exactly the tests that finished, in order. The next test is the one t
 
 `slow_spots(code)` reads the learner's code (without running it) and points at the usual causes of slow Python:
 a loop inside a loop (also a call, inside a loop, to a function of the learner's that loops), a whole-list operation
-inside a loop, a list used for membership tests, repeated string or list concatenation, and recursion that calls
-itself more than once without a memo. These are suggestions, so the wording
+inside a loop (including `pop` from the middle of a list), a list used for membership tests, repeated string or list
+concatenation, and recursion that calls itself more than once without a memo. These are suggestions, so the wording
 says "likely".
 """
 from __future__ import annotations
@@ -21,7 +21,7 @@ _WHOLE_LIST_FUNCS = {"sum", "max", "min", "sorted", "list", "tuple", "set", "any
 _CACHE_DECORATORS = {"cache", "lru_cache", "cached"}
 
 # Order of the messages when several apply: the most specific first.
-_RANK = {"recursion": 0, "pop0": 1, "insert0": 1, "list_in": 2, "method": 2, "whole": 3, "per_call": 3,
+_RANK = {"recursion": 0, "pop0": 1, "insert0": 1, "pop_mid": 1, "list_in": 2, "method": 2, "whole": 3, "per_call": 3,
          "loop_call": 3, "slice": 4,
          "concat": 4, "string": 4, "nested": 5, "big_range": 6}
 _KEY_FUNCS = {"sorted", "min", "max", "sort", "nlargest", "nsmallest"}
@@ -64,6 +64,10 @@ class _Scanner(ast.NodeVisitor):
 
     # -- what kind of value a name holds (only simple, local evidence)
     def note_assign(self, target, value) -> None:
+        if isinstance(target, ast.Tuple) and isinstance(value, ast.Tuple) and len(target.elts) == len(value.elts):
+            for t, v in zip(target.elts, value.elts):      # a, b = [], 0
+                self.note_assign(t, v)
+            return
         name = _name(target)
         if name is None:
             return
@@ -166,6 +170,13 @@ class _Scanner(ast.NodeVisitor):
                 elif f.attr == "insert" and node.args and _is_zero(node.args[0]):
                     self.add(node, "insert0", f"`{obj}.insert(0, ...)` inside a loop shifts every item right: O(n) "
                                               "each time. Append and reverse once at the end, or use a deque.")
+                elif f.attr == "pop" and node.args and _name(f.value) in self.list_names and not (
+                        isinstance(node.args[0], ast.UnaryOp) and isinstance(node.args[0].op, ast.USub)
+                        and isinstance(node.args[0].operand, ast.Constant) and node.args[0].operand.value == 1):
+                    self.add(node, "pop_mid", f"`{obj}.pop(...)` with a position, inside a loop, removes from the "
+                                              "middle of a list and shifts every later item left: O(n) each time. "
+                                              "A linked list (or a `collections.deque` with `rotate`) removes in "
+                                              "O(1).")
                 elif f.attr in ("remove", "index", "count") and not (
                         isinstance(f.value, ast.Constant) and isinstance(f.value.value, str)):
                     self.add(node, "method", f"`{obj}.{f.attr}(...)` inside a loop scans the list from the start "
