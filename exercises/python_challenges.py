@@ -4859,6 +4859,283 @@ CHALLENGES: list[dict] = [
                "                missing += 1\n"
                "            left += 1\n"
                "    return s[best_left:best_left + best_len]")]),
+    # ---- Prefix Sums ----
+    ch("dsa.ps.range_sums", "linear_structures.arrays_strings.prefix_sums", "Answer many range sums", "beginner",
+       "Given a list `nums` and a list of `queries`, where each query is a pair `(left, right)` with `0 <= "
+       "left <= right < len(nums)`, return a list with the sum of `nums[left..right]` (both ends included) "
+       "for each query, in order.\n\n"
+       "For `nums = [3, -1, 4, 1, 5]` and `queries = [(0, 2), (1, 4), (3, 3)]` the answer is `[6, 9, 1]`.\n\n"
+       "One test counts the values your code reads from `nums` and allows at most 2 per value, however many "
+       "queries there are.",
+       "def range_sums(nums, queries):\n"
+       "    pass",
+       "def range_sums(nums, queries):\n"
+       "    prefix = [0]                              # prefix[i] is the sum of the first i values\n"
+       "    for x in nums:\n"
+       "        prefix.append(prefix[-1] + x)\n"
+       "    return [prefix[right + 1] - prefix[left] for left, right in queries]",
+       tests=[("range_sums([3, -1, 4, 1, 5], [(0, 2), (1, 4), (3, 3)])", [6, 9, 1]),
+              ("range_sums([7], [(0, 0)])", [7]),
+              ("range_sums([1, 2, 3, 4], [(0, 0), (0, 3), (1, 2), (3, 3), (2, 3)])", [1, 10, 5, 4, 7]),
+              ("range_sums([-2, -3, 5, 0, -1], [(0, 1), (0, 4), (2, 4), (1, 1)])", [-5, -1, 4, -3]),
+              ("range_sums([4, 4, 4], [])", []),
+              ("few_reads(3000, 3000)", True),
+              ("big(200000, 200000)", (200000, -364, -47, -50))],
+       setup="class _Watched(list):\n"
+             '    """A list that counts the values your code reads, so a test can check how much work it did."""\n'
+             "    reads = 0\n"
+             "    def __getitem__(self, i):\n"
+             "        _Watched.reads += 1 if isinstance(i, int) else len(range(*i.indices(len(self))))\n"
+             "        return list.__getitem__(self, i)\n"
+             "    def __iter__(self):\n"
+             "        for i in range(len(self)):\n"
+             "            yield self[i]\n"
+             "\n"
+             "def values(n):\n"
+             "    return [(i * 37) % 101 - 50 for i in range(n)]\n"
+             "def half_queries(n, q):\n"
+             "    return [(i % (n // 2), i % (n // 2) + n // 2 - 1) for i in range(q)]\n"
+             "def few_reads(n, q):\n"
+             "    nums, queries = values(n), half_queries(n, q)\n"
+             "    _Watched.reads = 0\n"
+             "    got = range_sums(_Watched(nums), queries)\n"
+             "    ok = all(got[i] == sum(nums[a:b + 1]) for i, (a, b) in enumerate(queries[:50]))\n"
+             "    return ok and len(got) == q and _Watched.reads <= 2 * n\n"
+             "def big(n, q):\n"
+             "    got = range_sums(values(n), half_queries(n, q))\n"
+             "    return len(got), sum(got), got[0], got[-1]",
+       hints=["Summing each range directly costs O(n) per query. Do the adding once, before the queries.",
+              "Build `prefix` with `prefix[0] = 0` and `prefix[i + 1] = prefix[i] + nums[i]`.",
+              "The sum of `nums[left..right]` is `prefix[right + 1] - prefix[left]`."],
+       explanation="`prefix[i]` holds the sum of the first `i` values, so the values from `left` to `right` "
+                   "are the first `right + 1` values minus the first `left`. Building `prefix` reads each "
+                   "value once, O(n), and then each query costs two lookups, O(1). The leading 0 makes a "
+                   "range starting at index 0 work without a special case.",
+       wrong=[("sums each range directly, O(n) per query",
+               "def range_sums(nums, queries):\n"
+               "    return [sum(nums[left:right + 1]) for left, right in queries]"),
+              ("leaves out the right end, prefix[right] - prefix[left]",
+               "def range_sums(nums, queries):\n"
+               "    prefix = [0]\n"
+               "    for x in nums:\n"
+               "        prefix.append(prefix[-1] + x)\n"
+               "    return [prefix[right] - prefix[left] for left, right in queries]"),
+              ("prefix without the leading 0, so left = 0 reads prefix[-1]",
+               "def range_sums(nums, queries):\n"
+               "    prefix = []\n"
+               "    total = 0\n"
+               "    for x in nums:\n"
+               "        total += x\n"
+               "        prefix.append(total)\n"
+               "    return [prefix[right] - prefix[left - 1] for left, right in queries]"),
+              ("rebuilds the prefix array for every query",
+               "def range_sums(nums, queries):\n"
+               "    out = []\n"
+               "    for left, right in queries:\n"
+               "        prefix = [0]\n"
+               "        for x in nums:\n"
+               "            prefix.append(prefix[-1] + x)\n"
+               "        out.append(prefix[right + 1] - prefix[left])\n"
+               "    return out")]),
+    ch("dsa.ps.count_sum_k", "linear_structures.arrays_strings.prefix_sums", "Count subarrays with sum k", "intermediate",
+       "Return how many runs of consecutive values in `nums` (non-empty subarrays) have a sum of exactly "
+       "`k`. The values may be negative, positive or zero.\n\n"
+       "For `nums = [1, 1, 1]` and `k = 2` the answer is 2. For `nums = [1, -1, 1, -1]` and `k = 0` the "
+       "answer is 4.\n\n"
+       "One test counts the values your code reads from `nums` and allows at most 3 per value.",
+       "def count_sum_k(nums, k):\n"
+       "    pass",
+       "def count_sum_k(nums, k):\n"
+       "    seen = {0: 1}                 # how many prefixes so far have each sum; the empty prefix has sum 0\n"
+       "    running = count = 0\n"
+       "    for x in nums:\n"
+       "        running += x\n"
+       "        count += seen.get(running - k, 0)   # earlier prefixes p with running - p == k\n"
+       "        seen[running] = seen.get(running, 0) + 1\n"
+       "    return count",
+       tests=[("count_sum_k([1, 1, 1], 2)", 2),
+              ("count_sum_k([1, 2, 3], 3)", 2),
+              ("count_sum_k([1, -1, 1, -1], 0)", 4),
+              ("count_sum_k([3, 4, 7, 2, -3, 1, 4, 2], 7)", 4),
+              ("count_sum_k([], 0)", 0),
+              ("count_sum_k([5], 5)", 1),
+              ("count_sum_k([0, 0, 0], 0)", 6),
+              ("count_sum_k([-1, -1, 1], 0)", 1),
+              ("count_sum_k([2, -1, 2], 3)", 1),
+              ("count_sum_k([1, 2, 1, 2, 1], 3)", 4),
+              ("few_reads(2000)", True),
+              ("count_sum_k(waves(300000), 4)", 3333400000)],
+       setup="class _Watched(list):\n"
+             '    """A list that counts the values your code reads, so a test can check how much work it did."""\n'
+             "    reads = 0\n"
+             "    def __getitem__(self, i):\n"
+             "        _Watched.reads += 1 if isinstance(i, int) else len(range(*i.indices(len(self))))\n"
+             "        return list.__getitem__(self, i)\n"
+             "    def __iter__(self):\n"
+             "        for i in range(len(self)):\n"
+             "            yield self[i]\n"
+             "\n"
+             "def waves(n):\n"
+             "    return [(i * 7) % 9 - 4 for i in range(n)]\n"
+             "def few_reads(n):\n"
+             "    nums = waves(n)\n"
+             "    _Watched.reads = 0\n"
+             "    got = count_sum_k(_Watched(nums), 3)\n"
+             "    seen, run, want = {0: 1}, 0, 0              # the expected count, by the same method on a plain list\n"
+             "    for x in nums:\n"
+             "        run += x\n"
+             "        want += seen.get(run - 3, 0)\n"
+             "        seen[run] = seen.get(run, 0) + 1\n"
+             "    return got == want and _Watched.reads <= 3 * n",
+       hints=["A subarray `nums[i..j]` has sum `P[j + 1] - P[i]`, where `P` holds prefix sums.",
+              "Scan once, keeping the running sum. A subarray ending here has sum k when an earlier prefix "
+              "equals `running - k`.",
+              "Count earlier prefixes in a dictionary, and start it with `{0: 1}` for the empty prefix."],
+       explanation="Let `running` be the sum of the values so far. A subarray ending at the current value "
+                   "has sum `k` exactly when some earlier prefix sum equals `running - k`, so the "
+                   'dictionary of earlier prefix counts answers "how many subarrays end here" in O(1). '
+                   "Looking up before adding the current prefix keeps empty subarrays out. One pass, O(n) "
+                   "time and O(n) memory. A sliding window cannot do this, because negative values make the "
+                   "sum go down as the window grows.",
+       wrong=[("tries every start, O(n^2)",
+               "def count_sum_k(nums, k):\n"
+               "    count = 0\n"
+               "    for i in range(len(nums)):\n"
+               "        s = 0\n"
+               "        for j in range(i, len(nums)):\n"
+               "            s += nums[j]\n"
+               "            if s == k:\n"
+               "                count += 1\n"
+               "    return count"),
+              ("uses a sliding window, which breaks with negative values",
+               "def count_sum_k(nums, k):\n"
+               "    left = s = count = 0\n"
+               "    for right in range(len(nums)):\n"
+               "        s += nums[right]\n"
+               "        while s > k and left <= right:\n"
+               "            s -= nums[left]\n"
+               "            left += 1\n"
+               "        if s == k and left <= right:\n"
+               "            count += 1\n"
+               "    return count"),
+              ("forgets the empty prefix, so subarrays starting at 0 are missed",
+               "def count_sum_k(nums, k):\n"
+               "    seen = {}\n"
+               "    running = count = 0\n"
+               "    for x in nums:\n"
+               "        running += x\n"
+               "        count += seen.get(running - k, 0)\n"
+               "        seen[running] = seen.get(running, 0) + 1\n"
+               "    return count"),
+              ("adds the current prefix before looking up, counting empty subarrays when k = 0",
+               "def count_sum_k(nums, k):\n"
+               "    seen = {0: 1}\n"
+               "    running = count = 0\n"
+               "    for x in nums:\n"
+               "        running += x\n"
+               "        seen[running] = seen.get(running, 0) + 1\n"
+               "        count += seen.get(running - k, 0)\n"
+               "    return count")]),
+    ch("dsa.ps.apply_updates", "linear_structures.arrays_strings.prefix_sums", "Apply range updates", "intermediate",
+       "Start with a list of `n` zeros. Each update `(left, right, value)` adds `value` to every position "
+       "from `left` to `right`, both ends included, with `0 <= left <= right < n`. Return the list after "
+       "all the updates.\n\n"
+       "For `n = 5` and `updates = [(1, 3, 2), (2, 4, 3), (0, 2, -2)]` the answer is `[-2, 0, 3, 5, 3]`.\n\n"
+       "One test counts how many times your code adds or subtracts an update's `value` and allows at most 3 "
+       "per update, however wide the ranges are.",
+       "def apply_updates(n, updates):\n"
+       "    pass",
+       "def apply_updates(n, updates):\n"
+       "    diff = [0] * (n + 1)          # one extra slot so right + 1 never falls off the end\n"
+       "    for left, right, value in updates:\n"
+       "        diff[left] += value       # the value starts here...\n"
+       "        diff[right + 1] -= value  # ...and stops after right\n"
+       "    out, running = [], 0\n"
+       "    for i in range(n):\n"
+       "        running += diff[i]\n"
+       "        out.append(running)\n"
+       "    return out",
+       tests=[("apply_updates(5, [(1, 3, 2), (2, 4, 3), (0, 2, -2)])", [-2, 0, 3, 5, 3]),
+              ("apply_updates(3, [])", [0, 0, 0]),
+              ("apply_updates(4, [(0, 3, 1)])", [1, 1, 1, 1]),
+              ("apply_updates(4, [(3, 3, 5), (0, 0, -1)])", [-1, 0, 0, 5]),
+              ("apply_updates(1, [(0, 0, 7), (0, 0, -7), (0, 0, 2)])", [2]),
+              ("apply_updates(6, [(2, 5, 4), (1, 2, -3)])", [0, -3, 1, 4, 4, 4]),
+              ("few_adds(2000, 500)", True),
+              ("big(200000, 200000)", (200000, -500008, 0, -1, 0))],
+       setup="class _Num(int):\n"
+             '    """A number that counts how often it is added or subtracted."""\n'
+             "    uses = 0\n"
+             "    def _count(self, result):\n"
+             "        _Num.uses += 1\n"
+             "        return result\n"
+             "    def __add__(self, other):\n"
+             "        return self._count(int(self) + other)\n"
+             "    def __radd__(self, other):\n"
+             "        return self._count(other + int(self))\n"
+             "    def __sub__(self, other):\n"
+             "        return self._count(int(self) - other)\n"
+             "    def __rsub__(self, other):\n"
+             "        return self._count(other - int(self))\n"
+             "def wide(n, count):\n"
+             "    return [(i % (n // 4), n - 1 - (i * 3) % (n // 4), (i * 5) % 7 - 3) for i in range(count)]\n"
+             "def few_adds(n, count):\n"
+             "    plain = wide(n, count)\n"
+             "    _Num.uses = 0\n"
+             "    got = apply_updates(n, [(a, b, _Num(v)) for a, b, v in plain])\n"
+             "    want = [0] * n\n"
+             "    for a, b, v in plain:\n"
+             "        for i in range(a, b + 1):\n"
+             "            want[i] += v\n"
+             "    return got == want and _Num.uses <= 3 * count\n"
+             "def big(n, count):\n"
+             "    got = apply_updates(n, wide(n, count))\n"
+             "    return len(got), sum(got), got[0], got[n // 2], got[-1]",
+       hints=["Adding the value to every position costs O(width) per update. Record only where each update "
+              "starts and stops.",
+              "Keep `diff` of length n + 1: add value at `diff[left]` and subtract it at `diff[right + 1]`.",
+              "The final list is the running sum of `diff`."],
+       explanation="A difference array stores how much each position changes compared with the one before "
+                   "it. An update on `left..right` raises position `left` and lowers position `right + 1`, "
+                   "two operations however wide the range. A running sum over `diff` then rebuilds the "
+                   "values. Total O(n + u) for `u` updates, against O(n * u) for adding to every position. "
+                   "The extra slot at the end means an update ending at `n - 1` needs no special case.",
+       wrong=[("adds the value to every position in the range",
+               "def apply_updates(n, updates):\n"
+               "    out = [0] * n\n"
+               "    for left, right, value in updates:\n"
+               "        for i in range(left, right + 1):\n"
+               "            out[i] += value\n"
+               "    return out"),
+              ("uses a diff list of length n, so right = n - 1 falls off the end",
+               "def apply_updates(n, updates):\n"
+               "    diff = [0] * n\n"
+               "    for left, right, value in updates:\n"
+               "        diff[left] += value\n"
+               "        diff[right + 1] -= value\n"
+               "    out, running = [], 0\n"
+               "    for i in range(n):\n"
+               "        running += diff[i]\n"
+               "        out.append(running)\n"
+               "    return out"),
+              ("subtracts at right instead of right + 1",
+               "def apply_updates(n, updates):\n"
+               "    diff = [0] * (n + 1)\n"
+               "    for left, right, value in updates:\n"
+               "        diff[left] += value\n"
+               "        diff[right] -= value\n"
+               "    out, running = [], 0\n"
+               "    for i in range(n):\n"
+               "        running += diff[i]\n"
+               "        out.append(running)\n"
+               "    return out"),
+              ("returns the difference array without the running sum",
+               "def apply_updates(n, updates):\n"
+               "    diff = [0] * (n + 1)\n"
+               "    for left, right, value in updates:\n"
+               "        diff[left] += value\n"
+               "        diff[right + 1] -= value\n"
+               "    return diff[:n]")]),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}

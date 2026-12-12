@@ -5,6 +5,7 @@ ARR = "linear_structures.arrays_strings.arrays"
 STR = "linear_structures.arrays_strings.strings"
 TP = "linear_structures.arrays_strings.two_pointers"
 SW = "linear_structures.arrays_strings.sliding_window"
+PS = "linear_structures.arrays_strings.prefix_sums"
 
 QUESTIONS = [
     # ---- Arrays and Dynamic Arrays ----
@@ -469,4 +470,118 @@ QUESTIONS = [
         0,
         "Adding and subtracting work for sums. When the current maximum leaves, the new maximum could be anywhere "
         "in the window. A monotonic deque keeps it in O(1) amortised time per step."),
+
+    # ---- Prefix Sums ----
+    mcq("ps-01", PS, "beginner",
+        "With `P[0] = 0` and `P[i + 1] = P[i] + nums[i]`, which expression gives the sum of `nums[left..right]`, "
+        "both ends included?",
+        ["P[right] - P[left]", "P[right + 1] - P[left]", "P[right + 1] - P[left + 1]", "P[right] - P[left - 1]"],
+        1,
+        "P[right + 1] is the sum of the first right + 1 values and P[left] the sum of the first left values. "
+        "Their difference is exactly nums[left] to nums[right]."),
+    output("ps-02", PS, "beginner",
+           "nums = [3, -1, 4, 1, 5]\n"
+           "P = [0]\n"
+           "for x in nums:\n"
+           "    P.append(P[-1] + x)\n"
+           "print(P, P[4] - P[1])",
+           "[0, 3, 2, 6, 7, 12] 4",
+           "The prefix array has one more value than nums. P[4] - P[1] is the sum of nums[1..3] = -1 + 4 + 1."),
+    mcq("ps-03", PS, "beginner",
+        "Why does the prefix array start with an extra 0?",
+        ["To make the list one element longer for Python",
+         "So a range starting at index 0 uses the same formula as every other range",
+         "Because sums of negative numbers need it",
+         "To store the length of the list"],
+        1,
+        "Without P[0] = 0, a range from index 0 needs P[left - 1], which in Python reads P[-1], the last element, "
+        "and silently gives a wrong answer."),
+    numeric("ps-04", PS, "beginner",
+            "How many non-empty subarrays (runs of consecutive values) does a list of 6 values have?",
+            21, "A run is fixed by its start and end with start <= end: n(n + 1) / 2 = 21 for n = 6. Checking each "
+            "one is why brute force is O(n^2) or worse.", tol=0),
+    mcq("ps-05", PS, "intermediate",
+        "You must count subarrays with sum exactly k, and the values can be negative. Which approach is O(n)?",
+        ["A sliding window that shrinks while the sum is above k",
+         "A running sum and a dictionary counting earlier prefix sums",
+         "Sorting the list and using two pointers",
+         "Binary search on the prefix array"],
+        1,
+        "A run ending here has sum k when an earlier prefix equals running - k. A dictionary answers that in O(1). "
+        "The sliding window fails because negative values can lower the sum as the window grows, and sorting "
+        "destroys which values are consecutive."),
+    output("ps-06", PS, "intermediate",
+           "def count_sum_k(nums, k):\n"
+           "    seen = {0: 1}\n"
+           "    running = count = 0\n"
+           "    for x in nums:\n"
+           "        running += x\n"
+           "        count += seen.get(running - k, 0)\n"
+           "        seen[running] = seen.get(running, 0) + 1\n"
+           "    return count\n"
+           "print(count_sum_k([1, 1, 1], 2), count_sum_k([0, 0, 0], 0), count_sum_k([1, -1, 1, -1], 0))",
+           "2 6 4",
+           "[1, 1, 1] has two runs summing to 2. Every one of the six runs of [0, 0, 0] sums to 0. [1, -1, 1, -1] has "
+           "three runs of length 2 and the whole list summing to 0."),
+    mcq("ps-07", PS, "intermediate",
+        "In count_sum_k, what goes wrong if `seen[running]` is updated *before* `count += seen.get(running - k, 0)`?",
+        ["Nothing changes",
+         "When k = 0, each prefix matches itself, so empty subarrays are counted",
+         "The function raises KeyError",
+         "It misses subarrays that start at index 0"],
+        1,
+        "With k = 0 the lookup asks for running itself, which was just recorded, so every position adds one empty "
+        "subarray. For [1, -1, 1, -1] the answer becomes 8 instead of 4."),
+    output("ps-08", PS, "beginner",
+           "n = 6\n"
+           "diff = [0] * (n + 1)\n"
+           "for left, right, v in [(1, 4, 2), (3, 5, 1), (0, 1, -3)]:\n"
+           "    diff[left] += v\n"
+           "    diff[right + 1] -= v\n"
+           "out, run = [], 0\n"
+           "for i in range(n):\n"
+           "    run += diff[i]\n"
+           "    out.append(run)\n"
+           "print(out)",
+           "[-3, -1, 2, 3, 3, 1]",
+           "Each update touches two cells of diff. The running sum rebuilds the values: position 0 gets -3, "
+           "position 1 gets +2 and -3, "
+           "positions 3 and 4 get +2 and +1, and position 5 gets +1."),
+    tf("ps-09", PS, "beginner",
+       "A difference array for a list of n positions needs n + 1 slots if updates may end at position n - 1.",
+       True,
+       "An update ending at right = n - 1 subtracts at diff[n]. With only n slots that raises IndexError, so give "
+       "diff one extra slot and ignore it when rebuilding."),
+    mcq("ps-10", PS, "intermediate",
+        "With a 2-D prefix array P (one extra row and column of zeros), which expression is the sum of the "
+        "rectangle with rows r1..r2 and columns c1..c2?",
+        ["P[r2+1][c2+1] - P[r1][c2+1] - P[r2+1][c1] + P[r1][c1]",
+         "P[r2][c2] - P[r1][c2] - P[r2][c1] + P[r1][c1]",
+         "P[r2+1][c2+1] - P[r1][c1]",
+         "P[r2+1][c2+1] - P[r1][c2+1] - P[r2+1][c1] - P[r1][c1]"],
+        0,
+        "Take the whole rectangle from the corner, subtract the strip above and the strip to the left, then add back "
+        "the top-left block, which was subtracted twice."),
+    multi("ps-11", PS, "intermediate",
+          "Which of these can prefix sums answer in O(1) per query after O(n) preparation? Select all that apply.",
+          ["The sum of any range of a list that never changes",
+           "The maximum of any range of a list that never changes",
+           "How many 1s are in any range of a list of 0s and 1s",
+           "The sum of any range of a list that changes between queries"],
+          [0, 2],
+          "Sums and counts work because subtraction undoes addition. A maximum cannot be undone, so it needs a "
+          "sparse table or segment tree. A changing list invalidates the prefix array; use a Fenwick tree."),
+    output("ps-12", PS, "advanced",
+           "def count_divisible(nums, k):\n"
+           "    seen = {0: 1}\n"
+           "    running = count = 0\n"
+           "    for x in nums:\n"
+           "        running = (running + x) % k\n"
+           "        count += seen.get(running, 0)\n"
+           "        seen[running] = seen.get(running, 0) + 1\n"
+           "    return count\n"
+           "print(count_divisible([4, 5, 0, -2, -3, 1], 5), -7 % 5)",
+           "7 3",
+           "Two prefixes with the same remainder bound a run whose sum is a multiple of k; there are 7 such runs. "
+           "Python's % with a positive k gives a remainder from 0 to k - 1 even for negative numbers, so -7 % 5 is 3."),
 ]

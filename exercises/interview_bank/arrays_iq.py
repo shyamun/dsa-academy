@@ -255,3 +255,62 @@ binary search gives O(n log n).
                  "How do you count subarrays with sum exactly T when negatives are allowed?"],
       practice={"python": "dsa.sw.shortest_at_least"}),
 ]
+
+PS = "linear_structures.arrays_strings.prefix_sums"
+
+QUESTIONS += [
+    A("subarray_sum_k", "coding", "intermediate",
+      "Count the subarrays whose sum is exactly k. The values can be negative. Explain the method and its cost.",
+      """
+Turn "a run with sum k" into "two prefix sums that differ by k". With `running` the sum so far, a run ending at the
+current value has sum k exactly when an earlier prefix equals `running - k`.
+
+```python-norun
+def count_sum_k(nums, k):
+    seen = {0: 1}              # the empty prefix
+    running = count = 0
+    for x in nums:
+        running += x
+        count += seen.get(running - k, 0)
+        seen[running] = seen.get(running, 0) + 1
+    return count
+```
+
+**Cost:** one pass, O(n) time on average, O(n) memory for the dictionary. Brute force over all runs is O(n^2).
+
+**Why not a sliding window:** with negative values, adding an element can lower the sum, so the rule "shrink while
+the sum is too big" no longer finds every answer.
+
+**Details that matter:**
+- `{0: 1}` counts runs that start at index 0.
+- Look up before recording `running`; otherwise with k = 0 every prefix matches itself and empty runs are counted.
+
+**Variant:** for "longest run with sum k", store the *first* index of each prefix sum instead of a count.
+""",
+      topics=[PS, "linear_structures.hashing.hash_map_patterns"],
+      followups=["How would you count runs whose sum is divisible by k?",
+                 "How would you return the longest such run instead of the count?"],
+      practice={"python": "dsa.ps.count_sum_k"}),
+    A("range_query_choice", "comparison", "intermediate",
+      "You must answer many range sum queries on an array. When do you use a prefix sum array, a difference array or "
+      "a Fenwick tree?",
+      """
+It depends on the mix of queries and updates.
+
+- **Prefix sums:** the array never changes and there are many queries. Build `P` in O(n); each query is
+  `P[right + 1] - P[left]`, O(1). One update costs O(n) to repair.
+- **Difference array:** many *range updates* ("add v to positions l..r") and the values are read once at the end.
+  Each update is two writes, O(1); one running sum rebuilds everything in O(n). Reading a single value in between
+  costs O(n).
+- **Fenwick tree (or segment tree):** updates and queries are interleaved. Both cost O(log n). A segment tree also
+  handles range maximum or minimum, which prefix sums cannot, because a maximum has no inverse.
+
+**Quick rule:** static data, prefix sums; batch of range updates, difference array; mixed, a tree.
+
+**Two dimensions:** the same choice applies. A 2-D prefix array answers rectangle sums in O(1) by inclusion and
+exclusion; a 2-D difference array applies rectangle updates in O(1).
+""",
+      topics=[PS, "trees.special_trees.fenwick_tree"],
+      followups=["How do you get the sum of a sub-rectangle of a matrix in O(1)?",
+                 "Why can't prefix sums answer range maximum queries?"]),
+]

@@ -21,23 +21,23 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Status | Topics | Share |
 |---|---|---|
 | Verified | 8 | 8.3 % |
-| Tested | 13 | 13.5 % |
+| Tested | 14 | 14.6 % |
 | Implemented | 0 | 0.0 % |
 | In Progress | 2 | 2.1 % |
-| Not Started | 73 | 76.0 % |
+| Not Started | 72 | 75.0 % |
 
-* Authored lessons: 21 / 96
-* Topics with ≥ 10 quiz questions: 21 / 96 (total questions: 252)
+* Authored lessons: 22 / 96
+* Topics with ≥ 10 quiz questions: 22 / 96 (total questions: 264)
 * Topics with an interactive visualisation: 10
-* Topics with auto-checked Python exercises: 21
-* Topics with interview questions: 29
+* Topics with auto-checked Python exercises: 22
+* Topics with interview questions: 31
 
 ## By domain
 
 | Domain | Topics | Lessons | In progress | Not started | Viz | Exercises | Quiz ≥ 10 |
 |---|---|---|---|---|---|---|---|
 | Foundations | 17 | 17 | 0 | 0 | 6 | 17 | 17 |
-| Linear Data Structures | 17 | 4 | 0 | 13 | 2 | 4 | 4 |
+| Linear Data Structures | 17 | 5 | 0 | 12 | 2 | 5 | 5 |
 | Searching and Sorting | 11 | 0 | 1 | 10 | 1 | 0 | 0 |
 | Trees | 10 | 0 | 1 | 9 | 1 | 0 | 0 |
 | Graphs | 16 | 0 | 0 | 16 | 0 | 0 | 0 |
@@ -96,7 +96,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Strings | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | Two Pointers | Verified | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 12 |
 | Sliding Window | Verified | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 12 |
-| Prefix Sums and Difference Arrays | Not Started | ◐ | — | — | — | — | — | 0 |
+| Prefix Sums and Difference Arrays | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | 2-D Arrays and Matrices | Not Started | — | — | — | — | — | — | 0 |
 
 #### Hashing
@@ -104,7 +104,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Topic | Status | Content | Math | Code | Viz | Exercises | Tests | Quiz Qs |
 |---|---|---|---|---|---|---|---|---|
 | How Hash Tables Work | Not Started | ◐ | — | — | — | — | — | 0 |
-| Hash Map Patterns | Not Started | — | — | — | — | — | — | 0 |
+| Hash Map Patterns | Not Started | ◐ | — | — | — | — | — | 0 |
 | Sets and Membership Tests | Not Started | — | — | — | — | — | — | 0 |
 
 #### Linked Lists
@@ -183,7 +183,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 |---|---|---|---|---|---|---|---|---|
 | Tries | Not Started | — | — | — | — | — | — | 0 |
 | Segment Trees | Not Started | — | — | — | — | — | — | 0 |
-| Fenwick Trees | Not Started | — | — | — | — | — | — | 0 |
+| Fenwick Trees | Not Started | ◐ | — | — | — | — | — | 0 |
 
 ### Graphs
 
