@@ -4,6 +4,7 @@ from exercises.interview_bank import maker
 S = maker("searching_sorting")
 LIN = "searching_sorting.searching.linear_search"
 BIN = "searching_sorting.searching.binary_search"
+BSA = "searching_sorting.searching.binary_search_answer"
 
 QUESTIONS = [
     S("linear_vs_binary", "comparison", "beginner",
@@ -132,4 +133,74 @@ def search_rotated(a, t):
                  "What changes if the array can contain duplicates?",
                  "How would you find how many places the array was rotated by?"],
       practice={"python": "dsa.bin.search_rotated"}),
+    S("ship_within_days", "coding", "intermediate",
+      "Packages with weights `w` must be shipped in order, and each day the ship loads packages until the next one "
+      "would exceed its capacity. Find the smallest capacity that ships everything within D days.",
+      """
+Binary search over the **capacity**, not over the packages.
+
+```python-norun
+def min_capacity(w, days):
+    def fits(cap):                          # greedy: start a new day before overflowing
+        used, load = 1, 0
+        for x in w:
+            if load + x > cap:
+                used, load = used + 1, 0
+            load += x
+        return used <= days
+    lo, hi = max(w), sum(w)                 # hi always works; below max(w) nothing does
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if fits(mid):
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+```
+
+- **Monotone:** if capacity c works, any larger capacity works, so `fits` is false and then true.
+- **Cost:** about log2 W checks of O(n) each, so **O(n log W)** for total weight W. Trying every capacity is
+  O(n W).
+- The same code answers "split an array into k contiguous parts minimising the largest part sum" with days = k.
+""",
+      topics=[BSA],
+      followups=["How would you return the actual day-by-day plan?",
+                 "What changes if the packages may be loaded in any order?",
+                 "Why is starting the range at 1 wrong?"],
+      practice={"python": "dsa.bsa.min_capacity"}),
+    S("aggressive_cows", "coding", "intermediate",
+      "Given n positions on a line and a number k, place k stations at k of the positions so that the smallest "
+      "distance between any two stations is as large as possible. Return that distance.",
+      """
+Sort the positions, then binary search over the **gap** for the last value that can be achieved.
+
+```python-norun
+def max_min_gap(pos, k):
+    pos = sorted(pos)
+    def can(gap):                           # greedy: take the first position far enough away
+        count, last = 1, pos[0]
+        for p in pos[1:]:
+            if p - last >= gap:
+                count, last = count + 1, p
+        return count >= k
+    lo, hi = 1, pos[-1] - pos[0]
+    while lo < hi:
+        mid = (lo + hi + 1) // 2            # round up: we set lo = mid
+        if can(mid):
+            lo = mid
+        else:
+            hi = mid - 1
+    return lo
+```
+
+- **Greedy is exact:** placing each station as far left as allowed leaves the most room for the rest.
+- **Monotone:** a smaller gap is always easier, so `can` is true and then false; we want the last true.
+- **Cost:** O(n log n) to sort plus O(n log R) for the search, where R is the span of the positions.
+- Round `mid` up whenever the update is `lo = mid`, or a two-value range loops forever.
+""",
+      topics=[BSA],
+      followups=["Which stations does the greedy check choose for the best gap?",
+                 "How would you solve it if the line were a circle?",
+                 "Why does taking the leftmost possible position never hurt?"],
+      practice={"python": "dsa.bsa.max_min_gap"}),
 ]

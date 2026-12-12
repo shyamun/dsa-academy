@@ -129,8 +129,9 @@ formulas (no raw `\(` or `$$` visible), tables have borders and aligned columns,
 | Monotonic Queues | linear_structures.stacks_queues.monotonic_queue |
 | Linear Search | searching_sorting.searching.linear_search |
 | Binary Search | searching_sorting.searching.binary_search |
+| Binary Search on the Answer | searching_sorting.searching.binary_search_answer |
 
-- [ ] All thirty-six lessons render correctly (note any formula that shows as raw text, with the lesson and section).
+- [ ] All thirty-seven lessons render correctly (note any formula that shows as raw text, with the lesson and section).
 - [ ] The Playground runs each Python Implementation block within the app's 10-second limit.
 
 ## 4. Challenges in the Playground
@@ -355,4 +356,18 @@ Four new lessons (`linear_structures.stacks_queues.*`, listed in step 3), 12 cha
 - **Monotonic Queues lesson, Python Implementation:** the deque traces are wide lines; check that they do not wrap
   in a way that hides the columns.
 - [ ] Stacks and queues lessons, challenges, quiz and interview questions behave the same on Windows.
+
+## Searching module (added 2026-12-12)
+
+Three new lessons (`searching_sorting.searching.*`, listed in step 3), 9 challenges (`dsa.lin.*`, `dsa.bin.*`,
+`dsa.bsa.*`), 36 quiz questions (new file `exercises/question_bank/searching_sorting_q.py`) and 6 interview
+questions (new file `exercises/interview_bank/searching_sorting_iq.py`, category "Searching & Sorting"). Things to
+check on Windows:
+
+- **Counting tests in challenges:** these challenges count item reads through a read-only sequence. If a reference
+  solution fails one of them on 3.15, report the count it reached.
+- **Timeout hint:** submit the saved wrong answer "rounds mid down while setting lo = mid" for "Spread out k
+  stations". It should time out and the report should point at the `lo = mid` line.
+- **Binary Search lesson:** the Visualise button opens the Binary Search visualisation.
+- [ ] Searching lessons, challenges, quiz and interview questions behave the same on Windows.
 

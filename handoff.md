@@ -287,11 +287,38 @@ The owner asked for the curriculum to continue at a high standard without asking
   quiz output and `verify` script, every new challenge against its starter and its wrong answers, alternative
   solutions for the stack challenges, then the full suite before each push.
 
+- **Module `searching_sorting.searching` is now complete (3 of 3 lessons):** `linear_search`, `binary_search` and
+  `binary_search_answer`, the first lessons of the Searching and Sorting domain. Each has 3 challenges (9 in all,
+  prefixes `dsa.lin.`, `dsa.bin.`, `dsa.bsa.`, with 3 to 4 saved wrong answers each), 12 quiz questions (new file
+  `exercises/question_bank/searching_sorting_q.py`, ids `lin-`, `bin-`, `bsa-`) and 2 interview questions (new file
+  `exercises/interview_bank/searching_sorting_iq.py`, category `"searching_sorting"`). `bisect_left_right` is already
+  an interview question in the Python for DSA module, so the binary search ones are first and last position and the
+  rotated array instead. The Binary Search lesson names the existing `binary_search` visualisation in its front
+  matter; no new visualisation, so the app stays at 88%.
+- **Test techniques for searching, to reuse:** challenges pass a read-only `Probe` sequence that counts `len`, item
+  reads and slices, and allow a small multiple of `n.bit_length()` reads (or of the answer range's bit length times
+  n for binary search on the answer), so a scan fails a counting test long before any timeout. In
+  `searching_sorting.searching.binary_search_answer` the `Probe` also has a read cap that raises `ReadLimit`, so
+  scanning every candidate answer fails at once instead of running for hours.
+- **Timeout-only wrong answers:** now 20. The new one is `dsa.bsa.max_min_gap`'s "rounds mid down while setting
+  lo = mid", which loops forever by design. To give it a specific hint, `exercises/timeout_feedback.py` now spots a
+  `while` loop that sets the low end to a `mid` computed as `(lo + hi) // 2` or `lo + (hi - lo) // 2`
+  (`test_a_binary_search_stuck_on_two_values_is_found`); no reference solution triggers it.
+- **Lesson facts worth knowing:** Linear Search counts 500.5 checks on average for 1,000 values, 2,001 against 1,001
+  tests with a sentinel, and 1,498 comparisons for min and max in pairs against 1,998. Binary Search measures the
+  worst case at exactly the bit length of n (20 for a million) and shows `lo = mid` stuck on `[1, 3]`. Binary Search
+  on the Answer finds the ship capacity 21,553 after 18 checks against 20,556 for a scan, and shows a condition that
+  flips twice (`FFTFFFFTTT`) giving index 7 instead of 2.
+- **Checks run on Linux, Python 3.13:** mathcheck and smoke on each new lesson, `check_outputs.py`, every new quiz
+  output and `verify` script, every new challenge against its starter and its wrong answers, then the full suite
+  before each push.
+
+
 ### Next
 
-1. Module `searching_sorting.searching` (linear search, binary search, binary search on the answer), then
-   `searching_sorting.sorting`. `CHECKLIST.md` lists the lessons in order.
-2. The merge sort and quicksort visualisation on the `APP_FEATURES.md` target list belongs with the sorting module.
+1. Module `searching_sorting.sorting` (elementary sorts, merge sort, quick sort, heap sort, linear-time sorts,
+   sorting in Python). `CHECKLIST.md` lists the lessons in order.
+2. The merge sort and quicksort visualisation on the `APP_FEATURES.md` target list belongs with this module.
    Each visualisation built raises feature 10's score by 1/12 of a feature; update `APP_PCT` to match.
 
 ## Verified on 2026-12-11

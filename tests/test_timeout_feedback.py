@@ -36,6 +36,18 @@ def test_a_looping_helper_called_in_a_loop_is_found_and_a_single_call_is_not():
     assert slow_spots(once) == []
 
 
+def test_a_binary_search_stuck_on_two_values_is_found():
+    stuck = ("def f(lo, hi, ok):\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if ok(mid):\n"
+             "            lo = mid\n        else:\n            hi = mid - 1\n    return lo\n")
+    spots = slow_spots(stuck)
+    assert [line for line, _ in spots] == [5] and "(lo + hi + 1) // 2" in spots[0][1]
+    assert slow_spots(stuck.replace("(lo + hi) // 2", "(lo + hi + 1) // 2")) == []
+    assert slow_spots(stuck.replace("(lo + hi) // 2", "lo + (hi - lo) // 2"))[0][0] == 5
+    assert slow_spots(stuck.replace("lo = mid\n", "lo = mid + 1\n")) == []
+    for c in CHALLENGES:                     # no reference solution is flagged
+        assert not any("rounds down" in t for _, t in slow_spots(c["solution"])), c["id"]
+
+
 def test_linear_solutions_raise_no_alarm():
     for cid in ("dsa.time.equal_pairs", "dsa.builtin.first_repeat", "dsa.builtin.range_sums",
                 "dsa.builtin.remove_value", "dsa.coll.top_k_words", "dsa.heap.kth_largest"):

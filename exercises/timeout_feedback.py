@@ -21,7 +21,7 @@ _WHOLE_LIST_FUNCS = {"sum", "max", "min", "sorted", "list", "tuple", "set", "any
 _CACHE_DECORATORS = {"cache", "lru_cache", "cached"}
 
 # Order of the messages when several apply: the most specific first.
-_RANK = {"recursion": 0, "pop0": 1, "insert0": 1, "pop_mid": 1, "list_in": 2, "method": 2, "whole": 3, "per_call": 3,
+_RANK = {"recursion": 0, "stuck_mid": 0, "pop0": 1, "insert0": 1, "pop_mid": 1, "list_in": 2, "method": 2, "whole": 3, "per_call": 3,
          "loop_call": 3, "slice": 4,
          "concat": 4, "string": 4, "nested": 5, "big_range": 6}
 _KEY_FUNCS = {"sorted", "min", "max", "sort", "nlargest", "nsmallest"}
@@ -137,7 +137,26 @@ class _Scanner(ast.NodeVisitor):
 
     def visit_While(self, node):
         self._per_call_loop(node, node.test)
+        self._check_stuck_mid(node)
         self._loop(node, "A `while` loop")
+
+    def _check_stuck_mid(self, loop) -> None:
+        """Binary search that rounds mid down and then sets the low end to mid never moves on two values."""
+        lows: dict[str, tuple[str, str]] = {}        # mid's name -> (low end it rounds towards, high end)
+        for n in ast.walk(loop):
+            if isinstance(n, ast.Assign) and len(n.targets) == 1 and _name(n.targets[0]):
+                low = _rounds_down_from(n.value)
+                if low:
+                    lows[_name(n.targets[0])] = low
+        for n in ast.walk(loop):
+            if (isinstance(n, ast.Assign) and len(n.targets) == 1 and _name(n.targets[0])
+                    and _name(n.value) in lows and lows[_name(n.value)][0] == _name(n.targets[0])):
+                mid = _name(n.value)
+                low, high = lows[mid]
+                self.add(n, "stuck_mid", f"`{low} = {mid}` after a `{mid}` that rounds down: when only two values "
+                                         f"are left, `{mid}` equals `{low}`, so this line changes nothing and the "
+                                         f"loop never ends. Round up with `({low} + {high} + 1) // 2`, or set "
+                                         f"`{low} = {mid} + 1`.")
 
     def _per_call_loop(self, node, over) -> None:
         """A loop over stored data inside a method runs on every call of that method."""
@@ -293,6 +312,21 @@ class _Scanner(ast.NodeVisitor):
                                       "arguments come up again, store each result (a dictionary or "
                                       "`functools.lru_cache`); if one call can serve twice, call once and reuse "
                                       "the result.")
+
+
+def _rounds_down_from(value) -> tuple[str, str] | None:
+    """(low, high) names if `value` is `(lo + hi) // 2` or `lo + (hi - lo) // 2`, else None."""
+    if (isinstance(value, ast.BinOp) and isinstance(value.op, ast.FloorDiv) and isinstance(value.right, ast.Constant)
+            and value.right.value == 2 and isinstance(value.left, ast.BinOp) and isinstance(value.left.op, ast.Add)
+            and _name(value.left.left) and _name(value.left.right)):
+        return _name(value.left.left), _name(value.left.right)
+    if (isinstance(value, ast.BinOp) and isinstance(value.op, ast.Add) and _name(value.left)
+            and isinstance(value.right, ast.BinOp) and isinstance(value.right.op, ast.FloorDiv)
+            and isinstance(value.right.right, ast.Constant) and value.right.right.value == 2
+            and isinstance(value.right.left, ast.BinOp) and isinstance(value.right.left.op, ast.Sub)
+            and _name(value.right.left.right) == _name(value.left) and _name(value.right.left.left)):
+        return _name(value.left), _name(value.right.left.left)
+    return None
 
 
 def slow_spots(code: str, limit: int = 4) -> list[tuple[int, str]]:

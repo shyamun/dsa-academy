@@ -21,16 +21,16 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Status | Topics | Share |
 |---|---|---|
 | Verified | 13 | 13.5 % |
-| Tested | 23 | 24.0 % |
+| Tested | 24 | 25.0 % |
 | Implemented | 0 | 0.0 % |
 | In Progress | 1 | 1.0 % |
-| Not Started | 59 | 61.5 % |
+| Not Started | 58 | 60.4 % |
 
-* Authored lessons: 36 / 96
-* Topics with ≥ 10 quiz questions: 36 / 96 (total questions: 432)
+* Authored lessons: 37 / 96
+* Topics with ≥ 10 quiz questions: 37 / 96 (total questions: 444)
 * Topics with an interactive visualisation: 14
-* Topics with auto-checked Python exercises: 36
-* Topics with interview questions: 40
+* Topics with auto-checked Python exercises: 37
+* Topics with interview questions: 41
 
 ## By domain
 
@@ -38,7 +38,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 |---|---|---|---|---|---|---|---|
 | Foundations | 17 | 17 | 0 | 0 | 6 | 17 | 17 |
 | Linear Data Structures | 17 | 17 | 0 | 0 | 6 | 17 | 17 |
-| Searching and Sorting | 11 | 2 | 0 | 9 | 1 | 2 | 2 |
+| Searching and Sorting | 11 | 3 | 0 | 8 | 1 | 3 | 3 |
 | Trees | 10 | 0 | 1 | 9 | 1 | 0 | 0 |
 | Graphs | 16 | 0 | 0 | 16 | 0 | 0 | 0 |
 | Algorithm Design | 15 | 0 | 0 | 15 | 0 | 0 | 0 |
@@ -133,7 +133,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 |---|---|---|---|---|---|---|---|---|
 | Linear Search | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | Binary Search | Verified | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 12 |
-| Binary Search on the Answer | Not Started | — | — | — | — | — | — | 0 |
+| Binary Search on the Answer | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 
 #### Sorting
 

@@ -3,6 +3,7 @@ from exercises.question_bank import mcq, multi, numeric, output, tf
 
 LIN = "searching_sorting.searching.linear_search"
 BIN = "searching_sorting.searching.binary_search"
+BSA = "searching_sorting.searching.binary_search_answer"
 
 QUESTIONS = [
     # ---- Linear Search ----
@@ -209,4 +210,112 @@ QUESTIONS = [
             "Each guess halves the numbers left, and 2^7 = 128 is the first power of two at least 100, so 7 guesses "
             "are always enough (floor(log2 100) + 1 = 7).",
             verify="print((100).bit_length())"),
+    # ---- Binary Search on the Answer ----
+    output("bsa-01", BSA, "beginner",
+           "def first_true(lo, hi, ok):\n"
+           "    hi += 1\n"
+           "    while lo < hi:\n"
+           "        mid = (lo + hi) // 2\n"
+           "        if ok(mid):\n"
+           "            hi = mid\n"
+           "        else:\n"
+           "            lo = mid + 1\n"
+           "    return lo\n"
+           "print(first_true(0, 100, lambda x: x * x >= 50))",
+           "8",
+           "x * x >= 50 is false up to 7 (49) and true from 8 (64) on, so the first true value is 8."),
+    output("bsa-02", BSA, "intermediate",
+           "def days(ws, cap):\n"
+           "    d, load = 1, 0\n"
+           "    for w in ws:\n"
+           "        if load + w > cap:\n"
+           "            d, load = d + 1, 0\n"
+           "        load += w\n"
+           "    return d\n"
+           "ws = [3, 2, 2, 4, 1, 4]\n"
+           "print(days(ws, 5), days(ws, 6), days(ws, 16))",
+           "4 3 1",
+           "With capacity 5 the days carry [3, 2], [2], [4, 1] and [4]: 4 days. With 6 they carry [3, 2], [2, 4] "
+           "and [1, 4]: 3 days. 16 is the total weight, so everything goes on day one."),
+    mcq("bsa-03", BSA, "beginner",
+        "What must be true of the check `ok(x)` for binary search on the answer to work?",
+        ["Once it becomes true as x grows, it stays true for every larger x",
+         "It must run in O(1) time",
+         "It must be true for exactly one value of x",
+         "The candidate values must be stored in a sorted list"],
+        0,
+        "The search assumes the pattern false ... false true ... true (or the reverse), so that one check tells it "
+        "which half to throw away. The check may take any time, and no list of candidates is needed."),
+    numeric("bsa-04", BSA, "beginner",
+            "About how many checks does binary search on the answer need when the answer is a whole number between "
+            "1 and 1,000,000,000?",
+            30,
+            "Each check halves the range, so it needs about log2 of the range size: the bit length of 10^9, which "
+            "is 30. The lesson's table measures 30.",
+            verify="print((10 ** 9).bit_length())"),
+    mcq("bsa-05", BSA, "intermediate",
+        "For the smallest ship capacity that moves every package within D days, which search range is right?",
+        ["From max(weights) to sum(weights)", "From 1 to max(weights)", "From 0 to D",
+         "From min(weights) to max(weights)"],
+        0,
+        "Every package must fit, so the capacity is at least the heaviest; one day for everything works, so the "
+        "total weight is always enough. The answer lies between them."),
+    tf("bsa-06", BSA, "intermediate",
+       "If capacity c ships every package within D days, then every capacity larger than c does too.",
+       True,
+       "A larger capacity can carry at least the same run of packages each day, so the greedy loading never needs "
+       "more days. This is the monotone property that makes the binary search correct."),
+    output("bsa-07", BSA, "intermediate",
+           "def first_true(lo, hi, ok):\n"
+           "    hi += 1\n"
+           "    while lo < hi:\n"
+           "        mid = (lo + hi) // 2\n"
+           "        if ok(mid):\n"
+           "            hi = mid\n"
+           "        else:\n"
+           "            lo = mid + 1\n"
+           "    return lo\n"
+           "cond = 'FFTFFFFTTT'\n"
+           "print(first_true(0, 9, lambda i: cond[i] == 'T'), cond.index('T'))",
+           "7 2",
+           "The first middle index is 5, where the condition is false, so the search drops indices 0 to 5, "
+           "including the true value at 2. The condition flips more than once, so binary search gives a wrong "
+           "answer."),
+    mcq("bsa-08", BSA, "intermediate",
+        "You search for the LAST value where `ok` is true with `lo = mid` when `ok(mid)` holds and `hi = mid - 1` "
+        "otherwise. How must mid be computed?",
+        ["`mid = (lo + hi + 1) // 2`, rounding up", "`mid = (lo + hi) // 2`, rounding down",
+         "`mid = lo + 1`", "Either way works"],
+        0,
+        "With `hi = lo + 1`, rounding down gives `mid = lo`; if `ok(lo)` is true, `lo = mid` changes nothing and the "
+        "loop never ends. Rounding up makes mid equal to hi, so the interval always shrinks."),
+    numeric("bsa-09", BSA, "intermediate",
+            "Two machines take 2 and 3 minutes per item and work at the same time. What is the least whole number "
+            "of minutes in which they make at least 5 items together?",
+            6,
+            "In t minutes they make t // 2 + t // 3 items: 3 + 1 = 4 at t = 5 and 3 + 2 = 5 at t = 6.",
+            verify="print(next(t for t in range(1, 100) if t // 2 + t // 3 >= 5))"),
+    multi("bsa-10", BSA, "intermediate",
+          "Which of these problems can be solved by binary search on the answer?",
+          ["The smallest speed that finishes all tasks before a deadline",
+           "The largest smallest distance between k stations on a line",
+           "The k-th smallest value in the n by n multiplication table",
+           "The most frequent value in an unsorted list"],
+          [0, 1, 2],
+          "The first three have a yes/no check that flips once: a faster speed, a smaller gap or a larger value "
+          "never turns a yes into a no. The most frequent value has no condition that flips once as a number "
+          "grows; count the values with a dict instead."),
+    numeric("bsa-11", BSA, "advanced",
+            "Bisection on real numbers starts with an interval of width 10 and halves it each step. After how many "
+            "steps is the width below 0.001 for the first time?",
+            14,
+            "The width after k steps is 10 / 2^k. 10 / 2^13 is about 0.00122 and 10 / 2^14 is about 0.00061, so it "
+            "takes 14 steps.",
+            verify="print(next(k for k in range(100) if 10 / 2 ** k < 0.001))"),
+    mcq("bsa-12", BSA, "advanced",
+        "The check for the ship problem is O(n) and the total weight is W. What is the cost of the whole search?",
+        ["O(n log W)", "O(n W)", "O(log W)", "O(n log n)"],
+        0,
+        "The search makes about log2 W checks, each a pass over the n packages, so O(n log W). Trying every "
+        "capacity one by one would be O(n W)."),
 ]
