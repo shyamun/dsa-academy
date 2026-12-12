@@ -416,13 +416,14 @@ def concat_string_shared(k):
 def join_string(k):
     return "".join(["x" for _ in range(k)])
 
-def growth(fn, k, repeat):
-    ratio = seconds(lambda: fn(2 * k), repeat) / seconds(lambda: fn(k), repeat)
-    return "roughly doubles (linear)" if ratio < 3 else "roughly quadruples (quadratic)"
+def growth(fn, k, repeat, trials=1):
+    # With trials=3, the median of three ratios, so one noisy measurement cannot flip the answer.
+    ratios = sorted(seconds(lambda: fn(2 * k), repeat) / seconds(lambda: fn(k), repeat) for _ in range(trials))
+    return "roughly doubles (linear)" if ratios[trials // 2] < 3 else "roughly quadruples (quadratic)"
 
 k = 100_000
 assert concat_string(k) == concat_string_shared(k) == join_string(k)
-print(f"{k} -> {2 * k} characters, s += 'x': time {growth(concat_string, k, 7)}")
+print(f"{k} -> {2 * k} characters, s += 'x': time {growth(concat_string, k, 7, trials=3)}")
 print(f"{k} -> {2 * k} characters, s += 'x' with a second reference: time {growth(concat_string_shared, k, 3)}")
 ```
 
@@ -479,7 +480,8 @@ empty 20000 items: pop(0) over 3 times slower than pop(): True
    **`growth`** times a builder at \( k \) and \( 2k \) characters and divides. A linear loop gives a ratio near 2 and a
    quadratic one near 4, so 3 separates them. Comparing a function with itself at two sizes is steadier than
    comparing two different functions against a fixed factor, because the machine's speed cancels out. The fast
-   builder takes a few milliseconds, so it is timed 7 times to steady the minimum.
+   builder takes a few milliseconds, so it is timed 7 times to steady the minimum, and its ratio is measured
+   three times and the middle one kept, so one noisy measurement cannot flip the answer.
 
 ## Practical Examples
 
