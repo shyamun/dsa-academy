@@ -10,6 +10,7 @@ MAT = "linear_structures.arrays_strings.matrices"
 HT = "linear_structures.hashing.hash_tables"
 HM = "linear_structures.hashing.hash_map_patterns"
 SET = "linear_structures.hashing.sets_membership"
+SLL = "linear_structures.linked_lists.singly_linked"
 
 QUESTIONS = [
     # ---- Arrays and Dynamic Arrays ----
@@ -931,4 +932,117 @@ QUESTIONS = [
           [0, 1, 3],
           "The union has 4 elements because 3 is shared: 3 + 2 - 1. The intersection is {3}. The symmetric "
           "difference leaves out 3, so it is not the union."),
+
+    mcq("sll-01", SLL, "beginner",
+        "In a singly linked list of n nodes with only a head pointer, how long does it take to read the value at "
+        "position k?",
+        ["O(1)", "O(log n)", "O(k)", "O(n^2)"],
+        2,
+        "There is no way to jump to a node. You follow k links from the head, so the cost grows with k."),
+    output("sll-02", SLL, "beginner",
+           "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n"
+           "head = Node(1, Node(2, Node(3)))\n"
+           "head = Node(0, head)\n"
+           "vals = []\n"
+           "cur = head\n"
+           "while cur is not None:\n"
+           "    vals.append(cur.val)\n"
+           "    cur = cur.next\n"
+           "print(vals)",
+           "[0, 1, 2, 3]",
+           "Node(0, head) makes a new node that points at the old head, so 0 is now first."),
+    output("sll-03", SLL, "intermediate",
+           "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n"
+           "a = Node(1, Node(2, Node(3)))\n"
+           "b = Node(9)\n"
+           "b.next = a.next\n"
+           "a.next = b\n"
+           "cur, vals = a, []\n"
+           "while cur:\n"
+           "    vals.append(cur.val)\n"
+           "    cur = cur.next\n"
+           "print(vals)",
+           "[1, 9, 2, 3]",
+           "The new node first points at the rest of the list (2), then node 1 points at the new node. Doing it in "
+           "the other order would lose 2 and 3."),
+    output("sll-04", SLL, "intermediate",
+           "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n"
+           "a = Node(1, Node(2, Node(3)))\n"
+           "b = Node(9)\n"
+           "a.next = b\n"
+           "b.next = a.next\n"
+           "cur, vals = a, []\n"
+           "for _ in range(4):\n"
+           "    vals.append(cur.val)\n"
+           "    cur = cur.next\n"
+           "print(vals)",
+           "[1, 9, 9, 9]",
+           "After a.next = b, a.next is b itself, so b.next = a.next makes b point at itself. Nodes 2 and 3 are "
+           "lost and the list now loops on 9. Link the new node to the rest before changing the old link."),
+    mcq("sll-05", SLL, "beginner",
+        "Why do many linked list functions start with dummy = Node(None, head)?",
+        ["It makes the list doubly linked",
+         "It gives the head a node before it, so changes at the head need no special case",
+         "It stops the list from being freed",
+         "It makes traversal faster"],
+        1,
+        "Inserting or deleting needs the node before the change. The dummy is that node for the head, and the "
+        "function returns dummy.next because the head may have changed."),
+    tf("sll-06", SLL, "beginner",
+       "With a tail pointer, appending to a singly linked list is O(1), and so is removing the last node.",
+       False,
+       "Appending is O(1): link after the tail and move it. Removing the last node needs the node before it, which "
+       "a singly linked list can only find by walking from the head, so it is O(n)."),
+    numeric("sll-07", SLL, "intermediate",
+            "You read every position of a 1000-node linked list with node_at(head, i), which follows i links from "
+            "the head, for i = 0 to 999. How many links are followed in total?",
+            499500,
+            "0 + 1 + ... + 999 = 1000 * 999 / 2 = 499,500. One traversal follows 999 links.",
+            verify="print(sum(range(1000)))"),
+    output("sll-08", SLL, "intermediate",
+           "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n"
+           "def remove(head, val):\n"
+           "    dummy = Node(0, head)\n"
+           "    prev = dummy\n"
+           "    while prev.next:\n"
+           "        if prev.next.val == val:\n"
+           "            prev.next = prev.next.next\n"
+           "        prev = prev.next\n"
+           "        if prev is None:\n"
+           "            break\n"
+           "    return dummy.next\n"
+           "h = remove(Node(5, Node(5, Node(1, Node(5)))), 5)\n"
+           "vals = []\n"
+           "while h:\n"
+           "    vals.append(h.val)\n"
+           "    h = h.next\n"
+           "print(vals)",
+           "[5, 1]",
+           "After unlinking a node, the loop moves prev forward anyway, so it skips the node that followed the "
+           "removed one. The second 5 survives. Stay on prev after a removal."),
+    mcq("sll-09", SLL, "intermediate",
+        "A linked list class keeps head, tail and size. Which operation must also update tail?",
+        ["get(i)", "add_at_head on a non-empty list", "deleting the last node", "deleting the first of three nodes"],
+        2,
+        "If the last node is removed, tail must move back to the node before it. Otherwise the next append links "
+        "after a node that is no longer in the list. Adding to an empty list also sets tail."),
+    multi("sll-10", SLL, "intermediate",
+          "Which of these are O(1) on a singly linked list with head and tail pointers and a size counter?",
+          ["Insert at the head", "Append at the tail", "Insert after a node you hold", "Read position n // 2",
+           "len()", "Delete the tail"],
+          [0, 1, 2, 4],
+          "Reading the middle walks n / 2 links, and deleting the tail needs the node before it, which needs a "
+          "walk. The others change a fixed number of references or read the counter."),
+    tf("sll-11", SLL, "beginner",
+       "In CPython, a linked list of 100,000 nodes uses less memory than a list of the same 100,000 values, because "
+       "it has no unused spare slots.",
+       False,
+       "A list stores one 8-byte reference per item, plus some spare room. Each node is a separate object with a "
+       "header and two references. The lesson measures the nodes at more than four times the list's memory."),
+    mcq("sll-12", SLL, "intermediate",
+        "You need a queue in Python: add at one end and remove at the other, both often. What is the usual choice?",
+        ["A list with insert(0, x) and pop()", "collections.deque", "A set", "A dict keyed by position"],
+        1,
+        "list.insert(0, x) moves every item, O(n). deque is built from linked blocks and adds and removes at "
+        "both ends in O(1), so you rarely need to write your own linked list for a queue."),
 ]
