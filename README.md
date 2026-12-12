@@ -12,8 +12,8 @@ runner, lesson renderer and animation player). The AI/ML-specific pages and cont
 | Part | State |
 |---|---|
 | App engine | Runs. 10 sections, listed below. |
-| Curriculum | Outline of 8 domains, 27 modules, 96 topics. 17 lessons written (see `STATUS.txt`). |
-| Challenges, quiz questions, interview questions, visualisations | 49 challenges, 204 quiz questions, 36 interview questions, 4 visualisations. |
+| Curriculum | Outline of 8 domains, 27 modules, 96 topics. 23 lessons written (see `STATUS.txt`). |
+| Challenges, quiz questions, interview questions, visualisations | 67 challenges, 276 quiz questions, 48 interview questions, 5 visualisations. |
 
 `STATUS.txt` and `CURRICULUM_TRACKER.md` are generated from the files (see Tools below).
 

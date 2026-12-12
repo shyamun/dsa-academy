@@ -178,12 +178,46 @@ The owner asked for the curriculum to continue at a high standard without asking
   every new challenge against its starter, its wrong answers and at least one other correct solution, then the full
   suite (241 passed, none skipped).
 
+- **Module `linear_structures.arrays_strings` is now complete (6 of 6 lessons):** `arrays`, `strings`,
+  `two_pointers`, `sliding_window`, `prefix_sums` and `matrices`. Each has 3 challenges (18 in all, prefixes
+  `dsa.arr.`, `dsa.str.`, `dsa.tp.`, `dsa.sw.`, `dsa.ps.`, `dsa.mat.`, with 4 or 5 saved wrong answers each), 12 quiz
+  questions (new file `exercises/question_bank/linear_structures_q.py`, ids `ar-`, `st-`, `tp-`, `sw-`, `ps-`,
+  `mt-`) and 2 interview questions (new file `exercises/interview_bank/arrays_iq.py`, category `"arrays"`, built with
+  `A = maker("arrays")` and extended with `QUESTIONS += [...]` per lesson).
+- **Visualisation `two_pointers` built** (`visualizations/two_pointers.py`, `TwoPointersViz`): four modes (pair sum,
+  remove duplicates, fixed window, longest unique run). Each mode is a pure trace function, and
+  `tests/test_dsa_visualizations.py::test_two_pointer_traces_match_brute_force` checks them against brute force. It is
+  linked from the Two Pointers and Sliding Window lessons. Feature 10 is now 5 of 12 built (0.417), app score
+  (10 + 0.417) / 12 = 86.8%, shown as 86%.
+- **Techniques used in the new challenges, to reuse:**
+  - *Counting reads:* a `list` subclass `_Watched` counts int indexing (+1), slices (+length), iteration and, where
+    it matters, `in`, `index` and `count` (+length). A `str` subclass `_WStr` does the same for strings, including
+    `find`. Limits are a small multiple of n, such as 3 reads per value.
+  - *Counting operations on values:* an `int` subclass `_Num` overrides `__add__`, `__radd__`, `__sub__` and
+    `__rsub__` (or `__mul__`) and counts them. `dsa.ps.apply_updates` uses it to allow 3 additions per update however
+    wide the range.
+  - *Fair memory tests:* start `tracemalloc` **before** building the input, record `before`, call `reset_peak()`,
+    then compare `peak - before` with the limit. Otherwise an answer that changes the input in place (for example
+    negating values) is charged for the new int objects it creates.
+  - *Finished failures:* every non-timeout wrong answer fails a finished test within 10 s; a medium-size counting
+    test (for example `few_reads(2000)`) comes before the large input, so an O(n^2) answer fails by count before it
+    times out.
+- **Timeout-only wrong answers:** 18 now (1 new: the duplicate-swap infinite loop in
+  `dsa.arr.first_missing_positive`, checked at 125 s).
+- **Lesson facts worth knowing:** the Sliding Window lesson shows the window failing on `[-5, 1, 6]` with target 6,
+  and the Prefix Sums lesson fixes the same case with prefix sums and a monotonic deque. Both refer forward to
+  `linear_structures.stacks_queues.monotonic_queue`.
+- **Checks run on Linux, Python 3.13:** mathcheck and smoke on each new lesson, `check_outputs.py` (23 of 23 match),
+  every new challenge against its starter, its wrong answers and at least one other correct solution, then the full
+  suite (303 passed, none skipped, 10 min 7 s).
+
 ### Next
 
-1. Module `linear_structures`. `CHECKLIST.md` lists the lessons in order.
-2. The rest of the visualisation target list in `APP_FEATURES.md` as their modules are written (two pointers and
-   sliding window next, with `linear_structures`). Each one built raises feature 10's score by 1/12 of a feature;
-   update `APP_PCT` to match.
+1. Module `linear_structures.hashing` (hash_tables, hash_map_patterns, sets_membership), then `linked_lists` and
+   `stacks_queues`. `CHECKLIST.md` lists the lessons in order.
+2. The rest of the visualisation target list in `APP_FEATURES.md` as their modules are written (the hash table
+   one next, with `linear_structures.hashing`). Each one built raises feature 10's score by 1/12 of a feature; update
+   `APP_PCT` to match.
 
 ## Verified on 2026-12-11
 

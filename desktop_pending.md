@@ -49,8 +49,8 @@ large test exists so that a slow (for example quadratic) answer fails.
 This runs every lesson's Python Implementation block and compares what it prints with the lesson's "Output of this
 program" block. Expected: every line says `MATCH`, and the exit code is 0.
 
-Lessons covered: all seventeen written so far (`foundations.complexity.*`, `foundations.python_for_dsa.*`,
-`foundations.recursion.*` and `foundations.math_for_dsa.*`).
+Lessons covered: all twenty-three written so far (`foundations.complexity.*`, `foundations.python_for_dsa.*`,
+`foundations.recursion.*`, `foundations.math_for_dsa.*` and `linear_structures.arrays_strings.*`).
 
 Things that may legitimately differ on Windows, and what to do:
 
@@ -109,8 +109,14 @@ formulas (no raw `\(` or `$$` visible), tables have borders and aligned columns,
 | Modular Arithmetic | foundations.math_for_dsa.modular_arithmetic |
 | Bit Manipulation | foundations.math_for_dsa.bit_manipulation |
 | Counting and Combinatorics | foundations.math_for_dsa.combinatorics |
+| Arrays and Dynamic Arrays | linear_structures.arrays_strings.arrays |
+| Strings | linear_structures.arrays_strings.strings |
+| Two Pointers | linear_structures.arrays_strings.two_pointers |
+| Sliding Window | linear_structures.arrays_strings.sliding_window |
+| Prefix Sums and Difference Arrays | linear_structures.arrays_strings.prefix_sums |
+| 2-D Arrays and Matrices | linear_structures.arrays_strings.matrices |
 
-- [ ] All seventeen lessons render correctly (note any formula that shows as raw text, with the lesson and section).
+- [ ] All twenty-three lessons render correctly (note any formula that shows as raw text, with the lesson and section).
 - [ ] The Playground runs each Python Implementation block within the app's 10-second limit.
 
 ## 4. Challenges in the Playground
@@ -227,6 +233,40 @@ Four new lessons (`foundations.math_for_dsa.*`, listed in step 3) with 12 challe
   should point at the calls to `fact_mod` inside the loop.
 
 - [ ] Maths challenges behave the same on Windows (blocks, counts, memory, time).
+
+## 10. Arrays and Strings module (added after step 9)
+
+Six new lessons (`linear_structures.arrays_strings.*`, listed in step 3), 18 challenges (`dsa.arr.*`, `dsa.str.*`,
+`dsa.tp.*`, `dsa.sw.*`, `dsa.ps.*`, `dsa.mat.*`), 72 quiz questions in a new file
+(`exercises/question_bank/linear_structures_q.py`) and 12 interview questions in a new file
+(`exercises/interview_bank/arrays_iq.py`, category "Arrays & Strings"). Things to check on Windows:
+
+- **`arrays` lesson, section 3 (list growth).** It appends 100,000 items and watches `sys.getsizeof`. The printed
+  lines are comparisons: "resized fewer than 1000 times: True" and "each resize grows the allocation by at least 10%:
+  True". CPython's growth rule (about 12.5% plus a little) has been stable for years, but this is the line most
+  likely to change on 3.15. If one says `False`, report the number of resizes and the smallest growth ratio rather
+  than editing the Output block.
+- **`arrays` lesson, section 4 (memory).** `tracemalloc` compares a list of 100,000 ints with `array('q')`. The lines
+  "under half the memory" and "about 8 bytes per item" have wide margins; report the peaks if either fails.
+- **Memory tests in challenges** (all start `tracemalloc` before building the input and subtract the baseline, so an
+  answer that changes the input in place is not penalised): `dsa.arr.merge_into`, `dsa.arr.first_missing_positive`,
+  `dsa.mat.rotate` (300 by 300, below a quarter of a new matrix).
+- **Counting tests** (count reads or operations, so they should match exactly): `dsa.arr.product_except_self`,
+  `dsa.str.first_unique` (a `str` subclass counts `find`, `count`, `in` and slices), `dsa.tp.*`, `dsa.sw.*`,
+  `dsa.ps.range_sums`, `dsa.ps.count_sum_k`, `dsa.ps.apply_updates` (an `int` subclass counts additions of each
+  update's value), `dsa.mat.search_sorted`. If a reference solution fails one on 3.15, report the count.
+- **Large inputs** (200,000 to 300,000 items): `dsa.tp.three_sum` (1,500 values, O(n^2), 0.13 s on Linux),
+  `dsa.sw.*`, `dsa.ps.*`, `dsa.mat.spiral_order` (400 by 300). They should finish well inside the 10 s limit.
+- **Timeout-only wrong answer:** one new one, the duplicate-swap infinite loop for `dsa.arr.first_missing_positive`
+  (checked at 125 s on Linux). Paste it in the Playground: the timeout note should point at the `while` loop.
+- **Two Pointers visualisation (new):** open **Two Pointers and Sliding Window** under Linear Structures in
+  **Interactive Visualizations**, try all four modes (pair sum, remove duplicates, fixed window, longest
+  unique run) and both themes. The Two Pointers and Sliding Window lessons should both show its button.
+- **Quizzes:** start a quiz on "Arrays and Strings" (72 questions) and try each question type.
+- **Interview Preparation:** "Arrays & Strings" should list 12 questions, with practice links to the matching
+  challenges.
+
+- [ ] Arrays and Strings lessons, challenges, quiz and interview questions behave the same on Windows.
 
 ## Results
 
