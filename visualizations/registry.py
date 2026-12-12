@@ -48,7 +48,11 @@ VISUALIZATIONS: tuple[VizSpec, ...] = (
        "Run puts, gets and removes on a small hash table and watch each key find its slot, with separate chaining "
        "or with linear probing and tombstones.",
        "hash_viz:HashTableViz", "linear_structures.hashing.hash_tables",
-       "linear_structures.hashing.sets_membership"),
+       "linear_structures.hashing.sets_membership"),    _v("linked_list", "Linked List: Insert, Delete, Reverse and Merge", "Linear Structures",
+       "Watch the references change, one write or one move at a time: insert and delete with a dummy node, reverse "
+       "in place with prev, cur and nxt, and merge two sorted lists.",
+       "linked_list_viz:LinkedListViz", "linear_structures.linked_lists.singly_linked",
+       "linear_structures.linked_lists.list_manipulation"),
 )
 
 _BY_ID = {v.id: v for v in VISUALIZATIONS}

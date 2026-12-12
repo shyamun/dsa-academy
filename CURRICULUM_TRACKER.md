@@ -20,24 +20,24 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 
 | Status | Topics | Share |
 |---|---|---|
-| Verified | 10 | 10.4 % |
-| Tested | 19 | 19.8 % |
+| Verified | 12 | 12.5 % |
+| Tested | 18 | 18.8 % |
 | Implemented | 0 | 0.0 % |
 | In Progress | 2 | 2.1 % |
-| Not Started | 65 | 67.7 % |
+| Not Started | 64 | 66.7 % |
 
-* Authored lessons: 29 / 96
-* Topics with ≥ 10 quiz questions: 29 / 96 (total questions: 348)
-* Topics with an interactive visualisation: 12
-* Topics with auto-checked Python exercises: 29
-* Topics with interview questions: 36
+* Authored lessons: 30 / 96
+* Topics with ≥ 10 quiz questions: 30 / 96 (total questions: 360)
+* Topics with an interactive visualisation: 14
+* Topics with auto-checked Python exercises: 30
+* Topics with interview questions: 37
 
 ## By domain
 
 | Domain | Topics | Lessons | In progress | Not started | Viz | Exercises | Quiz ≥ 10 |
 |---|---|---|---|---|---|---|---|
 | Foundations | 17 | 17 | 0 | 0 | 6 | 17 | 17 |
-| Linear Data Structures | 17 | 12 | 0 | 5 | 4 | 12 | 12 |
+| Linear Data Structures | 17 | 13 | 0 | 4 | 6 | 13 | 13 |
 | Searching and Sorting | 11 | 0 | 1 | 10 | 1 | 0 | 0 |
 | Trees | 10 | 0 | 1 | 9 | 1 | 0 | 0 |
 | Graphs | 16 | 0 | 0 | 16 | 0 | 0 | 0 |
@@ -111,10 +111,10 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 
 | Topic | Status | Content | Math | Code | Viz | Exercises | Tests | Quiz Qs |
 |---|---|---|---|---|---|---|---|---|
-| Singly Linked Lists | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
+| Singly Linked Lists | Verified | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 12 |
 | Doubly and Circular Linked Lists | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | Fast and Slow Pointers | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
-| Reversing and Merging Lists | Not Started | — | — | — | — | — | — | 0 |
+| Reversing and Merging Lists | Verified | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 12 |
 
 #### Stacks and Queues
 

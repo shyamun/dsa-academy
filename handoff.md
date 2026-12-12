@@ -232,12 +232,40 @@ The owner asked for the curriculum to continue at a high standard without asking
   for 400 keys sharing one hash in a real `dict`. The hash map patterns lesson reuses the prefix-sum idea with a
   first-index map (`longest_balanced`).
 
+- **Module `linear_structures.linked_lists` is now complete (4 of 4 lessons):** `singly_linked`, `doubly_linked`,
+  `fast_slow_pointers` and `list_manipulation`. Each has 3 challenges (12 in all, prefixes `dsa.ll.`, `dsa.dll.`,
+  `dsa.fs.`, `dsa.lm.`, with 4 to 5 saved wrong answers each), 12 quiz questions (appended to
+  `exercises/question_bank/linear_structures_q.py`, ids `sll-`, `dll-`, `fsp-`, `lm-`) and 2 interview questions (new
+  file `exercises/interview_bank/linked_lists_iq.py`, category `"linked_lists"`, `L = maker("linked_lists")`).
+- **Visualisation `linked_list` built** (`visualizations/linked_list_viz.py`, `LinkedListViz`): insert at an index,
+  delete at an index, reverse in place and merge two sorted lists, one reference change or comparison per step. Nodes
+  keep a fixed place, so only arrows move; the arrows changed in the current step are highlighted. Each mode is a pure
+  trace function over a small node heap, and
+  `tests/test_dsa_visualizations.py::test_linked_list_traces_match_list_operations` checks them against Python list
+  slicing, `sorted` (stable) and counts (reverse writes exactly n links, merge makes at most n + m - 1 comparisons).
+  It is linked from the Singly Linked Lists and Reversing and Merging Lists lessons (inline under Diagrams in the
+  second). Feature 10 is now 7 of 12 built (0.583), app score (10 + 0.583) / 12 = 88.2%, shown as 88%.
+- **Test techniques for lists, to reuse:** the challenge `setup` defines `ListNode` with `next` as a property that
+  counts reads in `ListNode.reads`, so limits such as "at most 3 reads of `.next` per node" catch answers that walk
+  the list again for every node. `dsa.lm.merge_k` wraps values in an `int` subclass that counts `<` and `>`
+  comparisons and allows 4 N log2 k. Memory tests use `tracemalloc` as before, so copying values into a Python list
+  fails. A recursive answer fails by `RecursionError` on long lists (the lesson shows recursive reverse failing on
+  2,000 nodes).
+- **Timeout-only wrong answers:** 19 now (1 new: `dsa.dll.josephus` popping from a Python list).
+- **Lesson facts worth knowing:** Reversing and Merging Lists counts the k-way merge exactly: one list after another
+  costs about k^2 N / 2 comparisons and merging in pairs about N log2 k (for example 628,394 against 40,469 for
+  k = 256, 20 values per list). Merging is stable when ties take from the first list.
+- **Checks run on Linux, Python 3.13:** mathcheck and smoke on each new lesson, `check_outputs.py`, every new
+  challenge against its starter and its wrong answers, the visualisation drawn in both themes for all four modes,
+  then the full suite.
+
+
 ### Next
 
-1. Modules `linear_structures.linked_lists`, then `stacks_queues`. `CHECKLIST.md` lists the lessons in order.
-2. The rest of the visualisation target list in `APP_FEATURES.md` as their modules are written (linked list insert
-   and reverse next, with `linked_lists`). Each one built raises feature 10's score by 1/12 of a feature; update
-   `APP_PCT` to match.
+1. Module `linear_structures.stacks_queues` (stacks, queues, monotonic stack, monotonic queue), then
+   `searching_sorting`. `CHECKLIST.md` lists the lessons in order.
+2. The rest of the visualisation target list in `APP_FEATURES.md` as their modules are written. Each one built raises
+   feature 10's score by 1/12 of a feature; update `APP_PCT` to match.
 
 ## Verified on 2026-12-11
 

@@ -119,8 +119,12 @@ formulas (no raw `\(` or `$$` visible), tables have borders and aligned columns,
 | How Hash Tables Work | linear_structures.hashing.hash_tables |
 | Hash Map Patterns | linear_structures.hashing.hash_map_patterns |
 | Sets and Membership Tests | linear_structures.hashing.sets_membership |
+| Singly Linked Lists | linear_structures.linked_lists.singly_linked |
+| Doubly and Circular Linked Lists | linear_structures.linked_lists.doubly_linked |
+| Fast and Slow Pointers | linear_structures.linked_lists.fast_slow_pointers |
+| Reversing and Merging Lists | linear_structures.linked_lists.list_manipulation |
 
-- [ ] All twenty-six lessons render correctly (note any formula that shows as raw text, with the lesson and section).
+- [ ] All thirty lessons render correctly (note any formula that shows as raw text, with the lesson and section).
 - [ ] The Playground runs each Python Implementation block within the app's 10-second limit.
 
 ## 4. Challenges in the Playground
@@ -308,3 +312,24 @@ visualisation. Things to check on Windows:
 Record what you found here (date, item, result, any change you made).
 
 -
+
+## Linked lists module (added 2026-12-12)
+
+Four new lessons (`linear_structures.linked_lists.*`, listed in step 3), 12 challenges (`dsa.ll.*`, `dsa.dll.*`,
+`dsa.fs.*`, `dsa.lm.*`), 48 quiz questions (in `exercises/question_bank/linear_structures_q.py`, ids `sll-`, `dll-`,
+`fsp-`, `lm-`), 8 interview questions in a new file (`exercises/interview_bank/linked_lists_iq.py`, category "Linked
+Lists") and one new visualisation. Things to check on Windows:
+
+- **`list_manipulation` lesson, section 1.** Recursive reverse on 2,000 nodes should print a `RecursionError`. It
+  depends on the default recursion limit of 1000; if 3.15 raises the default, the line will differ, so report it.
+- **`list_manipulation` lesson, k-way merge table.** The comparison counts come from a fixed generator, so they should
+  match exactly. If one differs, report the row.
+- **Counting tests in challenges:** every list challenge counts reads of `.next` through a property on `ListNode`;
+  `dsa.lm.merge_k` also counts value comparisons with an `int` subclass and checks memory with `tracemalloc`. If a
+  reference solution fails one on 3.15, report the count.
+- **Timeout-only wrong answer:** `dsa.dll.josephus` ("pops from a Python list") must still time out at 125 s.
+- **Linked List visualisation (new):** open **Linked List: Insert, Delete, Reverse and Merge** under Linear Structures
+  in **Interactive Visualizations**. Try all four modes, several sizes and seeds, and both themes. Check that arrows
+  stay visible (skip arrows curve below the nodes, backward arrows above) and that the slash for a null link shows.
+  The Singly Linked Lists and Reversing and Merging Lists lessons should show its button.
+- [ ] Linked list lessons, challenges, quiz and interview questions behave the same on Windows.

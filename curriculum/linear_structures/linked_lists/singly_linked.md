@@ -4,7 +4,7 @@ level: beginner
 minutes: 45
 runtime: 0
 prerequisites: linear_structures.arrays_strings.arrays, foundations.complexity.time_complexity
-visualizations:
+visualizations: linked_list
 exercises: dsa.ll.remove_all, dsa.ll.insert_sorted, dsa.ll.linked_list_class
 ---
 

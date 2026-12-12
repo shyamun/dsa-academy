@@ -141,3 +141,41 @@ def test_hash_table_traces_match_a_dict():
                             s = (s + 1) % m
                         assert table[s] == key
 
+
+
+def test_linked_list_traces_match_list_operations():
+    from visualizations.linked_list_viz import (DUMMY, delete_trace, insert_trace, lcg_values, merge_trace,
+                                                reverse_trace)
+    for n in range(0, 10):
+        for seed in range(1, 4):
+            values = lcg_values(n, seed, 1, 9)            # small range, so values repeat
+            for i in range(n + 1):
+                events, h = insert_trace(values, i, 42)
+                assert events[-1]["result"] == values[:i] + [42] + values[i:]
+                assert events[-1]["moves"] == i            # i moves from the dummy, then two writes
+                assert h.values_from(h.nxt[DUMMY]) == values[:i] + [42] + values[i:]
+            for i in range(n):
+                events, h = delete_trace(values, i)
+                assert events[-1]["result"] == values[:i] + values[i + 1:]
+                assert h.values_from(h.nxt[DUMMY]) == values[:i] + values[i + 1:]
+            events, h = reverse_trace(values)
+            assert events[-1]["result"] == values[::-1] and events[-1]["writes"] == n
+            # only "turn" events change a next field, and each changes at most one (a single node's None stays None)
+            for before, after in zip(events, events[1:]):
+                changed = [k for k in after["next"] if after["next"][k] != before["next"].get(k)]
+                assert len(changed) <= (1 if after["event"] == "turn" else 0)
+            for m in range(0, 7):
+                a = sorted(lcg_values(n, seed, 1, 6))
+                b = sorted(lcg_values(m, seed + 50, 1, 6))
+                events, h = merge_trace(a, b)
+                last = events[-1]
+                assert last["result"] == sorted(a + b)
+                assert last["compares"] <= max(0, n + m - 1)
+                # stable: on equal values the node from a (ids 1..n) comes before the node from b
+                ids, nid = [], h.nxt[DUMMY]
+                while nid is not None:
+                    ids.append(nid)
+                    nid = h.nxt[nid]
+                assert sorted(ids) == list(range(1, n + m + 1))
+                keyed = [(h.val[x], 0 if x <= n else 1, x) for x in ids]
+                assert keyed == sorted(keyed)

@@ -5,6 +5,7 @@ L = maker("linked_lists")
 SLL = "linear_structures.linked_lists.singly_linked"
 DLL = "linear_structures.linked_lists.doubly_linked"
 FSP = "linear_structures.linked_lists.fast_slow_pointers"
+LM = "linear_structures.linked_lists.list_manipulation"
 
 QUESTIONS = [
     L("remove_all", "coding", "beginner",
@@ -198,4 +199,70 @@ space but O(n log n) time.
                  "Describe the O(n log n) binary-search-on-values solution.",
                  "What if several values could repeat?"],
       practice={"python": "dsa.fs.find_duplicate"}),
+    L("reverse_between", "coding", "intermediate",
+      "Reverse the nodes of a singly linked list from position `left` to position `right` (counting from 1) in one "
+      "pass, and return the head. Use O(1) extra space and relink the nodes rather than swapping values.",
+      """
+Use a **dummy** node in front of the head, walk to the node just before the section, reverse the section with the
+usual three pointers, then reconnect both ends:
+
+```python-norun
+def reverse_between(head, left, right):
+    dummy = ListNode(0, head)
+    before = dummy
+    for _ in range(left - 1):
+        before = before.next
+    start = before.next                # becomes the section's last node
+    prev, cur = None, start
+    for _ in range(right - left + 1):
+        nxt = cur.next
+        cur.next = prev
+        prev, cur = cur, nxt
+    before.next = prev                 # front -> new first node of the section
+    start.next = cur                   # new last node -> the rest of the list
+    return dummy.next
+```
+
+- The dummy gives position 1 a predecessor, so `left = 1` is not a special case. Without it, the function must
+  return the section's new first node as the head in that case.
+- After the loop, `prev` is the old node at `right` and `cur` is the node after the section (or `None`).
+- Both reconnections are needed: forgetting `start.next = cur` cuts off the rest of the list.
+
+**Cost.** O(right) time (walk to the section, then one write per node in it) and O(1) extra space. Swapping values
+is a different answer: it breaks outside references to the nodes and, done by walking to each position, is O(n^2).
+""",
+      topics=[LM],
+      followups=["How would you reverse every group of k nodes, leaving a short last group as it is?",
+                 "What changes for a doubly linked list?",
+                 "How would you rotate the list right by k places?"],
+      practice={"python": "dsa.lm.reverse_between"}),
+    L("merge_k", "comparison", "intermediate",
+      "You have k sorted linked lists with N nodes in all. Compare three ways to merge them: one after another, in "
+      "pairs, and with a heap. Give the time and extra space of each.",
+      """
+**One after another.** Merge list 1 with list 2, then the result with list 3, and so on. The result grows, and its
+nodes are compared again at every later step. With k lists of length L, step i costs up to iL - 1 comparisons, so
+the total is about Lk^2/2 = Nk/2: **O(Nk)** time, O(1) extra space.
+
+**In pairs.** Merge 1 with 2, 3 with 4, ..., then merge the results in pairs again. Each round compares at most N
+times and the number of lists halves, so there are ceil(log2 k) rounds: **O(N log k)** time. Done iteratively with
+a two-list merge that relinks nodes, the extra space is O(k) for the list of heads (O(1) if you merge in place in
+that list). A recursive merge uses one frame per node and fails on long lists in Python.
+
+**With a heap.** Keep each list's front node in a min-heap of `(value, list number, node)`. Pop the smallest,
+attach it, push its successor. Each node is pushed and popped once at O(log k): **O(N log k)** time, **O(k)** extra
+space. The list number breaks ties so two nodes are never compared, which would raise `TypeError`.
+
+**Numbers from the lesson.** For 256 lists of 20 values (N = 5120), one after another took 628,394 comparisons and
+in pairs 40,469, under N log2 k = 40,960.
+
+**Which to choose.** The heap is the usual interview answer and suits streams (it needs only the front of each
+list, as in `heapq.merge`). Merging in pairs needs no extra structure and is the merge step of a bottom-up merge
+sort. One after another is fine only when k is very small.
+""",
+      topics=[LM],
+      followups=["How does heapq.merge work, and why is it lazy?",
+                 "How would you merge k sorted files that do not fit in memory?",
+                 "Is the heap method stable? How would you make it stable?"],
+      practice={"python": "dsa.lm.merge_k"}),
 ]

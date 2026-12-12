@@ -17,12 +17,12 @@ Read these first:
 - The curriculum in `curriculum/catalog/` is a **draft outline** of 8 domains, 27 modules and 96 topics. The owner has
   not reviewed it yet, so ask before you restructure it. Adding lessons for the listed topics is the normal work.
 - Modules `foundations.complexity` (6 lessons), `foundations.python_for_dsa` (4), `foundations.recursion` (3),
-  `foundations.math_for_dsa` (4), `linear_structures.arrays_strings` (6) and `linear_structures.hashing` (3)
-  are complete: 76 coding challenges (each
-  with at least 2 saved wrong answers), 312 quiz questions and 54 interview questions in all, and 6 visualisations. `handoff.md` ("Curriculum
+  `foundations.math_for_dsa` (4), `linear_structures.arrays_strings` (6), `linear_structures.hashing` (3) and
+  `linear_structures.linked_lists` (4) are complete: 88 coding challenges (each
+  with at least 2 saved wrong answers), 360 quiz questions and 62 interview questions in all, and 7 visualisations. `handoff.md` ("Curriculum
   work log") lists the standard new lessons should keep.
 - `APP_FEATURES.md` is the **agreed** feature list for the app percentage (77% when agreed on 2026-12-12; 86% after feature 12, timeout
-  feedback, was built; 87% with the hash table visualisation).
+  feedback, was built; 87% with the hash table visualisation; 88% with the linked list visualisation).
   `desktop_pending.md` lists checks that need the owner's Windows desktop: add to it when you change
   something you cannot check in the cloud.
 - Code runs in Python only (the sandbox runs Python). C++/Java is an open decision; do not add it unasked.

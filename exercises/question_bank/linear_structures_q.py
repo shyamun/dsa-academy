@@ -13,6 +13,7 @@ SET = "linear_structures.hashing.sets_membership"
 SLL = "linear_structures.linked_lists.singly_linked"
 DLL = "linear_structures.linked_lists.doubly_linked"
 FSP = "linear_structures.linked_lists.fast_slow_pointers"
+LM = "linear_structures.linked_lists.list_manipulation"
 
 QUESTIONS = [
     # ---- Arrays and Dynamic Arrays ----
@@ -1274,4 +1275,119 @@ QUESTIONS = [
         2,
         "To unlink the n-th node from the end, trail must stop at the node before it, n + 1 nodes from the end "
         "(counting None as the end). So lead starts n + 1 nodes ahead, and then trail.next is the node to remove."),
+    output("lm-01", LM, "beginner",
+           "class Node:\n"
+           "    def __init__(self, val, next=None):\n"
+           "        self.val, self.next = val, next\n"
+           "head = Node(1, Node(2, Node(3, Node(4))))\n"
+           "prev, cur = None, head\n"
+           "while cur is not None:\n"
+           "    nxt = cur.next\n"
+           "    cur.next = prev\n"
+           "    prev, cur = cur, nxt\n"
+           "out = []\n"
+           "while prev is not None:\n"
+           "    out.append(prev.val)\n"
+           "    prev = prev.next\n"
+           "print(out, head.next)",
+           "[4, 3, 2, 1] None",
+           "The loop turns every arrow round, so prev ends on the old tail, 4. The old head is now the last node, so its "
+           "next is None."),
+    mcq("lm-02", LM, "beginner",
+        "In the reversal loop, which line must come first in the body?",
+        ["cur.next = prev", "nxt = cur.next", "prev = cur", "cur = nxt"],
+        1,
+        "Save the rest of the list before overwriting cur.next. If cur.next = prev runs first, the only reference to "
+        "the rest of the list is gone."),
+    numeric("lm-03", LM, "beginner",
+            "How many next fields does the iterative reversal write for a list of 1000 nodes?",
+            1000,
+            "Each node's next is written exactly once, when its arrow is turned round. The lesson's program prints "
+            "1000 for 1000 nodes.",
+            verify="class Node:\n    def __init__(self, v, n=None):\n        self.val, self.next = v, n\n"
+                   "head = None\nfor v in range(1000):\n    head = Node(v, head)\n"
+                   "prev, cur, w = None, head, 0\nwhile cur is not None:\n"
+                   "    nxt = cur.next\n    cur.next = prev\n    w += 1\n    prev, cur = cur, nxt\nprint(w)"),
+    tf("lm-04", LM, "intermediate",
+       "The recursive reversal of a 2000-node list works with Python's default recursion limit.",
+       False,
+       "It uses one stack frame per node, and the default limit is 1000, so it raises RecursionError. The lesson's "
+       "program shows this."),
+    output("lm-05", LM, "intermediate",
+           "def reverse_between(vals, left, right):\n"
+           "    return vals[:left - 1] + vals[left - 1:right][::-1] + vals[right:]\n"
+           "print(reverse_between([1, 2, 3, 4, 5, 6, 7], 3, 6))",
+           "[1, 2, 6, 5, 4, 3, 7]",
+           "Positions 3 to 6 (values 3, 4, 5, 6) are reversed and the rest stay put. On a linked list the same result "
+           "comes from rewiring: before.next points at 6, and 3 points at 7."),
+    mcq("lm-06", LM, "intermediate",
+        "Why does reverse_between start from a dummy node placed in front of the head?",
+        ["It makes the loop run faster",
+         "So the node before position left always exists, even when left is 1",
+         "So the reversed section can be stored in the dummy",
+         "Python needs a dummy node to change head.next"],
+        1,
+        "After reversing, the node before the section must point at the section's new first node. When the section "
+        "starts at the head there is no such node, unless a dummy is put in front."),
+    output("lm-07", LM, "intermediate",
+           "def merge(a, b):\n"
+           "    out, i, j, compares = [], 0, 0, 0\n"
+           "    while i < len(a) and j < len(b):\n"
+           "        compares += 1\n"
+           "        if a[i] <= b[j]:\n"
+           "            out.append(a[i]); i += 1\n"
+           "        else:\n"
+           "            out.append(b[j]); j += 1\n"
+           "    out += a[i:] + b[j:]\n"
+           "    return out, compares\n"
+           "print(merge([1, 2, 3], [10, 20, 30, 40]))",
+           "([1, 2, 3, 10, 20, 30, 40], 3)",
+           "Every value of the first list is smaller, so each comparison places one of them. After 3 comparisons the "
+           "first list is empty and the rest of the second is attached without comparing."),
+    numeric("lm-08", LM, "intermediate",
+            "Two sorted linked lists have 6 and 9 nodes. What is the largest number of comparisons a merge can need?",
+            14,
+            "Each comparison places one node, and when one list runs out the rest of the other is attached without a "
+            "comparison, so at most m + n - 1 = 6 + 9 - 1 = 14.",
+            verify="print(6 + 9 - 1)"),
+    mcq("lm-09", LM, "beginner",
+        "When merging two sorted lists, what does choosing a.val <= b.val (rather than <) on a tie achieve?",
+        ["It halves the number of comparisons",
+         "Equal values keep their original order, with the first list's first: the merge is stable",
+         "It avoids a TypeError",
+         "Nothing; the two give identical output in every case"],
+        1,
+        "With <=, a tie takes the node from the first list, so equal keys keep their order. With <, the second "
+        "list's equal values come first. The lesson's program shows 3a, 3a, 3b."),
+    multi("lm-10", LM, "intermediate",
+          "You must merge k sorted lists with N nodes in all. Which methods take O(N log k) time?",
+          ["Merge them one after another into a growing result",
+           "Merge them in pairs, round after round",
+           "Keep the k front nodes in a min-heap and pop the smallest each time",
+           "Scan all k front nodes for the smallest at every step"],
+          [1, 2],
+          "In pairs: log2 k rounds of at most N comparisons each. Heap: N pushes and pops of O(log k). One after "
+          "another re-compares the growing result, about Nk/2 comparisons, and scanning costs k comparisons per "
+          "node. For k = 256 lists of 20 values the lesson counts 628,394 comparisons one after another against "
+          "40,469 in pairs."),
+    mcq("lm-11", LM, "intermediate",
+        "Pushing (node.val, node) tuples into heapq crashes on some inputs. Why, and what is the usual fix?",
+        ["The heap is too small; call heapify first",
+         "On equal values Python compares the nodes, which have no order; add the list number as a tie-breaker",
+         "Nodes are not hashable; push id(node) instead of the node",
+         "heapq only accepts integers; push node.val alone"],
+        1,
+        "Tuples compare item by item. If two values are equal, the next items, the nodes, are compared and "
+        "raise TypeError. (value, list number, node) never reaches the node, because list numbers differ."),
+    mcq("lm-12", LM, "advanced",
+        "To reorder L0, L1, ..., Ln into L0, Ln, L1, Ln-1, ... in O(1) extra space, what goes wrong if you reverse "
+        "the second half without first cutting the list at the middle?",
+        ["Nothing; the result is the same",
+         "The first half still points into the second, so the weave can create a cycle",
+         "The reversal raises an exception",
+         "Only the first two nodes are reordered"],
+        1,
+        "The last node of the first half still points at a node that is now inside the reversed half. Weaving then "
+        "links nodes back into each other and the list no longer ends in None. Setting slow.next = None first "
+        "prevents it."),
 ]
