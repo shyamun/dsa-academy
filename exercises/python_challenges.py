@@ -9269,6 +9269,409 @@ CHALLENGES: list[dict] = [
                "            total = total - window.popleft()\n"
                "        out.append(total / k)\n"
                "    return out")]),
+    # ---- Monotonic Stacks ----
+    ch("dsa.mono.days_until_warmer", "linear_structures.stacks_queues.monotonic_stack", "Days until a warmer day", "intermediate",
+       "`temps[i]` is the temperature on day i. Write `days_until_warmer(temps)` that returns a list whose "
+       "entry i is the number of days you must wait after day i for a strictly warmer day, or 0 if there is "
+       "none.\n\n"
+       "`days_until_warmer([73, 74, 75, 71, 69, 72, 76, 73])` is `[1, 1, 4, 2, 1, 1, 0, 0]`.\n\n"
+       "The tests count order comparisons (`<`, `<=`, `>`, `>=`) on the temperatures and allow at most 2 per "
+       "day, so looking ahead from every day is too slow.",
+       "def days_until_warmer(temps):\n"
+       "    pass",
+       "def days_until_warmer(temps):\n"
+       "    out = [0] * len(temps)\n"
+       "    stack = []                                  # days still waiting for a warmer day; temperatures fall upwards\n"
+       "    for i, t in enumerate(temps):\n"
+       "        while stack and temps[stack[-1]] < t:   # day i is the first warmer day for these\n"
+       "            j = stack.pop()\n"
+       "            out[j] = i - j\n"
+       "        stack.append(i)\n"
+       "    return out",
+       tests=[("days_until_warmer([73, 74, 75, 71, 69, 72, 76, 73])", [1, 1, 4, 2, 1, 1, 0, 0]),
+              ("days_until_warmer([30, 40, 50, 60])", [1, 1, 1, 0]),
+              ("days_until_warmer([60, 50, 40, 30])", [0, 0, 0, 0]),
+              ("days_until_warmer([50, 50, 50, 51])", [3, 2, 1, 0]),
+              ("days_until_warmer([])", []),
+              ("days_until_warmer([42])", [0]),
+              ("matches_brute()", True),
+              ("few_compares(2000, 'falling')", True),
+              ("few_compares(2000, 'random')", True),
+              ("big(200000)", (200000, [3, 1, 1, 2, 1, 10], 968, 1049454))],
+       setup="class Num(int):\n"
+             "    \"\"\"An int that counts order comparisons (<, <=, >, >=) in Num.compares.\"\"\"\n"
+             "    compares = 0\n"
+             "    def __lt__(self, o):\n"
+             "        Num.compares += 1\n"
+             "        return int.__lt__(self, o)\n"
+             "    def __le__(self, o):\n"
+             "        Num.compares += 1\n"
+             "        return int.__le__(self, o)\n"
+             "    def __gt__(self, o):\n"
+             "        Num.compares += 1\n"
+             "        return int.__gt__(self, o)\n"
+             "    def __ge__(self, o):\n"
+             "        Num.compares += 1\n"
+             "        return int.__ge__(self, o)\n"
+             "def lcg(n, seed, mod):\n"
+             "    out, x = [], seed\n"
+             "    for _ in range(n):\n"
+             "        x = (x * 1103515245 + 12345) % 2147483648\n"
+             "        out.append((x >> 10) % mod)\n"
+             "    return out\n"
+             "def brute(temps):\n"
+             "    out = []\n"
+             "    for i, t in enumerate(temps):\n"
+             "        out.append(next((j - i for j in range(i + 1, len(temps)) if temps[j] > t), 0))\n"
+             "    return out\n"
+             "def matches_brute():\n"
+             "    for seed in range(60):\n"
+             "        for mod in (3, 10, 100):\n"
+             "            t = lcg(30, seed, mod)\n"
+             "            if days_until_warmer(list(t)) != brute(t):\n"
+             "                return t\n"
+             "    return True\n"
+             "def few_compares(n, kind):\n"
+             "    t = list(range(n, 0, -1)) if kind == \"falling\" else lcg(n, 5, 50)\n"
+             "    nums = [Num(v) for v in t]\n"
+             "    Num.compares = 0\n"
+             "    got = days_until_warmer(nums)\n"
+             "    ok = got[:100] == brute(t)[:100] if kind == \"random\" else got == [0] * n\n"
+             "    return ok and Num.compares <= 2 * n\n"
+             "def big(n):\n"
+             "    got = days_until_warmer(lcg(n, 9, 100))\n"
+             "    return len(got), got[:6], max(got), sum(got)",
+       hints=["Walk through the days from left to right and keep a stack of the days that have not yet found "
+              "a warmer day.",
+              "Those waiting days have temperatures that never rise from bottom to top, so when day i is "
+              "warmer than the day on top, it is warmer than nothing below it that you have not checked yet. "
+              "Pop and answer while the top is colder than today.",
+              "Store day numbers (indices) on the stack, not temperatures, so you can write `i - j`."],
+       explanation="This is the next greater element with distances. A day stays on the stack until the first "
+                   "warmer day arrives, and every day on the stack is at least as warm as the one above it, "
+                   "so the days a new day answers are exactly those on top that are colder. Each day is "
+                   "pushed once and popped at most once, and each day ends its `while` loop with at most one "
+                   "failed comparison, so there are at most 2n - 2 comparisons and O(n) time. Looking ahead "
+                   "from every day costs n(n - 1)/2 comparisons when the temperatures only fall.",
+       wrong=[("looks ahead from every day",
+               "def days_until_warmer(temps):\n"
+               "    out = []\n"
+               "    for i, t in enumerate(temps):\n"
+               "        wait = 0\n"
+               "        for j in range(i + 1, len(temps)):\n"
+               "            if temps[j] > t:\n"
+               "                wait = j - i\n"
+               "                break\n"
+               "        out.append(wait)\n"
+               "    return out"),
+              ("counts an equally warm day as warmer",
+               "def days_until_warmer(temps):\n"
+               "    out, stack = [0] * len(temps), []\n"
+               "    for i, t in enumerate(temps):\n"
+               "        while stack and temps[stack[-1]] <= t:\n"
+               "            j = stack.pop()\n"
+               "            out[j] = i - j\n"
+               "        stack.append(i)\n"
+               "    return out"),
+              ("answers only the top day (if instead of while)",
+               "def days_until_warmer(temps):\n"
+               "    out, stack = [0] * len(temps), []\n"
+               "    for i, t in enumerate(temps):\n"
+               "        if stack and temps[stack[-1]] < t:\n"
+               "            j = stack.pop()\n"
+               "            out[j] = i - j\n"
+               "        stack.append(i)\n"
+               "    return out"),
+              ("writes how many days were popped instead of the distance",
+               "def days_until_warmer(temps):\n"
+               "    out, stack = [0] * len(temps), []\n"
+               "    for i, t in enumerate(temps):\n"
+               "        popped = 0\n"
+               "        while stack and temps[stack[-1]] < t:\n"
+               "            popped += 1\n"
+               "            out[stack.pop()] = popped\n"
+               "        stack.append(i)\n"
+               "    return out")]),
+    ch("dsa.mono.largest_rectangle", "linear_structures.stacks_queues.monotonic_stack", "Largest rectangle in a histogram", "advanced",
+       "A histogram has bars of width 1 and heights `heights` (whole numbers, 0 or more), standing side by "
+       "side. Write `largest_rectangle(heights)` that returns the area of the largest rectangle that fits "
+       "under the bars.\n\n"
+       "`largest_rectangle([2, 1, 5, 6, 2, 3])` is 10: height 5 over the bars of height 5 and 6.\n\n"
+       "The tests count order comparisons (`<`, `<=`, `>`, `>=`) on the heights and allow at most 3 per bar, "
+       "so trying every pair of ends is too slow.",
+       "def largest_rectangle(heights):\n"
+       "    pass",
+       "def largest_rectangle(heights):\n"
+       "    best = 0\n"
+       "    stack = []                                   # bar indices, heights rising from bottom to top\n"
+       "    for i in range(len(heights) + 1):\n"
+       "        h = heights[i] if i < len(heights) else 0   # a last bar of height 0 empties the stack\n"
+       "        while stack and heights[stack[-1]] >= h:   # the bar on top cannot reach past bar i\n"
+       "            j = stack.pop()\n"
+       "            left = stack[-1] + 1 if stack else 0     # it reaches back to just after the next lower bar\n"
+       "            best = max(best, heights[j] * (i - left))\n"
+       "        stack.append(i)\n"
+       "    return best",
+       tests=[("largest_rectangle([2, 1, 5, 6, 2, 3])", 10),
+              ("largest_rectangle([2, 4])", 4),
+              ("largest_rectangle([6, 2, 5, 4, 5, 1, 6])", 12),
+              ("largest_rectangle([3, 3, 3, 3])", 12),
+              ("largest_rectangle([1, 2, 3, 4, 5])", 9),
+              ("largest_rectangle([])", 0),
+              ("largest_rectangle([0, 0, 7, 0])", 7),
+              ("matches_brute()", True),
+              ("few_compares(2000)", True),
+              ("big(200000)", (134602, 1400000))],
+       setup="class Num(int):\n"
+             "    \"\"\"An int that counts order comparisons (<, <=, >, >=) in Num.compares.\"\"\"\n"
+             "    compares = 0\n"
+             "    def __lt__(self, o):\n"
+             "        Num.compares += 1\n"
+             "        return int.__lt__(self, o)\n"
+             "    def __le__(self, o):\n"
+             "        Num.compares += 1\n"
+             "        return int.__le__(self, o)\n"
+             "    def __gt__(self, o):\n"
+             "        Num.compares += 1\n"
+             "        return int.__gt__(self, o)\n"
+             "    def __ge__(self, o):\n"
+             "        Num.compares += 1\n"
+             "        return int.__ge__(self, o)\n"
+             "def lcg(n, seed, mod):\n"
+             "    out, x = [], seed\n"
+             "    for _ in range(n):\n"
+             "        x = (x * 1103515245 + 12345) % 2147483648\n"
+             "        out.append((x >> 10) % mod)\n"
+             "    return out\n"
+             "def brute(h):\n"
+             "    best = 0\n"
+             "    for i in range(len(h)):\n"
+             "        low = h[i] if h else 0\n"
+             "        for j in range(i, len(h)):\n"
+             "            low = min(low, h[j])\n"
+             "            best = max(best, low * (j - i + 1))\n"
+             "    return best\n"
+             "def matches_brute():\n"
+             "    for seed in range(80):\n"
+             "        for mod in (2, 4, 9):\n"
+             "            h = lcg(seed % 12 + 1, seed, mod)\n"
+             "            if largest_rectangle(list(h)) != brute(h):\n"
+             "                return h\n"
+             "    return True\n"
+             "def few_compares(n):\n"
+             "    cases = [(list(range(n)), max(k * (n - k) for k in range(n))),\n"
+             "             (list(range(n, 0, -1)), max(v * (n - v + 1) for v in range(1, n + 1))),\n"
+             "             ([5] * n, 5 * n),\n"
+             "             (lcg(n, 3, 1000), None)]\n"
+             "    for h, want in cases:\n"
+             "        nums = [Num(v) for v in h]\n"
+             "        Num.compares = 0\n"
+             "        got = largest_rectangle(nums)\n"
+             "        if Num.compares > 3 * n or (want is not None and got != want):\n"
+             "            return False\n"
+             "    return True\n"
+             "def big(n):\n"
+             "    h = lcg(n, 21, 10000)\n"
+             "    return largest_rectangle(h), largest_rectangle([7] * n)",
+       hints=["The best rectangle has the height of its lowest bar, and it stretches left and right until a "
+              "lower bar stops it. So for each bar you need the nearest lower bar on each side.",
+              "Keep a stack of bar indices whose heights rise from bottom to top. When bar i is not higher "
+              "than the bar on top, bar i is the right edge for the top bar: pop it.",
+              "After popping bar j, the new top is the nearest lower bar to its left, so the width is `i - "
+              "(new top + 1)`, or `i` if the stack is now empty. Add a bar of height 0 at the end to pop "
+              "everything that remains."],
+       explanation="For each bar j, the widest rectangle of height `heights[j]` runs between the nearest "
+                   "lower bars on each side, and the answer is the largest of these. An increasing stack "
+                   "finds both sides at once: the bar that pops j is its right boundary, and the bar left on "
+                   "top after popping is its left boundary. With equal heights the first of a run may get too "
+                   "small a width, but the last one of the run gets the full width, so the maximum is still "
+                   "right. Each bar is pushed and popped once, so the time is O(n), against O(n^2) for trying "
+                   "every pair of ends.",
+       wrong=[("tries every pair of ends",
+               "def largest_rectangle(heights):\n"
+               "    best = 0\n"
+               "    for i in range(len(heights)):\n"
+               "        low = heights[i]\n"
+               "        for j in range(i, len(heights)):\n"
+               "            if heights[j] < low:\n"
+               "                low = heights[j]\n"
+               "            if low * (j - i + 1) > best:\n"
+               "                best = low * (j - i + 1)\n"
+               "    return best"),
+              ("uses the popped bar's own index as the left edge",
+               "def largest_rectangle(heights):\n"
+               "    best, stack = 0, []\n"
+               "    for i in range(len(heights) + 1):\n"
+               "        h = heights[i] if i < len(heights) else 0\n"
+               "        while stack and heights[stack[-1]] >= h:\n"
+               "            j = stack.pop()\n"
+               "            best = max(best, heights[j] * (i - j))\n"
+               "        stack.append(i)\n"
+               "    return best"),
+              ("forgets the bars left on the stack at the end",
+               "def largest_rectangle(heights):\n"
+               "    best, stack = 0, []\n"
+               "    for i, h in enumerate(heights):\n"
+               "        while stack and heights[stack[-1]] >= h:\n"
+               "            j = stack.pop()\n"
+               "            left = stack[-1] + 1 if stack else 0\n"
+               "            best = max(best, heights[j] * (i - left))\n"
+               "        stack.append(i)\n"
+               "    return best"),
+              ("measures the width from the lower bar itself, one bar too wide",
+               "def largest_rectangle(heights):\n"
+               "    best, stack = 0, []\n"
+               "    for i in range(len(heights) + 1):\n"
+               "        h = heights[i] if i < len(heights) else 0\n"
+               "        while stack and heights[stack[-1]] >= h:\n"
+               "            j = stack.pop()\n"
+               "            left = stack[-1] if stack else 0\n"
+               "            best = max(best, heights[j] * (i - left))\n"
+               "        stack.append(i)\n"
+               "    return best")]),
+    ch("dsa.mono.stock_spanner", "linear_structures.stacks_queues.monotonic_stack", "Online stock span", "intermediate",
+       "Write a class `StockSpanner` with one method, `next(price)`, called once per day with that day's "
+       "price. It returns the **span**: the number of consecutive days, ending today and including today, on "
+       "which the price was less than or equal to today's price.\n\n"
+       "For the prices 100, 80, 60, 70, 60, 75, 85 the spans are 1, 1, 1, 2, 1, 4, 6.\n\n"
+       "The tests count order comparisons (`<`, `<=`, `>`, `>=`) on the prices and allow at most 2 per day on "
+       "average, so a day must not look back through every earlier day.",
+       "class StockSpanner:\n"
+       "    def __init__(self):\n"
+       "        pass\n"
+       "\n"
+       "    def next(self, price):\n"
+       "        pass",
+       "class StockSpanner:\n"
+       "    def __init__(self):\n"
+       "        self.stack = []                         # (price, span) pairs, prices falling from bottom to top\n"
+       "\n"
+       "    def next(self, price):\n"
+       "        span = 1\n"
+       "        while self.stack and self.stack[-1][0] <= price:\n"
+       "            span += self.stack.pop()[1]         # this day covers the popped day's whole span too\n"
+       "        self.stack.append((price, span))\n"
+       "        return span",
+       tests=[("spans([100, 80, 60, 70, 60, 75, 85])", [1, 1, 1, 2, 1, 4, 6]),
+              ("spans([10, 20, 30])", [1, 2, 3]),
+              ("spans([30, 20, 10])", [1, 1, 1]),
+              ("spans([5, 5, 5, 5])", [1, 2, 3, 4]),
+              ("spans([7])", [1]),
+              ("two_objects()", [1, 1, 2, 1, 3]),
+              ("matches_brute()", True),
+              ("few_compares(3000)", True),
+              ("big(200000)", (198755, 21288455, [1, 1, 2, 4, 1]))],
+       setup="class Num(int):\n"
+             "    \"\"\"An int that counts order comparisons (<, <=, >, >=) in Num.compares.\"\"\"\n"
+             "    compares = 0\n"
+             "    def __lt__(self, o):\n"
+             "        Num.compares += 1\n"
+             "        return int.__lt__(self, o)\n"
+             "    def __le__(self, o):\n"
+             "        Num.compares += 1\n"
+             "        return int.__le__(self, o)\n"
+             "    def __gt__(self, o):\n"
+             "        Num.compares += 1\n"
+             "        return int.__gt__(self, o)\n"
+             "    def __ge__(self, o):\n"
+             "        Num.compares += 1\n"
+             "        return int.__ge__(self, o)\n"
+             "def lcg(n, seed, mod):\n"
+             "    out, x = [], seed\n"
+             "    for _ in range(n):\n"
+             "        x = (x * 1103515245 + 12345) % 2147483648\n"
+             "        out.append((x >> 10) % mod)\n"
+             "    return out\n"
+             "def spans(prices):\n"
+             "    s = StockSpanner()\n"
+             "    return [s.next(p) for p in prices]\n"
+             "def brute(prices):\n"
+             "    out = []\n"
+             "    for i, p in enumerate(prices):\n"
+             "        k = i\n"
+             "        while k >= 0 and prices[k] <= p:\n"
+             "            k -= 1\n"
+             "        out.append(i - k)\n"
+             "    return out\n"
+             "def two_objects():\n"
+             "    a, b = StockSpanner(), StockSpanner()\n"
+             "    return [a.next(5), b.next(9), a.next(6), b.next(1), a.next(7)]\n"
+             "def matches_brute():\n"
+             "    for seed in range(60):\n"
+             "        for mod in (3, 10, 200):\n"
+             "            p = lcg(40, seed, mod)\n"
+             "            if spans(p) != brute(p):\n"
+             "                return p\n"
+             "    return True\n"
+             "def few_compares(n):\n"
+             "    for p in (list(range(n)), list(range(n, 0, -1)), [4] * n, lcg(n, 2, 30)):\n"
+             "        s = StockSpanner()\n"
+             "        Num.compares = 0\n"
+             "        got = [s.next(Num(v)) for v in p]\n"
+             "        if Num.compares > 2 * n or got[-50:] != brute(p)[-50:]:\n"
+             "            return False\n"
+             "    return True\n"
+             "def big(n):\n"
+             "    got = spans(lcg(n, 8, 1000))\n"
+             "    return max(got), sum(got), got[-5:]",
+       hints=["Today's span reaches back to the most recent earlier day with a higher price. Days in between "
+              "can never stop a later span, because today's price is at least as high as theirs.",
+              "Keep a stack of `(price, span)` for the days that could still stop a span. Pop every day whose "
+              "price is at most today's and add its span to today's.",
+              "The prices on the stack then fall from bottom to top, and each day is pushed and popped at "
+              "most once."],
+       explanation="A day with a price at most today's can never be the day that stops a later span: today is "
+                   "between it and every later day, and today is at least as high. So it can be removed once "
+                   "today arrives, and its span is added to today's because those days are all covered too. "
+                   "The stack keeps only the days with falling prices that can still stop a span. Each day is "
+                   "pushed once and popped at most once, so `next` is O(1) amortised and n days cost O(n). "
+                   "Looking back day by day is O(n) per call when prices keep rising.",
+       wrong=[("keeps every price and looks back day by day",
+               "class StockSpanner:\n"
+               "    def __init__(self):\n"
+               "        self.prices = []\n"
+               "\n"
+               "    def next(self, price):\n"
+               "        self.prices.append(price)\n"
+               "        span = 0\n"
+               "        for p in reversed(self.prices):\n"
+               "            if p > price:\n"
+               "                break\n"
+               "            span += 1\n"
+               "        return span"),
+              ("stops at a day with an equal price",
+               "class StockSpanner:\n"
+               "    def __init__(self):\n"
+               "        self.stack = []\n"
+               "\n"
+               "    def next(self, price):\n"
+               "        span = 1\n"
+               "        while self.stack and self.stack[-1][0] < price:\n"
+               "            span += self.stack.pop()[1]\n"
+               "        self.stack.append((price, span))\n"
+               "        return span"),
+              ("pops days but counts each one as a single day",
+               "class StockSpanner:\n"
+               "    def __init__(self):\n"
+               "        self.stack = []\n"
+               "\n"
+               "    def next(self, price):\n"
+               "        span = 1\n"
+               "        while self.stack and self.stack[-1] <= price:\n"
+               "            self.stack.pop()\n"
+               "            span += 1\n"
+               "        self.stack.append(price)\n"
+               "        return span"),
+              ("shares one stack between all StockSpanner objects",
+               "class StockSpanner:\n"
+               "    stack = []\n"
+               "\n"
+               "    def next(self, price):\n"
+               "        span = 1\n"
+               "        while self.stack and self.stack[-1][0] <= price:\n"
+               "            span += self.stack.pop()[1]\n"
+               "        self.stack.append((price, span))\n"
+               "        return span")]),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}

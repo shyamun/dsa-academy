@@ -16,6 +16,7 @@ FSP = "linear_structures.linked_lists.fast_slow_pointers"
 LM = "linear_structures.linked_lists.list_manipulation"
 STK = "linear_structures.stacks_queues.stacks"
 QUE = "linear_structures.stacks_queues.queues"
+MST = "linear_structures.stacks_queues.monotonic_stack"
 
 QUESTIONS = [
     # ---- Arrays and Dynamic Arrays ----
@@ -1623,4 +1624,122 @@ QUESTIONS = [
            "[4, 2, 8] 4.666666666666667",
            "A deque with maxlen=3 drops the oldest item when a fourth arrives, so only the last three values remain. "
            "Their average is 14 / 3."),
+    # ---- Monotonic Stacks ----
+    output("mst-01", MST, "beginner",
+           "a = [3, 1, 4, 2, 5]\n"
+           "out, stack = [-1] * len(a), []\n"
+           "for i, x in enumerate(a):\n"
+           "    while stack and a[stack[-1]] < x:\n"
+           "        out[stack.pop()] = x\n"
+           "    stack.append(i)\n"
+           "print(out)",
+           "[4, 4, 5, 5, -1]",
+           "Each value waits on the stack until a bigger value pops it. 4 answers both 3 and 1, 5 answers 4 and 2, and "
+           "5 itself is never popped, so its answer stays -1."),
+    mcq("mst-02", MST, "beginner",
+        "While finding the next greater element from left to right, the values on the stack, read from bottom to "
+        "top, are always ...",
+        ["non-increasing (each is at most the one below it)", "increasing", "sorted by index only, in any order of value",
+         "all equal"],
+        0,
+        "A value is pushed only after every smaller value on top has been popped, so it always sits on a value at "
+        "least as big. That is why it is called a decreasing (monotonic) stack."),
+    numeric("mst-03", MST, "intermediate",
+            "Next greater element with a monotonic stack, scanning left to right: how many comparisons does it make "
+            "on the decreasing array 2000, 1999, ..., 1?",
+            1999,
+            "Nothing is ever popped. Every value after the first makes one failed comparison with the top, so the "
+            "total is n - 1 = 1999, the number the lesson's program counts. Brute force makes n(n - 1)/2 = 1,999,000.",
+            verify="a = list(range(2000, 0, -1))\nc, st = 0, []\nfor x in a:\n    while st:\n        c += 1\n"
+                   "        if st[-1] < x:\n            st.pop()\n        else:\n            break\n    st.append(x)\nprint(c)"),
+    tf("mst-04", MST, "intermediate",
+       "Because the monotonic stack has a while loop inside a for loop, next greater element with it is O(n^2) in "
+       "the worst case.",
+       False,
+       "Each index is pushed once and popped at most once, and each value ends its while loop with at most one "
+       "failed comparison, so there are at most 2n - 2 comparisons in all: O(n)."),
+    output("mst-05", MST, "beginner",
+           "temps = [70, 72, 71, 75, 69]\n"
+           "out, stack = [0] * len(temps), []\n"
+           "for i, t in enumerate(temps):\n"
+           "    while stack and temps[stack[-1]] < t:\n"
+           "        j = stack.pop()\n"
+           "        out[j] = i - j\n"
+           "    stack.append(i)\n"
+           "print(out)",
+           "[1, 2, 1, 0, 0]",
+           "72 is one day after 70. 72 waits until 75, two days later, and so does 71 (one day). Nothing after 75 or "
+           "69 is warmer, so they keep 0."),
+    output("mst-06", MST, "intermediate",
+           "def spans(prices):\n"
+           "    out, stack = [], []\n"
+           "    for p in prices:\n"
+           "        span = 1\n"
+           "        while stack and stack[-1][0] <= p:\n"
+           "            span += stack.pop()[1]\n"
+           "        stack.append((p, span))\n"
+           "        out.append(span)\n"
+           "    return out\n"
+           "print(spans([10, 4, 5, 90, 120, 80]))",
+           "[1, 1, 2, 4, 5, 1]",
+           "5 covers itself and 4. 90 pops 5 (span 2) and 10 (span 1), so 1 + 2 + 1 = 4. 120 pops 90 (span 4) for 5. "
+           "80 is lower than 120, so its span is 1."),
+    numeric("mst-07", MST, "intermediate",
+            "What is the area of the largest rectangle in the histogram with bar heights 2, 1, 5, 6, 2, 3?",
+            10,
+            "Height 5 across the bars of height 5 and 6 gives 10. Height 2 across the last four bars gives 8, and "
+            "height 1 across all six gives 6.",
+            verify="h = [2, 1, 5, 6, 2, 3]\nprint(max(min(h[i:j + 1]) * (j - i + 1) for i in range(6) for j in range(i, 6)))"),
+    mcq("mst-08", MST, "advanced",
+        "In the histogram algorithm, bar j is popped while processing bar i. Which bars bound the widest rectangle of "
+        "height heights[j]?",
+        ["The new top of the stack on the left and bar i on the right",
+         "Bar j itself on the left and bar i on the right",
+         "The first bar of the histogram and the last bar",
+         "The bars directly next to j"],
+        0,
+        "Bar i is the first bar to the right that is not higher, and after popping j the new top is the nearest "
+        "lower bar to the left. The width is i - (new top + 1), or i if the stack is empty."),
+    output("mst-09", MST, "intermediate",
+           "def remove_k(num, k):\n"
+           "    stack = []\n"
+           "    for d in num:\n"
+           "        while k and stack and stack[-1] > d:\n"
+           "            stack.pop()\n"
+           "            k -= 1\n"
+           "        stack.append(d)\n"
+           "    stack = stack[:len(stack) - k]\n"
+           "    return ''.join(stack).lstrip('0') or '0'\n"
+           "print(remove_k('4325043', 3), remove_k('12345', 2))",
+           "2043 123",
+           "In 4325043 the 4 and 3 are popped by 2, then 5 by 0, which uses all 3 deletions and leaves 2043. 12345 "
+           "never pops, so the 2 deletions come off the end."),
+    multi("mst-10", MST, "intermediate",
+          "Which problems are solved in O(n) with a monotonic stack?",
+          ["Next smaller element for every value",
+           "Largest rectangle in a histogram",
+           "Maximum of every window of k values",
+           "Number of days until a warmer day"],
+          [0, 1, 3],
+          "Each of these asks for the nearest greater or smaller value on one side. The sliding window maximum also "
+          "needs values to leave from the old end of the window, which a monotonic queue (a deque) handles."),
+    output("mst-11", MST, "advanced",
+           "a = [1, 5, 3]\n"
+           "n = len(a)\n"
+           "out, stack = [-1] * n, []\n"
+           "for i in range(2 * n):\n"
+           "    x = a[i % n]\n"
+           "    while stack and a[stack[-1]] < x:\n"
+           "        out[stack.pop()] = x\n"
+           "    if i < n:\n"
+           "        stack.append(i)\n"
+           "print(out)",
+           "[5, -1, 5]",
+           "On the first lap 5 answers 1, and 3 waits. On the second lap the 5 at index 1 answers 3, because the array "
+           "wraps round. Nothing is bigger than 5."),
+    tf("mst-12", MST, "advanced",
+       "For the online stock span, using < instead of <= when popping earlier days still gives correct spans.",
+       False,
+       "The span counts days with a price less than or equal to today's. With <, a day with an equal price stops "
+       "the span: for 5, 5, 5, 5 it gives 1, 1, 1, 1 instead of 1, 2, 3, 4."),
 ]

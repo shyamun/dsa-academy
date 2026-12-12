@@ -4,6 +4,7 @@ from exercises.interview_bank import maker
 S = maker("stacks_queues")
 STK = "linear_structures.stacks_queues.stacks"
 QUE = "linear_structures.stacks_queues.queues"
+MST = "linear_structures.stacks_queues.monotonic_stack"
 
 QUESTIONS = [
     S("valid_brackets", "coding", "beginner",
@@ -147,4 +148,66 @@ search becomes O(V + E) as intended.
                  "Why is indexing a deque in the middle O(n)?",
                  "What changes if several threads add work to the queue?"],
       practice={"python": "dsa.que.count_recent"}),
+    S("next_greater", "coding", "intermediate",
+      "For each value in an array, find the first value to its right that is strictly greater (or -1). Do it in "
+      "O(n) and explain why the nested loop is not O(n^2).",
+      """
+Keep a stack of **indices** still waiting for an answer. Their values never increase from bottom to top.
+
+```python-norun
+def next_greater(a):
+    out = [-1] * len(a)
+    stack = []
+    for i, x in enumerate(a):
+        while stack and a[stack[-1]] < x:
+            out[stack.pop()] = x      # x is the first greater value for this index
+        stack.append(i)
+    return out
+```
+
+**Why O(n).** Count the comparisons, not the loops. A true comparison pops an index, and each index is pushed once,
+so there are at most n - 1 pops. A false comparison ends the inner loop, at most once per value. So there are at most
+2n - 2 comparisons in all. Brute force looks right from every value: n(n - 1)/2 comparisons on a decreasing array.
+
+**Variants.** Pop with `>` for next smaller; scan from the right and read the top after popping for previous or next
+answers; store indices to return distances (days until a warmer day); loop `2n` times with `i % n` for a circular
+array, pushing only on the first lap.
+""",
+      topics=[MST],
+      followups=["How do you handle equal values if the question asks for greater or equal?",
+                 "How would you find the next greater element in a circular array?",
+                 "How would you count, for each value, how many subarrays have it as their minimum?"],
+      practice={"python": "dsa.mono.days_until_warmer"}),
+    S("largest_rectangle", "coding", "advanced",
+      "Given bar heights of a histogram with bars of width 1, find the area of the largest rectangle under it in "
+      "O(n).",
+      """
+The best rectangle has the height of its lowest bar j and stretches to the nearest lower bars on each side. An
+**increasing** stack of bar indices finds both sides as bars are popped:
+
+```python-norun
+def largest_rectangle(h):
+    best, stack = 0, []
+    for i in range(len(h) + 1):
+        x = h[i] if i < len(h) else 0          # a final 0 empties the stack
+        while stack and h[stack[-1]] >= x:
+            j = stack.pop()
+            left = stack[-1] + 1 if stack else 0
+            best = max(best, h[j] * (i - left))
+        stack.append(i)
+    return best
+```
+
+- Bar i is the right boundary of every bar it pops; the new top after a pop is the left boundary.
+- With equal heights the first bar of a run gets too narrow a width, but the last bar of the run gets the full
+  width, so the maximum is correct.
+- Each bar is pushed and popped once: **O(n)** time, O(n) space. Brute force over all pairs of ends is O(n^2).
+
+For `[2, 1, 5, 6, 2, 3]` the answer is 10 (height 5 over the bars 5 and 6).
+""",
+      topics=[MST],
+      followups=["Use this to find the largest rectangle of 1s in a binary matrix.",
+                 "How would you solve trapping rain water with a stack?",
+                 "Can you find the left and right boundaries in two separate passes instead?"],
+      practice={"python": "dsa.mono.largest_rectangle"}),
 ]

@@ -125,8 +125,9 @@ formulas (no raw `\(` or `$$` visible), tables have borders and aligned columns,
 | Reversing and Merging Lists | linear_structures.linked_lists.list_manipulation |
 | Stacks | linear_structures.stacks_queues.stacks |
 | Queues and Deques | linear_structures.stacks_queues.queues |
+| Monotonic Stacks | linear_structures.stacks_queues.monotonic_stack |
 
-- [ ] All thirty-two lessons render correctly (note any formula that shows as raw text, with the lesson and section).
+- [ ] All thirty-three lessons render correctly (note any formula that shows as raw text, with the lesson and section).
 - [ ] The Playground runs each Python Implementation block within the app's 10-second limit.
 
 ## 4. Challenges in the Playground

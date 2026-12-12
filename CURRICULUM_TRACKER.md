@@ -21,23 +21,23 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Status | Topics | Share |
 |---|---|---|
 | Verified | 12 | 12.5 % |
-| Tested | 19 | 19.8 % |
+| Tested | 21 | 21.9 % |
 | Implemented | 0 | 0.0 % |
 | In Progress | 2 | 2.1 % |
-| Not Started | 63 | 65.6 % |
+| Not Started | 61 | 63.5 % |
 
-* Authored lessons: 31 / 96
-* Topics with ≥ 10 quiz questions: 31 / 96 (total questions: 372)
+* Authored lessons: 33 / 96
+* Topics with ≥ 10 quiz questions: 33 / 96 (total questions: 396)
 * Topics with an interactive visualisation: 14
-* Topics with auto-checked Python exercises: 31
-* Topics with interview questions: 38
+* Topics with auto-checked Python exercises: 33
+* Topics with interview questions: 39
 
 ## By domain
 
 | Domain | Topics | Lessons | In progress | Not started | Viz | Exercises | Quiz ≥ 10 |
 |---|---|---|---|---|---|---|---|
 | Foundations | 17 | 17 | 0 | 0 | 6 | 17 | 17 |
-| Linear Data Structures | 17 | 14 | 0 | 3 | 6 | 14 | 14 |
+| Linear Data Structures | 17 | 16 | 0 | 1 | 6 | 16 | 16 |
 | Searching and Sorting | 11 | 0 | 1 | 10 | 1 | 0 | 0 |
 | Trees | 10 | 0 | 1 | 9 | 1 | 0 | 0 |
 | Graphs | 16 | 0 | 0 | 16 | 0 | 0 | 0 |
@@ -121,8 +121,8 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Topic | Status | Content | Math | Code | Viz | Exercises | Tests | Quiz Qs |
 |---|---|---|---|---|---|---|---|---|
 | Stacks | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
-| Queues and Deques | Not Started | ◐ | — | — | — | — | — | 0 |
-| Monotonic Stacks | Not Started | — | — | — | — | — | — | 0 |
+| Queues and Deques | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
+| Monotonic Stacks | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | Monotonic Queues | Not Started | ◐ | — | — | — | — | — | 0 |
 
 ### Searching and Sorting
