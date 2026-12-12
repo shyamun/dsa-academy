@@ -3589,6 +3589,316 @@ CHALLENGES: list[dict] = [
                "        chosen = [divisors[i] for i in range(m) if mask >> i & 1]\n"
                "        total += n // lcm(*chosen)\n"
                "    return total")]),
+    # ---- Arrays ----
+    ch("dsa.arr.merge_into", "linear_structures.arrays_strings.arrays", "Merge into the spare space", "beginner",
+       "The list `a` has length `m + len(b)`. Its first `m` values are sorted, and the rest are spare slots "
+       "(they hold 0). The list `b` is sorted. Merge `b` into `a` **in place**, so that `a` holds all the "
+       "values in sorted order, and return nothing.\n\n"
+       "For `a = [1, 4, 7, 0, 0]`, `m = 3` and `b = [2, 9]`, `a` becomes `[1, 2, 4, 7, 9]`.\n\n"
+       "Do not build a new list: one test measures the memory your function allocates for 200,000 values "
+       "and allows less than one byte per value.",
+       "def merge_into(a, m, b):\n"
+       "    pass",
+       "def merge_into(a, m, b):\n"
+       "    i, j = m - 1, len(b) - 1\n"
+       "    for w in range(m + len(b) - 1, -1, -1):    # fill a from the back, where the spare slots are\n"
+       "        if j < 0:\n"
+       "            break                              # the rest of a is already in place\n"
+       "        if i >= 0 and a[i] > b[j]:\n"
+       "            a[w] = a[i]\n"
+       "            i -= 1\n"
+       "        else:\n"
+       "            a[w] = b[j]\n"
+       "            j -= 1",
+       tests=[("merged([1, 4, 7, 0, 0], 3, [2, 9])", [1, 2, 4, 7, 9]),
+              ("merged([0, 0, 0], 0, [1, 2, 3])", [1, 2, 3]),
+              ("merged([1, 2, 3], 3, [])", [1, 2, 3]),
+              ("merged([5, 6, 0, 0], 2, [1, 2])", [1, 2, 5, 6]),
+              ("merged([1, 2, 0, 0], 2, [3, 4])", [1, 2, 3, 4]),
+              ("merged([2, 2, 0, 0], 2, [2, 2])", [2, 2, 2, 2]),
+              ("merged([-5, 3, 0, 0, 0], 2, [-7, 0, 10])", [-7, -5, 0, 3, 10]),
+              ("returns_none([1, 0], 1, [2])", True),
+              ("small_memory(100000)", True),
+              ("big_check(300000)", True)],
+       setup="import tracemalloc as _tm\n"
+             "def merged(a, m, b):\n"
+             "    merge_into(a, m, b)\n"
+             "    return a\n"
+             "def returns_none(a, m, b):\n"
+             "    return merge_into(a, m, b) is None\n"
+             "def _halves(n):\n"
+             "    xs = list(range(0, 2 * n, 2))\n"
+             "    ys = list(range(1, 2 * n, 2))\n"
+             "    return xs + [0] * n, ys\n"
+             "def small_memory(n):\n"
+             "    _tm.start()                 # start before building the input, so values your code frees are counted too\n"
+             "    a, b = _halves(n)\n"
+             "    before = _tm.get_traced_memory()[0]\n"
+             "    _tm.reset_peak()\n"
+             "    merge_into(a, n, b)\n"
+             "    peak = _tm.get_traced_memory()[1] - before\n"
+             "    _tm.stop()\n"
+             "    return a == list(range(2 * n)) and peak < 2 * n\n"
+             "def big_check(n):\n"
+             "    a, b = _halves(n)\n"
+             "    keep = a\n"
+             "    merge_into(a, n, b)\n"
+             "    return keep is a and a == list(range(2 * n))",
+       hints=["Merging from the front would overwrite values of `a` you still need.",
+              "The spare slots are at the back. Which value belongs in the very last slot?",
+              "Walk three indices backwards: the last real value of a, the last value of b, and the slot to "
+              "write. When b is used up, you can stop."],
+       explanation="The largest remaining value always belongs in the last unfilled slot, and that slot is "
+                   "either spare or already copied, so writing from the back never overwrites a value still "
+                   "needed. Each value is written at most once: O(m + n) time and O(1) extra memory. When "
+                   "`b` runs out, the remaining values of `a` are already in place. Building `sorted(a[:m] "
+                   "+ b)` is correct but makes new lists of size m + n.",
+       wrong=[("builds a sorted copy and copies it back",
+               "def merge_into(a, m, b):\n"
+               "    a[:] = sorted(a[:m] + b)"),
+              ("merges from the front, overwriting values still needed",
+               "def merge_into(a, m, b):\n"
+               "    i = j = 0\n"
+               "    for w in range(m + len(b)):\n"
+               "        if j >= len(b) or (i < m and a[i] <= b[j]):\n"
+               "            a[w] = a[i]\n"
+               "            i += 1\n"
+               "        else:\n"
+               "            a[w] = b[j]\n"
+               "            j += 1"),
+              ("stops when a runs out and forgets the rest of b",
+               "def merge_into(a, m, b):\n"
+               "    i, j, w = m - 1, len(b) - 1, m + len(b) - 1\n"
+               "    while i >= 0 and j >= 0:\n"
+               "        if a[i] > b[j]:\n"
+               "            a[w] = a[i]\n"
+               "            i -= 1\n"
+               "        else:\n"
+               "            a[w] = b[j]\n"
+               "            j -= 1\n"
+               "        w -= 1"),
+              ("rebinds a to a new list, so the caller's list does not change",
+               "def merge_into(a, m, b):\n"
+               "    a = sorted(a[:m] + b)")]),
+    ch("dsa.arr.product_except_self", "linear_structures.arrays_strings.arrays", "Product of all the others", "intermediate",
+       "Return a list `out` where `out[i]` is the product of every value in `nums` except `nums[i]`. The "
+       "values are integers and can be zero or negative. For `[1, 2, 3, 4]` the answer is `[24, 12, 8, 6]`, "
+       "and for `[2, 3, 0, 4]` it is `[0, 0, 24, 0]`.\n\n"
+       "Do not divide, and make at most 3 multiplications per value: one test counts them.",
+       "def product_except_self(nums):\n"
+       "    pass",
+       "def product_except_self(nums):\n"
+       "    n = len(nums)\n"
+       "    out = [1] * n\n"
+       "    left = 1\n"
+       "    for i in range(n):                 # out[i] = product of nums[0..i-1]\n"
+       "        out[i] = left\n"
+       "        left *= nums[i]\n"
+       "    right = 1\n"
+       "    for i in range(n - 1, -1, -1):     # times the product of nums[i+1..n-1]\n"
+       "        out[i] *= right\n"
+       "        right *= nums[i]\n"
+       "    return out",
+       tests=[("product_except_self([1, 2, 3, 4])", [24, 12, 8, 6]),
+              ("product_except_self([2, 3, 0, 4])", [0, 0, 24, 0]),
+              ("product_except_self([0, 0, 5])", [0, 0, 0]),
+              ("product_except_self([7])", [1]),
+              ("product_except_self([])", []),
+              ("product_except_self([-1, 2, -3])", [-6, 3, -2]),
+              ("product_except_self([5, 0])", [0, 5]),
+              ("few_mults(2000)", True),
+              ("product_except_self(ones(10))", [3, 6, 6, -6, 6, 6, -6, 6, 6, 2]),
+              ("checksum(product_except_self(ones(200000)))", 200192009)],
+       setup="class _Num(int):\n"
+             '    """An int that counts multiplications, so a test can check how much work your code did."""\n'
+             "    mults = 0\n"
+             "    def __mul__(self, o):\n"
+             "        _Num.mults += 1\n"
+             "        return _Num(int.__mul__(self, o))\n"
+             "    def __rmul__(self, o):\n"
+             "        _Num.mults += 1\n"
+             "        return _Num(int.__rmul__(self, o))\n"
+             "    def __truediv__(self, o):\n"
+             '        raise RuntimeError("division is not allowed in this exercise")\n'
+             "    __rtruediv__ = __floordiv__ = __rfloordiv__ = __truediv__\n"
+             "def ones(n):\n"
+             '    """1 and -1, with a 2 at the start and a 3 at the end, so the products stay small."""\n'
+             "    return [2 if i == 0 else 3 if i == n - 1 else -1 if i % 3 == 0 else 1 for i in range(n)]\n"
+             "def few_mults(n):\n"
+             "    plain = ones(n)\n"
+             "    total = 1\n"
+             "    for v in plain:\n"
+             "        total *= v\n"
+             "    expected = [total // v for v in plain]\n"
+             "    _Num.mults = 0\n"
+             "    got = product_except_self([_Num(v) for v in plain])\n"
+             "    return got == expected and _Num.mults <= 3 * n\n"
+             "def checksum(values):\n"
+             "    return sum((i % 1000 + 1) * v for i, v in enumerate(values))",
+       hints=["Multiplying all the others for each position is n - 1 multiplications per value: O(n^2).",
+              "Dividing the total product by nums[i] breaks when a value is 0.",
+              "out[i] = (product of everything left of i) * (product of everything right of i). One pass "
+              "from the left and one from the right give both."],
+       explanation="Each answer splits into a prefix product and a suffix product. A pass from the left "
+                   "stores the prefix product in `out[i]` while updating it, and a pass from the right "
+                   "multiplies in the suffix product. That is about 3 multiplications per value and O(1) "
+                   "memory besides the output. Dividing the total by `nums[i]` fails for zeros: with one "
+                   "zero, every other answer is 0 and the zero's own answer is the product of the rest.",
+       wrong=[("multiplies all the others for every position, O(n^2)",
+               "def product_except_self(nums):\n"
+               "    out = []\n"
+               "    for i in range(len(nums)):\n"
+               "        p = 1\n"
+               "        for j in range(len(nums)):\n"
+               "            if j != i:\n"
+               "                p *= nums[j]\n"
+               "        out.append(p)\n"
+               "    return out"),
+              ("divides the total product by each value",
+               "def product_except_self(nums):\n"
+               "    total = 1\n"
+               "    for v in nums:\n"
+               "        total *= v\n"
+               "    return [total // v if v else 0 for v in nums]"),
+              ("uses only the product of the values to the left",
+               "def product_except_self(nums):\n"
+               "    out, left = [], 1\n"
+               "    for v in nums:\n"
+               "        out.append(left)\n"
+               "        left *= v\n"
+               "    return out"),
+              ("starts the right-hand pass one place too early, so it multiplies in nums[i] itself",
+               "def product_except_self(nums):\n"
+               "    n = len(nums)\n"
+               "    out = [1] * n\n"
+               "    left = 1\n"
+               "    for i in range(n):\n"
+               "        out[i] = left\n"
+               "        left *= nums[i]\n"
+               "    right = 1\n"
+               "    for i in range(n - 1, -1, -1):\n"
+               "        right *= nums[i]\n"
+               "        out[i] *= right\n"
+               "    return out")]),
+    ch("dsa.arr.first_missing_positive", "linear_structures.arrays_strings.arrays", "Smallest missing positive", "advanced",
+       "Return the smallest positive integer that is not in the list `nums`. The list can hold duplicates, "
+       "zeros, negative numbers and numbers larger than its length. For `[3, 4, -1, 1]` the answer is 2, "
+       "and for `[1, 2, 0]` it is 3.\n\n"
+       "You may rearrange `nums`. Use O(n) time and O(1) extra memory: one test measures the memory your "
+       "function allocates for 200,000 numbers (less than one byte per number), and one counts how many "
+       "values your code reads with `nums[i]` or scans with `in`, `index` or `count` (at most 20 per "
+       "number).",
+       "def first_missing_positive(nums):\n"
+       "    pass",
+       "def first_missing_positive(nums):\n"
+       "    n = len(nums)\n"
+       "    for i in range(n):\n"
+       "        # Put each value v in 1..n at index v - 1, swapping until this slot holds a value that cannot move.\n"
+       "        while 1 <= nums[i] <= n and nums[nums[i] - 1] != nums[i]:\n"
+       "            v = nums[i]\n"
+       "            nums[i], nums[v - 1] = nums[v - 1], v\n"
+       "    for i in range(n):\n"
+       "        if nums[i] != i + 1:\n"
+       "            return i + 1\n"
+       "    return n + 1",
+       tests=[("first_missing_positive([1, 2, 0])", 3),
+              ("first_missing_positive([3, 4, -1, 1])", 2),
+              ("first_missing_positive([7, 8, 9, 11, 12])", 1),
+              ("first_missing_positive([])", 1),
+              ("first_missing_positive([1])", 2),
+              ("first_missing_positive([1, 1])", 2),
+              ("first_missing_positive([2, 2, 2, 1])", 3),
+              ("first_missing_positive([2, 1, 4, 3, 6, 5])", 7),
+              ("first_missing_positive([0, -3, 10**9])", 1),
+              ("few_reads(3000)", True),
+              ("small_memory(200000)", True),
+              ("first_missing_positive(shuffled(300000, 123457))", 123457)],
+       setup="import tracemalloc as _tm\n"
+             "class _Watched(list):\n"
+             '    """A list that counts single reads and whole-list scans, so a test can check how much work your code did."""\n'
+             "    reads = 0\n"
+             "    def __getitem__(self, i):\n"
+             "        _Watched.reads += 1 if isinstance(i, int) else len(self)\n"
+             "        return list.__getitem__(self, i)\n"
+             "    def __contains__(self, x):\n"
+             "        _Watched.reads += len(self)\n"
+             "        return list.__contains__(self, x)\n"
+             "    def index(self, *args):\n"
+             "        _Watched.reads += len(self)\n"
+             "        return list.index(self, *args)\n"
+             "    def count(self, x):\n"
+             "        _Watched.reads += len(self)\n"
+             "        return list.count(self, x)\n"
+             "def shuffled(n, missing):\n"
+             '    """1..n without `missing`, plus a duplicate and two out-of-range values, in a scrambled order."""\n'
+             "    vals = [v for v in range(1, n + 1) if v != missing] + [7, -4, n + 9]\n"
+             "    out, x = vals[:], 99991\n"
+             "    for i in range(len(out) - 1, 0, -1):\n"
+             "        x = (x * 1103515245 + 12345) % 2**31\n"
+             "        j = x % (i + 1)\n"
+             "        out[i], out[j] = out[j], out[i]\n"
+             "    return out\n"
+             "def few_reads(n):\n"
+             "    vals = shuffled(n, n // 3)\n"
+             "    _Watched.reads = 0\n"
+             "    got = first_missing_positive(_Watched(vals))\n"
+             "    return got == n // 3 and _Watched.reads <= 20 * len(vals)\n"
+             "def small_memory(n):\n"
+             "    _tm.start()                 # start before building the input, so values your code frees are counted too\n"
+             "    vals = shuffled(n, n - 5)\n"
+             "    before = _tm.get_traced_memory()[0]\n"
+             "    _tm.reset_peak()\n"
+             "    got = first_missing_positive(vals)\n"
+             "    peak = _tm.get_traced_memory()[1] - before\n"
+             "    _tm.stop()\n"
+             "    return got == n - 5 and peak < n",
+       hints=["The answer is always between 1 and n + 1, so values outside 1..n never matter.",
+              "A set of the values would solve it in O(n) time, but with O(n) memory. Can the list itself "
+              "act as the set?",
+              "Swap each value v in 1..n into index v - 1. Then the first index i with nums[i] != i + 1 "
+              "gives the answer. Stop swapping when the target slot already holds v, or duplicates loop "
+              "forever."],
+       explanation="Only the values 1 to n can matter, because n values can fill at most 1..n. Treat index "
+                   "v - 1 as the home of value v and swap each value home. Every swap puts one value into "
+                   "its final place, so there are at most n swaps in total, and the check `nums[v - 1] != "
+                   "v` stops duplicates from swapping forever. A final scan finds the first index without "
+                   "its value. That is O(n) time and O(1) extra memory. A set or a sorted copy works but "
+                   "allocates O(n) memory, and testing `k in nums` for k = 1, 2, ... is O(n^2).",
+       wrong=[("collects the values in a set",
+               "def first_missing_positive(nums):\n"
+               "    seen = set(nums)\n"
+               "    k = 1\n"
+               "    while k in seen:\n"
+               "        k += 1\n"
+               "    return k"),
+              ("tests k in nums for k = 1, 2, 3, ...",
+               "def first_missing_positive(nums):\n"
+               "    k = 1\n"
+               "    while k in nums:\n"
+               "        k += 1\n"
+               "    return k"),
+              ("swaps without checking for a duplicate, so it can loop forever",
+               "def first_missing_positive(nums):\n"
+               "    n = len(nums)\n"
+               "    for i in range(n):\n"
+               "        while 1 <= nums[i] <= n and nums[i] != i + 1:\n"
+               "            v = nums[i]\n"
+               "            nums[i], nums[v - 1] = nums[v - 1], v\n"
+               "    for i in range(n):\n"
+               "        if nums[i] != i + 1:\n"
+               "            return i + 1\n"
+               "    return n + 1", "timeout"),
+              ("returns n instead of n + 1 when 1..n are all present",
+               "def first_missing_positive(nums):\n"
+               "    n = len(nums)\n"
+               "    for i in range(n):\n"
+               "        while 1 <= nums[i] <= n and nums[nums[i] - 1] != nums[i]:\n"
+               "            v = nums[i]\n"
+               "            nums[i], nums[v - 1] = nums[v - 1], v\n"
+               "    for i in range(n):\n"
+               "        if nums[i] != i + 1:\n"
+               "            return i + 1\n"
+               "    return max(n, 1)")]),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}
