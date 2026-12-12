@@ -14,6 +14,7 @@ SLL = "linear_structures.linked_lists.singly_linked"
 DLL = "linear_structures.linked_lists.doubly_linked"
 FSP = "linear_structures.linked_lists.fast_slow_pointers"
 LM = "linear_structures.linked_lists.list_manipulation"
+STK = "linear_structures.stacks_queues.stacks"
 
 QUESTIONS = [
     # ---- Arrays and Dynamic Arrays ----
@@ -1390,4 +1391,126 @@ QUESTIONS = [
         "The last node of the first half still points at a node that is now inside the reversed half. Weaving then "
         "links nodes back into each other and the list no longer ends in None. Setting slow.next = None first "
         "prevents it."),
+    # ---- Stacks ----
+    output("stk-01", STK, "beginner",
+           "stack = []\n"
+           "for x in (1, 2, 3):\n"
+           "    stack.append(x)\n"
+           "a = stack.pop()\n"
+           "stack.append(4)\n"
+           "print(a, stack.pop(), stack[-1], stack)",
+           "3 4 2 [1, 2]",
+           "pop() takes the item added last: first 3, then 4, which was pushed after it. stack[-1] only looks at the "
+           "new top, 2, without removing it."),
+    mcq("stk-02", STK, "beginner",
+        "Which pair of list operations gives an O(1) stack in Python?",
+        ["append(x) and pop()", "insert(0, x) and pop(0)", "append(x) and pop(0)", "insert(0, x) and pop()"],
+        0,
+        "The top of the stack must be the end of the list. insert(0, x) and pop(0) move every other item, so they "
+        "are O(n); append is O(1) amortised and pop() is O(1)."),
+    tf("stk-03", STK, "beginner",
+       "If a string has as many '(' as ')', as many '[' as ']' and as many '{' as '}', its brackets are balanced.",
+       False,
+       "Counting ignores order. '([)]' has one of each, but the ')' closes while '[' is still open. The lesson's "
+       "program shows counting accepting it and the stack rejecting it."),
+    output("stk-04", STK, "beginner",
+           "def check(s):\n"
+           "    pairs = {')': '(', ']': '['}\n"
+           "    stack = []\n"
+           "    for ch in s:\n"
+           "        if ch in '([':\n"
+           "            stack.append(ch)\n"
+           "        elif not stack or stack.pop() != pairs[ch]:\n"
+           "            return False\n"
+           "    return not stack\n"
+           "print(check('([])'), check('(]'), check('(('), check(''))",
+           "True False False True",
+           "'(]' fails because ']' meets '(' on top. '((' never fails in the loop, but the final check finds two "
+           "unclosed openers. The empty string is balanced."),
+    numeric("stk-05", STK, "beginner",
+            "What is the value of the postfix expression 5 1 2 + 4 * + 3 - ?",
+            14,
+            "Push 5, 1, 2; + makes 3; push 4; * makes 12; + makes 17; push 3; - makes 14. In infix: "
+            "5 + (1 + 2) * 4 - 3.",
+            verify="st = []\nfor t in '5 1 2 + 4 * + 3 -'.split():\n    if t in '+-*':\n"
+                   "        b = st.pop(); a = st.pop()\n"
+                   "        st.append(a + b if t == '+' else a - b if t == '-' else a * b)\n"
+                   "    else:\n        st.append(int(t))\nprint(st[0])"),
+    mcq("stk-06", STK, "intermediate",
+        "While evaluating the postfix expression 9 4 -, a program pops b and then a. Which result is correct?",
+        ["a - b = 5, because the first number popped is the right operand",
+         "b - a = -5, because the first number popped is the left operand",
+         "Either, because subtraction does not care about order",
+         "Neither: postfix needs brackets to say which is first"],
+        0,
+        "4 was pushed last, so it is popped first and is the right operand: 9 - 4 = 5. Swapping them is a common "
+        "bug that gives -5."),
+    output("stk-07", STK, "intermediate",
+           "PREC = {'+': 1, '-': 1, '*': 2}\n"
+           "def to_postfix(tokens):\n"
+           "    out, ops = [], []\n"
+           "    for t in tokens:\n"
+           "        if t in PREC:\n"
+           "            while ops and PREC[ops[-1]] >= PREC[t]:\n"
+           "                out.append(ops.pop())\n"
+           "            ops.append(t)\n"
+           "        else:\n"
+           "            out.append(t)\n"
+           "    return ' '.join(out + ops[::-1])\n"
+           "print(to_postfix('1 + 2 * 3 - 4'.split()))",
+           "1 2 3 * + 4 -",
+           "'*' binds tighter than '+', so '+' waits on the stack. When '-' arrives, both '*' and '+' (equal "
+           "precedence, left-associative) are popped first, then '-' is pushed and popped at the end."),
+    mcq("stk-08", STK, "intermediate",
+        "The shunting-yard algorithm converts 2 ^ 3 ^ 2 into 2 3 2 ^ ^. Why does it not pop the first ^ when the "
+        "second arrives?",
+        ["^ is right-associative, so 2 ^ 3 ^ 2 means 2 ^ (3 ^ 2)",
+         "^ has the lowest precedence",
+         "The algorithm never pops an operator of equal precedence",
+         "Powers are evaluated by Python, not by the stack"],
+        0,
+        "For a left-associative operator such as '-' an equal-precedence operator on the stack is popped first. For "
+        "a right-associative one such as '^' it is not, so the later power is done first."),
+    output("stk-09", STK, "intermediate",
+           "items, mins = [], []\n"
+           "def push(x):\n"
+           "    items.append(x)\n"
+           "    if not mins or x <= mins[-1]:\n"
+           "        mins.append(x)\n"
+           "def pop():\n"
+           "    x = items.pop()\n"
+           "    if x == mins[-1]:\n"
+           "        mins.pop()\n"
+           "for x in (4, 2, 6, 2, 1):\n"
+           "    push(x)\n"
+           "pop(); pop()\n"
+           "print(mins[-1], mins)",
+           "2 [4, 2]",
+           "mins holds 4, 2, 2, 1 after the pushes (each new minimum, including the repeated 2). Popping 1 and then "
+           "2 removes one entry each, so the minimum is still 2."),
+    multi("stk-10", STK, "intermediate",
+          "Which of these are naturally solved with a stack?",
+          ["Undo and redo in an editor",
+           "Serving customers in the order they arrived",
+           "Matching opening and closing HTML tags",
+           "Turning a recursive depth-first search into a loop"],
+          [0, 2, 3],
+          "Each of these needs the most recent unfinished thing first. Serving in arrival order is first in, first "
+          "out, which is a queue."),
+    numeric("stk-11", STK, "advanced",
+            "Checking 4 nested pairs '(((())))' by deleting '()', then '[]', then '{}' in passes until nothing changes, "
+            "how many characters do the replace calls scan in total?",
+            44,
+            "A pass on a string of length 2j scans 2j characters, then 2j - 2 twice, which is 6j - 4. Adding j = 4, 3, "
+            "2, 1 gives 20 + 14 + 8 + 2 = 44, which is 3d^2 - d for d = 4. The final pass on the empty string scans "
+            "nothing. A stack reads the 8 characters once.",
+            verify="s, n = '(' * 4 + ')' * 4, 0\nwhile True:\n    t = s\n    for p in ('()', '[]', '{}'):\n"
+                   "        n += len(t)\n        t = t.replace(p, '')\n    if t == s:\n        break\n"
+                   "    s = t\nprint(n)"),
+    tf("stk-12", STK, "advanced",
+       "Checking brackets with an explicit list as a stack handles 100,000 levels of nesting, while a recursive "
+       "checker would raise RecursionError under Python's default limit.",
+       True,
+       "The list grows on the heap and has no depth limit beyond memory. A recursive checker uses one call frame "
+       "per level and the default limit is 1000. The lesson's program checks 100,000 levels."),
 ]
