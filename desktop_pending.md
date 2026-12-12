@@ -49,8 +49,8 @@ large test exists so that a slow (for example quadratic) answer fails.
 This runs every lesson's Python Implementation block and compares what it prints with the lesson's "Output of this
 program" block. Expected: every line says `MATCH`, and the exit code is 0.
 
-Lessons covered: all thirteen written so far (`foundations.complexity.*`, `foundations.python_for_dsa.*` and
-`foundations.recursion.*`).
+Lessons covered: all seventeen written so far (`foundations.complexity.*`, `foundations.python_for_dsa.*`,
+`foundations.recursion.*` and `foundations.math_for_dsa.*`).
 
 Things that may legitimately differ on Windows, and what to do:
 
@@ -66,7 +66,8 @@ Things that may legitimately differ on Windows, and what to do:
 - `builtin_costs`: the two string lines now use a growth test (100,000 then 200,000 characters) instead of a fixed
   "within 5 times of join" comparison, which was flaky on Windows (3.5× to 6.1×). They must say `roughly doubles
   (linear)` for plain `s += 'x'` and `roughly quadruples (quadratic)` with the second reference. On Linux the ratios
-  were about 1.95 and 4.5 to 4.9, so the cut at 3 leaves a wide margin. If the plain line prints `quadruples` on
+  were about 1.95 and 4.5 to 4.9, so the cut at 3 leaves a wide margin. The plain loop's ratio is now the median
+  of three measurements, after one cloud run printed `quadruples` once. If the plain line prints `quadruples` on
   Windows, the C runtime's `realloc` may be copying the string on every step: report the measured ratio (print it
   from `growth`) rather than changing the cut. The whole program took 4.3 s on Linux against the default 10 s limit;
   if it times out in the Playground on Windows, set `runtime:` in the front matter to about 3 times the Windows time.
@@ -104,8 +105,12 @@ formulas (no raw `\(` or `$$` visible), tables have borders and aligned columns,
 | Recursion Basics | foundations.recursion.recursion_basics |
 | Recursion Patterns | foundations.recursion.recursion_patterns |
 | Recursion Limits and Iteration | foundations.recursion.recursion_limits |
+| GCD, LCM and Primes | foundations.math_for_dsa.number_theory |
+| Modular Arithmetic | foundations.math_for_dsa.modular_arithmetic |
+| Bit Manipulation | foundations.math_for_dsa.bit_manipulation |
+| Counting and Combinatorics | foundations.math_for_dsa.combinatorics |
 
-- [ ] All thirteen lessons render correctly (note any formula that shows as raw text, with the lesson and section).
+- [ ] All seventeen lessons render correctly (note any formula that shows as raw text, with the lesson and section).
 - [ ] The Playground runs each Python Implementation block within the app's 10-second limit.
 
 ## 4. Challenges in the Playground
@@ -132,11 +137,12 @@ expression, the expected value and what the code returned.
 
 ## 5. Quizzes and interview questions
 
-- **Quizzes & Assessments**: start a quiz on "Python for DSA" (48 questions), "Complexity" (72 questions) and
-  "Recursion" (36 questions).
+- **Quizzes & Assessments**: start a quiz on "Python for DSA" (48 questions), "Complexity" (72 questions),
+  "Recursion" (36 questions) and "Mathematics for DSA" (48 questions).
   Answer a few of each type: multiple choice, multiple answers, true/false, code output and numeric. Check that
   correct answers are accepted, wrong ones rejected, and the explanation appears.
-- **Interview Preparation**: open the categories Complexity, Hashing, Stacks & Queues, Heaps and Searching &
+- **Interview Preparation**: the new "Maths & Bits" category should list 8 questions (gcd_lcm, count_primes,
+  power_mod, mod_inverse, single_number, bit_tricks, ncr_mod, inclusion_exclusion). Open the categories Complexity, Hashing, Stacks & Queues, Heaps and Searching &
   Sorting. The new questions should appear, for example "check_complexity_empirically", "benchmark_pitfalls",
   "sliding_window_max" and "kth_largest_heap". The Recursion & Backtracking, Dynamic Programming and Trees
   categories now have recursion questions too ("recursion_cost", "fast_power", "recursive_descent",
@@ -200,6 +206,27 @@ The full suite in step 1 now also runs `test_starter_code_does_not_already_pass`
 
 - [ ] Timeout note and rows look right in both themes.
 - [ ] Counting tests and recursion depth tests behave the same on Windows.
+
+## 9. Maths module (added after step 8)
+
+Four new lessons (`foundations.math_for_dsa.*`, listed in step 3) with 12 challenges. Things to check on Windows:
+
+- `combinatorics` builds factorial tables up to 10^6 in its implementation (0.5 s on Linux). It should stay well
+  inside the 10 s limit.
+- Challenges that block a shortcut while the learner's function runs: `dsa.nt.gcd` (`math.gcd`), `dsa.mod.power_mod`
+  and `dsa.mod.inverse` (`pow`), `dsa.comb.arrangements` (`itertools.permutations`) and `dsa.comb.binomials`
+  (`math.comb`, `math.factorial`). In the Playground, paste `def arrangements(word):` with
+  `from itertools import permutations` and `return len(set(permutations(word)))`: every test should fail with
+  "itertools.permutations is blocked".
+- Counting tests: `dsa.nt.gcd`, `dsa.nt.factorise`, `dsa.mod.*`, `dsa.bits.hamming_total`, `dsa.bits.subset_sums`.
+  Memory test: `dsa.bits.single_number` (`tracemalloc`, below one byte per number for 200,000 numbers). If a reference
+  solution fails one of these on 3.15, report the count or the peak.
+- Large inputs that take a few hundred ms on Linux: `dsa.nt.prime_counts`, `dsa.comb.binomials` (100,000 queries,
+  0.6 s for the reference) and `dsa.comb.count_divisible`.
+- Timeout feedback: paste the "computes the three factorials for every query" answer to `dsa.comb.binomials`. The note
+  should point at the calls to `fact_mod` inside the loop.
+
+- [ ] Maths challenges behave the same on Windows (blocks, counts, memory, time).
 
 ## Results
 

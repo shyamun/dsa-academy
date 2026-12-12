@@ -152,9 +152,35 @@ The owner asked for the curriculum to continue at a high standard without asking
 - **Checks run on Linux, Python 3.13:** `check_outputs.py` (13 of 13 match), mathcheck and smoke on the changed
   lessons, then the full suite (196 passed, none skipped, 5 min 27 s).
 
+- **Module `foundations.math_for_dsa` is now complete (4 of 4 lessons):** `number_theory` (GCD, LCM and primes),
+  `modular_arithmetic`, `bit_manipulation` and `combinatorics`. Each has 3 challenges (12 in all, with 4 saved wrong
+  answers each, 48 in all), 12 quiz questions (`exercises/question_bank/math_for_dsa_q.py`, ids `nt-`, `ma-`, `bm-`,
+  `cb-`) and 2 interview questions (`exercises/interview_bank/math_iq.py`). A new interview category `"math"`
+  ("Maths & Bits") was added to `CATEGORIES`.
+- **Techniques used in the new challenges, to reuse:**
+  - *Counting operations:* an `int` subclass `_Num` in `setup` counts chosen operators (`%`, `//`, `*`, `+`, `^`,
+    `&`, `>>`, `divmod`), and the test checks the count against a limit with a wide margin, for example
+    `4 * bit_length + 9` multiplications for fast power or `2 * 2^n + 20` additions for subset sums.
+  - *Blocking a shortcut:* `setup` wraps the learner's function and, while it runs, replaces `math.gcd`,
+    `builtins.pow`, `math.comb`, `math.factorial` or `itertools.permutations` with a function that raises a clear
+    message. It also swaps any global name bound to the real function, so `from math import comb` is caught too, and
+    restores everything in `finally`.
+  - *Memory:* `dsa.bits.single_number` uses `tracemalloc` (peak below one byte per number for 200,000 numbers).
+- **Timeout-only wrong answers:** 17 now (3 new: `prime_counts` sieving per query, `binomials` computing factorials
+  per query, `count_divisible` checking every number). Each new one was run at 125 s and still timed out.
+- **Timeout feedback:** `slow_spots` now also flags a call, inside a loop, to a function of the learner's own that
+  loops (the `binomials` per-query factorial helper). No reference solution triggers it.
+- **`builtin_costs`:** one cloud run printed "quadruples" for the linear `s += 'x'` loop. The plain loop's ratio is now
+  the median of three measurements (the lesson takes about 4 s).
+- **Visualisations:** a sieve visualisation was considered for this module but is not on the agreed target list in
+  `APP_FEATURES.md`, so it was not built; the next one is two pointers and sliding window with `linear_structures`.
+- **Checks run on Linux, Python 3.13:** mathcheck and smoke on each new lesson, `check_outputs.py` (17 of 17 match),
+  every new challenge against its starter, its wrong answers and at least one other correct solution, then the full
+  suite (241 passed, none skipped).
+
 ### Next
 
-1. Module `foundations.math_for_dsa`, then `linear_structures`. `CHECKLIST.md` lists them in order.
+1. Module `linear_structures`. `CHECKLIST.md` lists the lessons in order.
 2. The rest of the visualisation target list in `APP_FEATURES.md` as their modules are written (two pointers and
    sliding window next, with `linear_structures`). Each one built raises feature 10's score by 1/12 of a feature;
    update `APP_PCT` to match.

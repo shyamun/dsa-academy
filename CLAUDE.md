@@ -16,9 +16,9 @@ Read these first:
   checks with nothing to run until there are lessons and challenges).
 - The curriculum in `curriculum/catalog/` is a **draft outline** of 8 domains, 27 modules and 96 topics. The owner has
   not reviewed it yet, so ask before you restructure it. Adding lessons for the listed topics is the normal work.
-- Modules `foundations.complexity` (6 lessons), `foundations.python_for_dsa` (4 lessons) and `foundations.recursion`
-  (3 lessons) are complete: 37 coding challenges (each with at least 2 saved wrong answers), 156 quiz questions and 28 interview questions in all, and 4
-  visualisations. `handoff.md` ("Curriculum
+- Modules `foundations.complexity` (6 lessons), `foundations.python_for_dsa` (4), `foundations.recursion` (3) and
+  `foundations.math_for_dsa` (4) are complete: 49 coding challenges (each with at least 2 saved wrong answers), 204
+  quiz questions and 36 interview questions in all, and 4 visualisations. `handoff.md` ("Curriculum
   work log") lists the standard new lessons should keep.
 - `APP_FEATURES.md` is the **agreed** feature list for the app percentage (77% when agreed on 2026-12-12; 86% after feature 12, timeout
   feedback, was built).
