@@ -21,22 +21,22 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Status | Topics | Share |
 |---|---|---|
 | Verified | 0 | 0.0 % |
-| Tested | 7 | 7.3 % |
+| Tested | 8 | 8.3 % |
 | Implemented | 0 | 0.0 % |
 | In Progress | 0 | 0.0 % |
-| Not Started | 89 | 92.7 % |
+| Not Started | 88 | 91.7 % |
 
-* Authored lessons: 7 / 96
-* Topics with ≥ 10 quiz questions: 7 / 96 (total questions: 84)
+* Authored lessons: 8 / 96
+* Topics with ≥ 10 quiz questions: 8 / 96 (total questions: 96)
 * Topics with an interactive visualisation: 0
-* Topics with auto-checked Python exercises: 7
-* Topics with interview questions: 15
+* Topics with auto-checked Python exercises: 8
+* Topics with interview questions: 17
 
 ## By domain
 
 | Domain | Topics | Lessons | In progress | Not started | Viz | Exercises | Quiz ≥ 10 |
 |---|---|---|---|---|---|---|---|
-| Foundations | 17 | 7 | 0 | 10 | 0 | 7 | 7 |
+| Foundations | 17 | 8 | 0 | 9 | 0 | 8 | 8 |
 | Linear Data Structures | 17 | 0 | 0 | 17 | 0 | 0 | 0 |
 | Searching and Sorting | 11 | 0 | 0 | 11 | 0 | 0 | 0 |
 | Trees | 10 | 0 | 0 | 10 | 0 | 0 | 0 |
@@ -65,8 +65,8 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Topic | Status | Content | Math | Code | Viz | Exercises | Tests | Quiz Qs |
 |---|---|---|---|---|---|---|---|---|
 | Time Cost of Python Built-ins | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
-| deque, Counter and defaultdict | Not Started | ◐ | — | — | — | — | — | 0 |
-| heapq and bisect | Not Started | — | — | — | — | — | — | 0 |
+| deque, Counter and defaultdict | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
+| heapq and bisect | Not Started | ◐ | — | — | — | — | — | 0 |
 | Measuring Performance | Not Started | ◐ | — | — | — | — | — | 0 |
 
 #### Recursion
@@ -123,7 +123,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Stacks | Not Started | — | — | — | — | — | — | 0 |
 | Queues and Deques | Not Started | ◐ | — | — | — | — | — | 0 |
 | Monotonic Stacks | Not Started | — | — | — | — | — | — | 0 |
-| Monotonic Queues | Not Started | — | — | — | — | — | — | 0 |
+| Monotonic Queues | Not Started | ◐ | — | — | — | — | — | 0 |
 
 ### Searching and Sorting
 

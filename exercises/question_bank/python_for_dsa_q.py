@@ -2,6 +2,7 @@
 from exercises.question_bank import mcq, multi, numeric, output, tf
 
 COSTS = "foundations.python_for_dsa.builtin_costs"
+COLL = "foundations.python_for_dsa.collections_module"
 
 QUESTIONS = [
     # ---- Time Cost of Python Built-ins ----
@@ -116,4 +117,104 @@ QUESTIONS = [
         2,
         "Each `pop(0)` shifts every remaining item left, which costs up to O(n), and it happens once per node. "
         "`collections.deque.popleft()` is O(1), which keeps BFS at O(n + m) for n nodes and m edges."),
+    # ---- deque, Counter and defaultdict ----
+    mcq("coll-01", COLL, "beginner",
+        "Which operation is O(1) on a `collections.deque` but O(n) on a list of n items?",
+        ["Reading the item at index n // 2", "Removing the first item", "Appending at the end",
+         "Checking `x in container`"],
+        1,
+        "A list must shift every other item when the first one is removed. A deque keeps free space at both ends "
+        "of its block list, so `popleft()` is O(1). Reading the middle is the opposite: O(1) for a list, O(n) for a "
+        "deque. Appending at the end is O(1) for both, and `in` is O(n) for both."),
+    output("coll-02", COLL, "beginner",
+           "from collections import deque\n"
+           "d = deque([1, 2, 3])\n"
+           "d.appendleft(0)\n"
+           "d.append(4)\n"
+           "d.popleft()\n"
+           "d.rotate(1)\n"
+           "print(list(d))",
+           "[4, 1, 2, 3]",
+           "After the appends the deque is [0, 1, 2, 3, 4]. `popleft()` removes 0, giving [1, 2, 3, 4]. `rotate(1)` "
+           "moves the last item to the front: [4, 1, 2, 3]."),
+    output("coll-03", COLL, "beginner",
+           "from collections import deque\n"
+           "recent = deque(maxlen=3)\n"
+           "for x in [5, 1, 4, 2, 3]:\n"
+           "    recent.append(x)\n"
+           "print(list(recent))",
+           "[4, 2, 3]",
+           "A deque with `maxlen=3` never holds more than 3 items. Each append to a full deque drops the item at the "
+           "opposite end, so only the three newest values remain."),
+    output("coll-04", COLL, "beginner",
+           "from collections import Counter\n"
+           "c = Counter('banana')\n"
+           "print(c['a'], c['z'], len(c))",
+           "3 0 3",
+           "'banana' has three a's. A Counter returns 0 for a missing key such as 'z' and does not insert it, so "
+           "`len(c)` still counts only the 3 distinct letters b, a and n."),
+    output("coll-05", COLL, "intermediate",
+           "from collections import Counter\n"
+           "a = Counter('aabbbc')\n"
+           "b = Counter('abbbbd')\n"
+           "print(sorted((a - b).items()), sorted((a & b).items()))",
+           "[('a', 1), ('c', 1)] [('a', 1), ('b', 3)]",
+           "Subtraction keeps only positive results: a 2 - 1 = 1, b 3 - 4 is dropped, c 1 - 0 = 1, and d 0 - 1 is "
+           "dropped. `&` keeps the smaller count of items in both: a min(2, 1) = 1 and b min(3, 4) = 3."),
+    output("coll-06", COLL, "intermediate",
+           "from collections import defaultdict\n"
+           "d = defaultdict(int)\n"
+           "if d['x'] == 0:\n"
+           "    pass\n"
+           "print(len(d), d.get('y'), len(d))",
+           "1 None 1",
+           "Reading `d['x']` on a missing key calls `int()`, stores 0 under 'x' and returns it, so the dict now has one "
+           "key. `get` reads without inserting and returns None."),
+    mcq("coll-07", COLL, "intermediate",
+        "What is wrong with this grouping code on a plain dict?",
+        ["Nothing; it groups correctly",
+         "Nothing is stored: `get` returns a new empty list that is thrown away after the append",
+         "It raises KeyError for a new key",
+         "It is O(n^2)"],
+        1,
+        "`d.get(key, [])` returns a temporary list when the key is missing. The value is appended to that list, but "
+        "the list is never stored in `d`. Use `d.setdefault(key, []).append(value)` or a `defaultdict(list)`.",
+        code="d = {}\n"
+             "for key, value in pairs:\n"
+             "    d.get(key, []).append(value)"),
+    output("coll-08", COLL, "intermediate",
+           "from collections import Counter\n"
+           "print(Counter(['b', 'a', 'b', 'a', 'c']).most_common(2))",
+           "[('b', 2), ('a', 2)]",
+           "'a' and 'b' both appear twice. `most_common` orders equal counts by first appearance, and 'b' was seen "
+           "first. Sort with the key (-count, item) if you need alphabetical ties."),
+    tf("coll-09", COLL, "beginner",
+       "Iterating over a deque with `for i in range(len(d)): print(d[i])` is O(n) in total.",
+       False,
+       "Each `d[i]` walks from the nearer end of the deque, so indices near the middle cost O(n) and the loop is "
+       "O(n^2) in total. `for x in d: print(x)` visits every item in O(n)."),
+    numeric("coll-10", COLL, "intermediate",
+            "A list of 1000 items is used as a queue and emptied with `pop(0)`. Each `pop(0)` moves every item that "
+            "is left one slot to the left. How many moves happen in total?",
+            499500,
+            "Removing the first item from a list of k items moves the other k - 1, so the total is "
+            "999 + 998 + ... + 0 = 1000 * 999 / 2 = 499,500. `deque.popleft()` moves nothing.",
+            verify="sum(range(1000))"),
+    mcq("coll-11", COLL, "advanced",
+        "In the deque solution to 'maximum of every window of size k', why is the total time O(n) rather than O(nk)?",
+        ["Because the deque never holds more than one index",
+         "Because each index is appended once and removed at most once, so there are at most 2n deque operations",
+         "Because `max` on a deque is O(1)", "Because k is a constant"],
+        1,
+        "The inner `while` loop can pop many indices in one step, but every pop removes an index that was appended "
+        "earlier, and no index comes back. Across the whole run that is at most n appends and n pops, so the "
+        "work is O(n) whatever k is."),
+    multi("coll-12", COLL, "intermediate",
+          "Which of these are correct anagram tests for strings s and t?",
+          ["`Counter(s) == Counter(t)`", "`sorted(s) == sorted(t)`", "`set(s) == set(t)`",
+           "`len(s) == len(t) and set(s) == set(t)`"],
+          [0, 1],
+          "Anagrams need the same letters with the same counts. Comparing Counters (O(n)) or sorted letters "
+          "(O(n log n)) checks both. Sets forget counts: 'aab' and 'abb' have the same set and the same length but "
+          "are not anagrams."),
 ]

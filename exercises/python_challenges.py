@@ -660,6 +660,131 @@ CHALLENGES: list[dict] = [
                    "billions of additions. One pass builds prefix sums in O(n); after that every query is one "
                    "subtraction, so the total is O(n + q) time and O(n) extra space. Python integers do not "
                    "overflow, so large values are safe."),
+    # ---- foundations.python_for_dsa.collections_module ----
+    ch("dsa.coll.window_max", "foundations.python_for_dsa.collections_module", "Maximum of every window",
+       "advanced",
+       "Return a list with the maximum of every window of `k` consecutive items of `nums`, from left to right. For "
+       "`nums = [1, 3, -1, -3, 5, 3, 6, 7]` and `k = 3` the answer is `[3, 3, 5, 5, 6, 7]`. You may assume "
+       "`1 <= k <= len(nums)`.\n\n"
+       "Make it O(n), whatever `k` is: one test has 300,000 numbers and windows of 50,000.",
+       "def window_max(nums, k):\n    pass",
+       "from collections import deque\n"
+       "\n"
+       "def window_max(nums, k):\n"
+       "    dq = deque()                  # indices whose values decrease from left to right\n"
+       "    out = []\n"
+       "    for i, x in enumerate(nums):\n"
+       "        while dq and nums[dq[-1]] <= x:\n"
+       "            dq.pop()              # a smaller value to the left can never be a maximum again\n"
+       "        dq.append(i)\n"
+       "        if dq[0] <= i - k:\n"
+       "            dq.popleft()          # the front index has left the window\n"
+       "        if i >= k - 1:\n"
+       "            out.append(nums[dq[0]])\n"
+       "    return out",
+       tests=[("window_max([1, 3, -1, -3, 5, 3, 6, 7], 3)", [3, 3, 5, 5, 6, 7]), ("window_max([4], 1)", [4]),
+              ("window_max([2, 2, 2], 2)", [2, 2]), ("window_max([9, 8, 7, 6], 2)", [9, 8, 7]),
+              ("window_max([1, 2, 3], 3)", [3]), ("window_max([5, -1, 4, 0], 1)", [5, -1, 4, 0]),
+              ("weighted(window_max(lcg(300000, 10**6), 50000))", (250001, 956759384))],
+       setup="def lcg(n, mod, seed=2024):\n"
+             "    out, s = [], seed\n"
+             "    for _ in range(n):\n"
+             "        s = (s * 1103515245 + 12345) % 2**31\n"
+             "        out.append(s % mod)\n"
+             "    return out\n"
+             "def weighted(vals):\n"
+             "    return len(vals), sum((i + 1) * v for i, v in enumerate(vals)) % 1_000_000_007\n",
+       hints=["`max(nums[i:i + k])` for every window is O(k) per window: O(nk) in total.",
+              "Keep a deque of indices of candidates for the maximum, with their values in decreasing order.",
+              "Before adding index i, pop smaller values from the right; pop the front when it falls out of the "
+              "window. The front is then the maximum."],
+       explanation="A value that has a larger value to its right inside the window can never be the maximum of "
+                   "this or any later window, so it can be dropped. The deque keeps the remaining candidates in "
+                   "decreasing order: its front is the current maximum. Each index is appended once and popped at "
+                   "most once, from one end or the other, so the total work is O(n) no matter how large k is. A "
+                   "list would make `pop(0)` O(k); `deque.popleft()` is O(1)."),
+    ch("dsa.coll.group_anagrams", "foundations.python_for_dsa.collections_module", "Group anagrams",
+       "intermediate",
+       "Group the strings in `words` so that each group holds words made of exactly the same letters with the same "
+       "counts. Return a list of groups. Order the groups by their first word's position in `words`, and keep the "
+       "words in each group in input order. "
+       "`[\"eat\", \"tea\", \"tan\", \"ate\", \"nat\", \"bat\"]` gives "
+       "`[[\"eat\", \"tea\", \"ate\"], [\"tan\", \"nat\"], [\"bat\"]]`.\n\n"
+       "One test groups 200,000 words into about 12,000 groups.",
+       "def group_anagrams(words):\n    pass",
+       "from collections import defaultdict\n"
+       "\n"
+       "def group_anagrams(words):\n"
+       "    groups = defaultdict(list)\n"
+       "    for w in words:\n"
+       "        groups[\"\".join(sorted(w))].append(w)   # anagrams share their sorted letters\n"
+       "    return list(groups.values())             # dicts keep insertion order",
+       tests=[('group_anagrams(["eat", "tea", "tan", "ate", "nat", "bat"])',
+               [["eat", "tea", "ate"], ["tan", "nat"], ["bat"]]),
+              ("group_anagrams([])", []), ('group_anagrams([""])', [[""]]), ('group_anagrams(["a"])', [["a"]]),
+              ('group_anagrams(["aab", "abb", "bab", "aba"])', [["aab", "aba"], ["abb", "bab"]]),
+              ('group_anagrams(["ab", "ba", "abc", "bca", "cab", "b"])', [["ab", "ba"], ["abc", "bca", "cab"], ["b"]]),
+              ('group_anagrams(["x", "x"])', [["x", "x"]]),
+              ("shape(group_anagrams(big_words(200000)))", (12112, 928323406, 5209472))],
+       setup="def big_words(n):\n"
+             "    out, s = [], 2024\n"
+             "    for _ in range(n):\n"
+             "        s = (s * 1103515245 + 12345) % 2**31\n"
+             "        v, w = s % 3000000, ''\n"
+             "        for _ in range(6):\n"
+             "            w += 'abcdefghijkl'[v % 12]\n"
+             "            v //= 12\n"
+             "        out.append(w)\n"
+             "    return out\n"
+             "def shape(groups):\n"
+             "    return (len(groups), sum((i + 1) * len(g) for i, g in enumerate(groups)) % 1_000_000_007,\n"
+             "            sum(len(g) ** 2 for g in groups))\n",
+       hints=["Two words are anagrams exactly when their sorted letters are equal.",
+              "Use that sorted form as a dictionary key, so each word finds its group in O(1) on average.",
+              "`collections.defaultdict(list)` lets you write `groups[key].append(w)` without checking for the key."],
+       explanation="Comparing each word with every existing group is O(n * groups). Mapping each word to a key "
+                   "that all its anagrams share, here its letters sorted and joined, puts every word straight into "
+                   "its group with one dictionary lookup. For words of length at most L that is O(n L log L) in "
+                   "total. A `frozenset` of letters is not a valid key: it forgets how many times each letter "
+                   "appears, so 'aab' and 'abb' would collide. A tuple of 26 letter counts also works and is "
+                   "O(n L)."),
+    ch("dsa.coll.top_k_words", "foundations.python_for_dsa.collections_module", "The k most frequent words",
+       "intermediate",
+       "Return the `k` most frequent words in `words`, most frequent first. Break ties in alphabetical order. If "
+       "there are fewer than `k` distinct words, return all of them. For "
+       "`[\"i\", \"love\", \"leetcode\", \"i\", \"love\", \"coding\"]` and `k = 2` the answer is "
+       "`[\"i\", \"love\"]`.\n\n"
+       "One test has 300,000 words with 20,000 distinct ones.",
+       "def top_k_words(words, k):\n    pass",
+       "from collections import Counter\n"
+       "\n"
+       "def top_k_words(words, k):\n"
+       "    counts = Counter(words)                                  # one pass\n"
+       "    ranked = sorted(counts, key=lambda w: (-counts[w], w))   # most frequent first, then alphabetical\n"
+       "    return ranked[:k]",
+       tests=[('top_k_words(["i", "love", "leetcode", "i", "love", "coding"], 2)', ["i", "love"]),
+              ('top_k_words("the day is sunny the the the sunny is is".split(), 4)',
+               ["the", "is", "sunny", "day"]),
+              ('top_k_words(["b", "a", "c"], 2)', ["a", "b"]), ("top_k_words([], 3)", []),
+              ('top_k_words(["x"], 5)', ["x"]), ('top_k_words(["b", "b", "a", "a", "c"], 3)', ["a", "b", "c"]),
+              ("top_k_words(big_text(300000, 20000), 10)",
+               ["w10033", "w6253", "w7214", "w12585", "w17886", "w6660", "w7432", "w11878", "w16236", "w3049"])],
+       setup="def big_text(n, distinct):\n"
+             "    out, s = [], 2024\n"
+             "    for _ in range(n):\n"
+             "        s = (s * 1103515245 + 12345) % 2**31\n"
+             "        out.append(f'w{s % distinct}')\n"
+             "    return out\n",
+       hints=["`words.count(w)` for each distinct word reads the whole list every time.",
+              "`collections.Counter` counts every word in one pass.",
+              "`most_common` breaks ties by first appearance, not alphabetically, so sort with the key "
+              "`(-count, word)` yourself."],
+       explanation="Counting with `words.count` once per distinct word costs O(n) each, so O(n * d) for d distinct "
+                   "words. A Counter counts everything in one O(n) pass. Sorting the d distinct words by "
+                   "`(-count, word)` puts higher counts first and breaks ties alphabetically, in O(d log d). "
+                   "`Counter.most_common(k)` is shorter, but it orders equal counts by first appearance, which "
+                   "breaks the tie rule. For very large d and small k, `heapq.nsmallest(k, counts, key=...)` "
+                   "brings the sort down to O(d log k)."),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}

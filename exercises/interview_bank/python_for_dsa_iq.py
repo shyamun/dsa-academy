@@ -3,7 +3,9 @@ from exercises.interview_bank import maker
 
 CX = maker("complexity")
 HASH = maker("hashing")
+SQ = maker("stacks_queues")
 COSTS = "foundations.python_for_dsa.builtin_costs"
+COLL = "foundations.python_for_dsa.collections_module"
 
 QUESTIONS = [
     CX("hidden_linear_builtins", "analysis", "beginner",
@@ -92,4 +94,74 @@ level.
        topics=[COSTS, "foundations.python_for_dsa.collections_module"],
        followups=["Why is `deque` not a good choice when you need `queue[i]` for an index in the middle?",
                   "What does `list.pop()` without an argument cost?"]),
+    SQ("sliding_window_max", "coding", "advanced",
+       "Given an array and a window size k, return the maximum of every window of k consecutive elements. The "
+       "obvious solution is O(nk). Can you do better?",
+       """
+**Yes: O(n) with a monotonic deque.**
+
+Keep a deque of **indices** whose values are in decreasing order from front to back. For each new index i:
+
+1. Pop indices from the **back** while their values are at most `nums[i]`. Those values have a larger (or equal)
+   value to their right inside every window that contains them, so they can never be a maximum again.
+2. Append i.
+3. If the index at the **front** has left the window (`front <= i - k`), pop it from the front.
+4. Once `i >= k - 1`, the front index holds the window's maximum.
+
+```python
+from collections import deque
+
+def window_max(nums, k):
+    dq, out = deque(), []
+    for i, x in enumerate(nums):
+        while dq and nums[dq[-1]] <= x:
+            dq.pop()
+        dq.append(i)
+        if dq[0] <= i - k:
+            dq.popleft()
+        if i >= k - 1:
+            out.append(nums[dq[0]])
+    return out
+```
+
+**Why O(n):** each index is appended once and popped at most once, so there are at most 2n deque operations in
+total, whatever k is. Space is O(k) for the deque. A list would make the front removal O(k), which is why a deque is
+needed. A heap of (value, index) pairs with lazy deletion also works, in O(n log n).
+""",
+       topics=[COLL, "linear_structures.stacks_queues.monotonic_queue"],
+       followups=["How would you return the minimum instead?",
+                  "What changes if the window size varies, as in 'longest subarray where max - min <= limit'?"],
+       practice={"python": "dsa.coll.window_max"}),
+    HASH("top_k_frequent", "coding", "intermediate",
+         "Return the k most frequent words in a list, most frequent first, breaking ties alphabetically. What is "
+         "your approach and its complexity?",
+         """
+**Count, then rank.**
+
+```python
+from collections import Counter
+
+def top_k_words(words, k):
+    counts = Counter(words)
+    return sorted(counts, key=lambda w: (-counts[w], w))[:k]
+```
+
+- Counting is O(n) for n words with a Counter (one hash per word). Calling `words.count(w)` per distinct word would be
+  O(n * d).
+- Sorting the d distinct words by `(-count, word)` is O(d log d) and handles the tie rule: higher counts first, then
+  alphabetical.
+
+**Say the tie rule out loud.** `Counter.most_common(k)` is shorter but orders equal counts by first appearance, so it
+gives the wrong answer here.
+
+**Improvements when asked:**
+
+- **Small k, many distinct words:** `heapq.nsmallest(k, counts, key=lambda w: (-counts[w], w))` is O(d log k).
+- **Bucket sort:** counts are at most n, so put each word in a bucket by its count and walk the buckets from high to
+  low, sorting only inside the buckets you need. That is O(n) plus the cost of sorting the ties you output.
+""",
+         topics=[COLL, "foundations.python_for_dsa.heapq_bisect"],
+         followups=["How would you do this for a stream of words that is too big to store?",
+                    "What if the ties should go to the word that reached the count first?"],
+         practice={"python": "dsa.coll.top_k_words"}),
 ]
