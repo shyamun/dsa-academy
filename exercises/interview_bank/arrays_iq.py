@@ -314,3 +314,58 @@ exclusion; a 2-D difference array applies rectangle updates in O(1).
       followups=["How do you get the sum of a sub-rectangle of a matrix in O(1)?",
                  "Why can't prefix sums answer range maximum queries?"]),
 ]
+
+MAT = "linear_structures.arrays_strings.matrices"
+
+QUESTIONS += [
+    A("rotate_matrix", "coding", "intermediate",
+      "Rotate an n by n matrix 90 degrees clockwise in place. Explain why your steps work and what they cost.",
+      """
+Do it in two in-place steps:
+
+```python-norun
+def rotate(m):
+    n = len(m)
+    for r in range(n):
+        for c in range(r + 1, n):        # only above the diagonal
+            m[r][c], m[c][r] = m[c][r], m[r][c]
+    for row in m:
+        row.reverse()
+```
+
+**Why it works:** a clockwise turn sends `(r, c)` to `(c, n - 1 - r)`. The transpose sends `(r, c)` to `(c, r)`,
+and reversing each row sends column `r` to column `n - 1 - r`.
+
+**Cost:** O(n^2) time, since each cell is swapped a constant number of times, and O(1) extra memory.
+
+**Variations:** anticlockwise is the same two steps in the other order; a half turn reverses the order of the rows
+and then each row. An alternative is to rotate each ring by cycling four cells at a time, also O(1) memory.
+
+**Typical mistakes:** swapping every pair in the transpose (each pair is swapped twice and nothing changes), and
+writing `m = new_matrix` inside the function, which only rebinds the local name.
+""",
+      topics=[MAT],
+      followups=["How would you rotate a rectangular matrix?",
+                 "How would you rotate by 180 degrees in place?"],
+      practice={"python": "dsa.mat.rotate"}),
+    A("sorted_matrix_search", "comparison", "intermediate",
+      "A matrix has sorted rows and sorted columns. Compare ways to check whether it contains a target value.",
+      """
+- **Read every cell:** O(R x C). Works on any matrix.
+- **Binary search each row:** O(R log C). Uses only that rows are sorted.
+- **Staircase search:** O(R + C). Start at the top-right. If the value is too big, the whole column below is too
+  big as well, so move left; if it is too small, the whole row to the left is too small, so move down. Each step
+  removes a row or a column.
+- **One binary search over flat indices:** O(log(R x C)), but only correct when the matrix is sorted as one list in
+  row-major order (each row starts after the previous row ends). Sorted rows and columns alone do not guarantee
+  that: in `[[1, 4], [2, 5]]`, row 0 ends at 4 but row 1 starts at 2.
+
+**Which to choose:** staircase for rows-and-columns sorted; flat binary search when the problem states that each row
+starts after the previous row ends; per-row binary search when the matrix is very wide and short, since
+R log C can beat R + C when R is small.
+""",
+      topics=[MAT, "searching_sorting.searching.binary_search"],
+      followups=["How would you count how many values are below the target in such a matrix?",
+                 "How would you find the k-th smallest value?"],
+      practice={"python": "dsa.mat.search_sorted"}),
+]

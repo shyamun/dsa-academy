@@ -6,6 +6,7 @@ STR = "linear_structures.arrays_strings.strings"
 TP = "linear_structures.arrays_strings.two_pointers"
 SW = "linear_structures.arrays_strings.sliding_window"
 PS = "linear_structures.arrays_strings.prefix_sums"
+MAT = "linear_structures.arrays_strings.matrices"
 
 QUESTIONS = [
     # ---- Arrays and Dynamic Arrays ----
@@ -584,4 +585,102 @@ QUESTIONS = [
            "7 3",
            "Two prefixes with the same remainder bound a run whose sum is a multiple of k; there are 7 such runs. "
            "Python's % with a positive k gives a remainder from 0 to k - 1 even for negative numbers, so -7 % 5 is 3."),
+
+    # ---- Matrices ----
+    output("mt-01", MAT, "beginner",
+           "grid = [[0] * 3] * 2\n"
+           "grid[0][1] = 5\n"
+           "print(grid)",
+           "[[0, 5, 0], [0, 5, 0]]",
+           "Multiplying the outer list repeats a reference to the same row, so both rows show the change. Build "
+           "rows with a list comprehension instead."),
+    mcq("mt-02", MAT, "beginner",
+        "In row-major order, which flat index does cell (r, c) of a grid with C columns have?",
+        ["c * R + r", "r * C + c", "r + c", "(r + 1) * (c + 1)"],
+        1,
+        "Each full row before row r contributes C cells, then c more cells come before column c in row r."),
+    output("mt-03", MAT, "beginner",
+           "cols = 4\n"
+           "print(divmod(9, cols), 2 * cols + 1)",
+           "(2, 1) 9",
+           "divmod gives the row and column of flat index 9 in a 4-column grid, and 2 * 4 + 1 turns them back into 9."),
+    output("mt-04", MAT, "beginner",
+           "m = [[1, 2, 3], [4, 5, 6]]\n"
+           "print([list(col) for col in zip(*m)])",
+           "[[1, 4], [2, 5], [3, 6]]",
+           "zip(*m) pairs up the first values of each row, then the second, and so on, which are the columns. The "
+           "2 by 3 matrix becomes 3 by 2."),
+    mcq("mt-05", MAT, "intermediate",
+        "Which pair of in-place steps rotates a square matrix 90 degrees clockwise?",
+        ["Reverse each row, then transpose",
+         "Transpose, then reverse each row",
+         "Transpose twice",
+         "Reverse the order of the rows, then reverse each row"],
+        1,
+        "Transposing moves (r, c) to (c, r); reversing each row then moves it to (c, n - 1 - r), a clockwise turn. "
+        "Reversing first gives an anticlockwise turn, and reversing rows and row order gives a half turn."),
+    output("mt-06", MAT, "intermediate",
+           "m = [[1, 2], [3, 4]]\n"
+           "n = len(m)\n"
+           "for r in range(n):\n"
+           "    for c in range(n):\n"
+           "        m[r][c], m[c][r] = m[c][r], m[r][c]\n"
+           "print(m)",
+           "[[1, 2], [3, 4]]",
+           "The loops visit both (0, 1) and (1, 0), so the pair is swapped twice and ends where it started. An "
+           "in-place transpose must swap only c > r."),
+    tf("mt-07", MAT, "beginner",
+       "In Python, reading grid[-1][0] on a grid raises an IndexError, so a missing bounds check will always be "
+       "noticed.",
+       False,
+       "A negative index counts from the end, so grid[-1] silently reads the last row. Neighbour code must check "
+       "0 <= r < rows itself."),
+    numeric("mt-08", MAT, "beginner",
+            "How many anti-diagonals (cells with equal r + c) does a 5 by 5 grid have?",
+            9, "r + c runs from 0 to 2n - 2 = 8, so there are 2n - 1 = 9 values.", tol=0),
+    mcq("mt-09", MAT, "intermediate",
+        "Every row and every column of a matrix is sorted ascending. Where should a search that moves one cell at a "
+        "time start, so that each comparison rules out a whole row or column?",
+        ["Top-left", "Top-right", "The centre", "Any corner"],
+        1,
+        "At the top-right, values grow downwards and shrink leftwards, so a value that is too big rules out its "
+        "column and one that is too small rules out its row. Bottom-left also works; top-left and bottom-right do "
+        "not, because there both directions move the same way."),
+    numeric("mt-10", MAT, "intermediate",
+            "At most how many cells does the staircase search look at in a matrix with 40 rows and 60 columns?",
+            99, "Each step removes a row or a column, so at most R + C - 1 = 99 cells are looked at.", tol=0),
+    output("mt-11", MAT, "intermediate",
+           "def spiral(m):\n"
+           "    out = []\n"
+           "    top, bottom, left, right = 0, len(m) - 1, 0, len(m[0]) - 1\n"
+           "    while top <= bottom and left <= right:\n"
+           "        for c in range(left, right + 1):\n"
+           "            out.append(m[top][c])\n"
+           "        top += 1\n"
+           "        for r in range(top, bottom + 1):\n"
+           "            out.append(m[r][right])\n"
+           "        right -= 1\n"
+           "        if top <= bottom:\n"
+           "            for c in range(right, left - 1, -1):\n"
+           "                out.append(m[bottom][c])\n"
+           "            bottom -= 1\n"
+           "        if left <= right:\n"
+           "            for r in range(bottom, top - 1, -1):\n"
+           "                out.append(m[r][left])\n"
+           "            left += 1\n"
+           "    return out\n"
+           "print(spiral([[1, 2, 3], [4, 5, 6]]))",
+           "[1, 2, 3, 6, 5, 4]",
+           "The first lap walks the top row, the right column (just 6), the bottom row backwards and up the left "
+           "column, which has no cells left. Every value appears once."),
+    multi("mt-12", MAT, "intermediate",
+          "Which of these are safe ways to build a 3 by 4 grid of zeros whose rows can be changed independently? "
+          "Select all that apply.",
+          ["[[0] * 4 for _ in range(3)]",
+           "[[0] * 4] * 3",
+           "[[0 for _ in range(4)] for _ in range(3)]",
+           "[list([0] * 4)] * 3"],
+          [0, 2],
+          "A list comprehension evaluates the inner list once per row, giving separate lists. Multiplying the outer "
+          "list, even around list(...), repeats one reference."),
 ]

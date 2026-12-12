@@ -5136,6 +5136,347 @@ CHALLENGES: list[dict] = [
                "        diff[left] += value\n"
                "        diff[right + 1] -= value\n"
                "    return diff[:n]")]),
+    # ---- Matrices ----
+    ch("dsa.mat.spiral_order", "linear_structures.arrays_strings.matrices", "Spiral order", "intermediate",
+       "Return the values of a rectangular `matrix` (a list of equal-length rows) in clockwise spiral "
+       "order, starting at the top-left corner and moving right. Return `[]` for an empty matrix. Do not "
+       "change `matrix`.\n\n"
+       "For `[[1, 2, 3], [4, 5, 6], [7, 8, 9]]` the answer is `[1, 2, 3, 6, 9, 8, 7, 4, 5]`.",
+       "def spiral_order(matrix):\n"
+       "    pass",
+       "def spiral_order(matrix):\n"
+       "    out = []\n"
+       "    if not matrix:\n"
+       "        return out\n"
+       "    top, bottom, left, right = 0, len(matrix) - 1, 0, len(matrix[0]) - 1\n"
+       "    while top <= bottom and left <= right:\n"
+       "        for c in range(left, right + 1):            # along the top row\n"
+       "            out.append(matrix[top][c])\n"
+       "        top += 1\n"
+       "        for r in range(top, bottom + 1):            # down the right column\n"
+       "            out.append(matrix[r][right])\n"
+       "        right -= 1\n"
+       "        if top <= bottom:                           # back along the bottom row, if one is left\n"
+       "            for c in range(right, left - 1, -1):\n"
+       "                out.append(matrix[bottom][c])\n"
+       "            bottom -= 1\n"
+       "        if left <= right:                           # up the left column, if one is left\n"
+       "            for r in range(bottom, top - 1, -1):\n"
+       "                out.append(matrix[r][left])\n"
+       "            left += 1\n"
+       "    return out",
+       tests=[("spiral_order([[1, 2, 3], [4, 5, 6], [7, 8, 9]])", [1, 2, 3, 6, 9, 8, 7, 4, 5]),
+              ("spiral_order([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]])", [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]),
+              ("spiral_order([[1, 2, 3]])", [1, 2, 3]),
+              ("spiral_order([[1], [2], [3]])", [1, 2, 3]),
+              ("spiral_order([[7]])", [7]),
+              ("spiral_order([])", []),
+              ("spiral_order([[1, 2], [3, 4], [5, 6], [7, 8]])", [1, 2, 4, 6, 8, 7, 5, 3]),
+              ("spiral_order([[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]])", [1, 2, 3, 4, 5, 10, 9, 8, 7, 6]),
+              ("unchanged()", True),
+              ("big(400, 300)", (120000, True, [0, 1, 2], [45749, 45449, 45149]))],
+       setup="def grid(rows, cols):\n"
+             "    return [[r * cols + c for c in range(cols)] for r in range(rows)]\n"
+             "def unchanged():\n"
+             "    m = grid(4, 5)\n"
+             "    copy = [row[:] for row in m]\n"
+             "    out = spiral_order(m)\n"
+             "    return m == copy and len(out) == 20\n"
+             "def big(rows, cols):\n"
+             "    out = spiral_order(grid(rows, cols))\n"
+             "    return len(out), sorted(out) == list(range(rows * cols)), out[:3], out[-3:]",
+       hints=["Keep four boundaries: top, bottom, left and right. Walk one side, then move that boundary "
+              "inwards.",
+              "After walking the top row and the right column, a single row or column may be all that is "
+              "left.",
+              "Check `top <= bottom` before walking the bottom row and `left <= right` before walking up "
+              "the left column, or the last row or column is added twice."],
+       explanation="Each lap walks the outer ring: the top row left to right, the right column downwards, "
+                   "the bottom row right to left and the left column upwards, moving each boundary inwards "
+                   "after its side is done. The two checks inside the loop stop the walk from going back "
+                   "over a single remaining row or column. Every cell is added once: O(rows x cols) time, "
+                   "and no extra memory beyond the answer.",
+       wrong=[("no checks before the bottom row and left column, so a lone row is added twice",
+               "def spiral_order(matrix):\n"
+               "    out = []\n"
+               "    if not matrix:\n"
+               "        return out\n"
+               "    top, bottom, left, right = 0, len(matrix) - 1, 0, len(matrix[0]) - 1\n"
+               "    while top <= bottom and left <= right:\n"
+               "        for c in range(left, right + 1):\n"
+               "            out.append(matrix[top][c])\n"
+               "        top += 1\n"
+               "        for r in range(top, bottom + 1):\n"
+               "            out.append(matrix[r][right])\n"
+               "        right -= 1\n"
+               "        for c in range(right, left - 1, -1):\n"
+               "            out.append(matrix[bottom][c])\n"
+               "        bottom -= 1\n"
+               "        for r in range(bottom, top - 1, -1):\n"
+               "            out.append(matrix[r][left])\n"
+               "        left += 1\n"
+               "    return out"),
+              ("goes down first, which is anticlockwise",
+               "def spiral_order(matrix):\n"
+               "    out = []\n"
+               "    if not matrix:\n"
+               "        return out\n"
+               "    top, bottom, left, right = 0, len(matrix) - 1, 0, len(matrix[0]) - 1\n"
+               "    while top <= bottom and left <= right:\n"
+               "        for r in range(top, bottom + 1):\n"
+               "            out.append(matrix[r][left])\n"
+               "        left += 1\n"
+               "        for c in range(left, right + 1):\n"
+               "            out.append(matrix[bottom][c])\n"
+               "        bottom -= 1\n"
+               "        if left <= right:\n"
+               "            for r in range(bottom, top - 1, -1):\n"
+               "                out.append(matrix[r][right])\n"
+               "            right -= 1\n"
+               "        if top <= bottom:\n"
+               "            for c in range(right, left - 1, -1):\n"
+               "                out.append(matrix[top][c])\n"
+               "            top += 1\n"
+               "    return out"),
+              ("reads matrix[0] before checking for an empty matrix",
+               "def spiral_order(matrix):\n"
+               "    out = []\n"
+               "    top, bottom, left, right = 0, len(matrix) - 1, 0, len(matrix[0]) - 1\n"
+               "    while top <= bottom and left <= right:\n"
+               "        for c in range(left, right + 1):\n"
+               "            out.append(matrix[top][c])\n"
+               "        top += 1\n"
+               "        for r in range(top, bottom + 1):\n"
+               "            out.append(matrix[r][right])\n"
+               "        right -= 1\n"
+               "        if top <= bottom:\n"
+               "            for c in range(right, left - 1, -1):\n"
+               "                out.append(matrix[bottom][c])\n"
+               "            bottom -= 1\n"
+               "        if left <= right:\n"
+               "            for r in range(bottom, top - 1, -1):\n"
+               "                out.append(matrix[r][left])\n"
+               "            left += 1\n"
+               "    return out"),
+              ("pops rows off the caller's matrix",
+               "def spiral_order(matrix):\n"
+               "    out = []\n"
+               "    while matrix:\n"
+               "        out += matrix.pop(0)\n"
+               "        matrix[:] = [list(row) for row in zip(*matrix)][::-1]\n"
+               "    return out")]),
+    ch("dsa.mat.rotate", "linear_structures.arrays_strings.matrices", "Rotate a square matrix in place", "intermediate",
+       "Rotate the square `matrix` (n rows of n values) 90 degrees clockwise **in place**: change the lists "
+       "you were given and return nothing.\n\n"
+       "`[[1, 2, 3], [4, 5, 6], [7, 8, 9]]` becomes `[[7, 4, 1], [8, 5, 2], [9, 6, 3]]`.\n\n"
+       "One test measures the memory your function uses for a 300 by 300 matrix and allows less than a "
+       "quarter of what a new matrix would need.",
+       "def rotate(matrix):\n"
+       "    pass",
+       "def rotate(matrix):\n"
+       "    n = len(matrix)\n"
+       "    for r in range(n):                      # transpose: swap across the main diagonal\n"
+       "        for c in range(r + 1, n):           # c > r, so each pair is swapped once\n"
+       "            matrix[r][c], matrix[c][r] = matrix[c][r], matrix[r][c]\n"
+       "    for row in matrix:                      # then mirror each row\n"
+       "        row.reverse()",
+       tests=[("rotated([[1, 2, 3], [4, 5, 6], [7, 8, 9]])", [[7, 4, 1], [8, 5, 2], [9, 6, 3]]),
+              ("rotated([[1, 2], [3, 4]])", [[3, 1], [4, 2]]),
+              ("rotated([[5]])", [[5]]),
+              ("rotated([])", []),
+              ("rotated([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]])", [[13, 9, 5, 1], [14, 10, 6, 2], [15, 11, 7, 3], [16, 12, 8, 4]]),
+              ("four_turns(6)", True),
+              ("small_memory(300)", True)],
+       setup="import tracemalloc\n"
+             "def square(n):\n"
+             "    return [[r * n + c for c in range(n)] for r in range(n)]\n"
+             "def rotated(m):\n"
+             "    result = rotate(m)\n"
+             '    return m if result is None else ("returned a value instead of changing the matrix", m)\n'
+             "def four_turns(n):\n"
+             "    m = square(n)\n"
+             "    for _ in range(4):\n"
+             "        rotate(m)\n"
+             "    return m == square(n)\n"
+             "def small_memory(n):\n"
+             "    tracemalloc.start()\n"
+             "    m = square(n)\n"
+             "    before = tracemalloc.get_traced_memory()[0]\n"
+             "    tracemalloc.reset_peak()\n"
+             "    rotate(m)\n"
+             "    peak = tracemalloc.get_traced_memory()[1]\n"
+             "    tracemalloc.stop()\n"
+             "    new_matrix = n * (56 + 8 * n)             # bytes for n new row lists, roughly\n"
+             "    ok = m[0][:3] == [(n - 1) * n, (n - 2) * n, (n - 3) * n] and m[-1][-1] == n - 1\n"
+             "    return ok and peak - before < new_matrix // 4",
+       hints=["A clockwise turn sends row r to column n - 1 - r. Two simpler in-place steps combine to give "
+              "it.",
+              "Transpose the matrix in place (swap matrix[r][c] with matrix[c][r] for c > r), then reverse "
+              "each row.",
+              "Only swap above the diagonal; swapping every pair twice puts the values back."],
+       explanation="Transposing swaps rows with columns, and reversing each row then mirrors left and "
+                   "right; together they move the value at (r, c) to (c, n - 1 - r), which is a clockwise "
+                   "turn. Both steps swap values inside the existing lists, so the extra memory is O(1), "
+                   "and every cell is touched a constant number of times: O(n^2). Rotating anticlockwise is "
+                   "the same two steps in the other order.",
+       wrong=[("builds a new matrix and only rebinds the local name",
+               "def rotate(matrix):\n"
+               "    n = len(matrix)\n"
+               "    matrix = [[matrix[n - 1 - c][r] for c in range(n)] for r in range(n)]"),
+              ("builds a new matrix and copies it back",
+               "def rotate(matrix):\n"
+               "    matrix[:] = [list(row) for row in zip(*matrix[::-1])]"),
+              ("swaps every pair twice, so the transpose undoes itself",
+               "def rotate(matrix):\n"
+               "    n = len(matrix)\n"
+               "    for r in range(n):\n"
+               "        for c in range(n):\n"
+               "            matrix[r][c], matrix[c][r] = matrix[c][r], matrix[r][c]\n"
+               "    for row in matrix:\n"
+               "        row.reverse()"),
+              ("reverses the rows first, which turns anticlockwise",
+               "def rotate(matrix):\n"
+               "    n = len(matrix)\n"
+               "    for row in matrix:\n"
+               "        row.reverse()\n"
+               "    for r in range(n):\n"
+               "        for c in range(r + 1, n):\n"
+               "            matrix[r][c], matrix[c][r] = matrix[c][r], matrix[r][c]")]),
+    ch("dsa.mat.search_sorted", "linear_structures.arrays_strings.matrices", "Search a sorted matrix", "intermediate",
+       "Every row of `matrix` is sorted in ascending order from left to right, and every column is sorted "
+       "in ascending order from top to bottom. Return `True` if `target` is in the matrix and `False` "
+       "otherwise. The matrix may be empty.\n\n"
+       "In `[[1, 4, 7], [2, 5, 8], [3, 6, 9]]`, 5 is present and 10 is not.\n\n"
+       "One test counts the values your code reads and allows at most 3 per row plus 3 per column.",
+       "def search_sorted(matrix, target):\n"
+       "    pass",
+       "def search_sorted(matrix, target):\n"
+       "    if not matrix or not matrix[0]:\n"
+       "        return False\n"
+       "    r, c = 0, len(matrix[0]) - 1            # start at the top-right corner\n"
+       "    while r < len(matrix) and c >= 0:\n"
+       "        value = matrix[r][c]\n"
+       "        if value == target:\n"
+       "            return True\n"
+       "        if value > target:\n"
+       "            c -= 1                          # the rest of this column is even larger\n"
+       "        else:\n"
+       "            r += 1                          # the rest of this row is even smaller\n"
+       "    return False",
+       tests=[("search_sorted([[1, 4, 7], [2, 5, 8], [3, 6, 9]], 5)", True),
+              ("search_sorted([[1, 4, 7], [2, 5, 8], [3, 6, 9]], 10)", False),
+              ("search_sorted([[1, 4, 7, 11, 15], [2, 5, 8, 12, 19], [3, 6, 9, 16, 22], [10, 13, 14, 17, 24]], 13)", True),
+              ("search_sorted([[1, 4, 7, 11, 15], [2, 5, 8, 12, 19], [3, 6, 9, 16, 22], [10, 13, 14, 17, 24]], 20)", False),
+              ("search_sorted([[1, 4, 7, 11, 15], [2, 5, 8, 12, 19], [3, 6, 9, 16, 22], [10, 13, 14, 17, 24]], 10)", True),
+              ("search_sorted([[1, 3, 5]], 3)", True),
+              ("search_sorted([[1], [3], [5]], 4)", False),
+              ("search_sorted([], 1)", False),
+              ("search_sorted([[]], 1)", False),
+              ("search_sorted([[2]], 2)", True),
+              ("search_sorted([[2]], 1)", False),
+              ("few_reads(300, 301)", True),
+              ("few_reads(300, 2)", True),
+              ("few_reads(300, 1200)", True)],
+       setup="class _Watched(list):\n"
+             '    """A row that counts the values your code reads, so a test can check how much work it did."""\n'
+             "    reads = 0\n"
+             "    def __getitem__(self, i):\n"
+             "        _Watched.reads += 1 if isinstance(i, int) else len(range(*i.indices(len(self))))\n"
+             "        return list.__getitem__(self, i)\n"
+             "    def __iter__(self):\n"
+             "        for i in range(len(self)):\n"
+             "            yield self[i]\n"
+             "    def __contains__(self, x):\n"
+             "        _Watched.reads += len(self)\n"
+             "        return list.__contains__(self, x)\n"
+             "    def index(self, *a):\n"
+             "        _Watched.reads += len(self)\n"
+             "        return list.index(self, *a)\n"
+             "    def count(self, x):\n"
+             "        _Watched.reads += len(self)\n"
+             "        return list.count(self, x)\n"
+             "\n"
+             "def stairs(n):\n"
+             "    return [_Watched([2 * (r + 2 * c) for c in range(n)]) for r in range(n)]\n"
+             "def few_reads(n, target):\n"
+             "    m = stairs(n)\n"
+             "    _Watched.reads = 0\n"
+             "    got = search_sorted(m, target)\n"
+             "    want = target % 2 == 0 and 0 <= target <= 2 * (3 * n - 3)\n"
+             "    return got == want and _Watched.reads <= 3 * (n + n)",
+       hints=["Start in a corner where one direction makes values larger and the other makes them smaller.",
+              "At the top-right corner, a value that is too large rules out its whole column, and a value "
+              "that is too small rules out its whole row.",
+              "Each step removes a row or a column, so there are at most rows + columns steps."],
+       explanation="At the top-right cell, everything below is larger and everything to the left is "
+                   "smaller. If the value is too large, the target cannot be anywhere in that column, so "
+                   "move left; if it is too small, it cannot be in that row, so move down. Each step "
+                   "discards a whole row or column, giving O(rows + cols) time and O(1) memory. Binary "
+                   "searching each row is O(rows log cols), and reading every cell is O(rows x cols).",
+       wrong=[("checks every cell",
+               "def search_sorted(matrix, target):\n"
+               "    for row in matrix:\n"
+               "        for x in row:\n"
+               "            if x == target:\n"
+               "                return True\n"
+               "    return False"),
+              ("binary searches every row",
+               "def search_sorted(matrix, target):\n"
+               "    for row in matrix:\n"
+               "        lo, hi = 0, len(row) - 1\n"
+               "        while lo <= hi:\n"
+               "            mid = (lo + hi) // 2\n"
+               "            if row[mid] == target:\n"
+               "                return True\n"
+               "            if row[mid] < target:\n"
+               "                lo = mid + 1\n"
+               "            else:\n"
+               "                hi = mid - 1\n"
+               "    return False"),
+              ("treats the matrix as one sorted list and binary searches it",
+               "def search_sorted(matrix, target):\n"
+               "    if not matrix or not matrix[0]:\n"
+               "        return False\n"
+               "    cols = len(matrix[0])\n"
+               "    lo, hi = 0, len(matrix) * cols - 1\n"
+               "    while lo <= hi:\n"
+               "        mid = (lo + hi) // 2\n"
+               "        value = matrix[mid // cols][mid % cols]\n"
+               "        if value == target:\n"
+               "            return True\n"
+               "        if value < target:\n"
+               "            lo = mid + 1\n"
+               "        else:\n"
+               "            hi = mid - 1\n"
+               "    return False"),
+              ("stops before the first column, c > 0",
+               "def search_sorted(matrix, target):\n"
+               "    if not matrix or not matrix[0]:\n"
+               "        return False\n"
+               "    r, c = 0, len(matrix[0]) - 1\n"
+               "    while r < len(matrix) and c > 0:\n"
+               "        value = matrix[r][c]\n"
+               "        if value == target:\n"
+               "            return True\n"
+               "        if value > target:\n"
+               "            c -= 1\n"
+               "        else:\n"
+               "            r += 1\n"
+               "    return False"),
+              ("starts at the top-left, where both directions grow",
+               "def search_sorted(matrix, target):\n"
+               "    if not matrix or not matrix[0]:\n"
+               "        return False\n"
+               "    r, c = 0, 0\n"
+               "    while r < len(matrix) and c < len(matrix[0]):\n"
+               "        value = matrix[r][c]\n"
+               "        if value == target:\n"
+               "            return True\n"
+               "        if c + 1 < len(matrix[0]) and matrix[r][c + 1] <= target:\n"
+               "            c += 1\n"
+               "        else:\n"
+               "            r += 1\n"
+               "    return False")]),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}
