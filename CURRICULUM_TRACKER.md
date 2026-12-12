@@ -21,22 +21,22 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Status | Topics | Share |
 |---|---|---|
 | Verified | 0 | 0.0 % |
-| Tested | 6 | 6.2 % |
+| Tested | 7 | 7.3 % |
 | Implemented | 0 | 0.0 % |
 | In Progress | 0 | 0.0 % |
-| Not Started | 90 | 93.8 % |
+| Not Started | 89 | 92.7 % |
 
-* Authored lessons: 6 / 96
-* Topics with ≥ 10 quiz questions: 6 / 96 (total questions: 72)
+* Authored lessons: 7 / 96
+* Topics with ≥ 10 quiz questions: 7 / 96 (total questions: 84)
 * Topics with an interactive visualisation: 0
-* Topics with auto-checked Python exercises: 6
-* Topics with interview questions: 12
+* Topics with auto-checked Python exercises: 7
+* Topics with interview questions: 15
 
 ## By domain
 
 | Domain | Topics | Lessons | In progress | Not started | Viz | Exercises | Quiz ≥ 10 |
 |---|---|---|---|---|---|---|---|
-| Foundations | 17 | 6 | 0 | 11 | 0 | 6 | 6 |
+| Foundations | 17 | 7 | 0 | 10 | 0 | 7 | 7 |
 | Linear Data Structures | 17 | 0 | 0 | 17 | 0 | 0 | 0 |
 | Searching and Sorting | 11 | 0 | 0 | 11 | 0 | 0 | 0 |
 | Trees | 10 | 0 | 0 | 10 | 0 | 0 | 0 |
@@ -64,8 +64,8 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 
 | Topic | Status | Content | Math | Code | Viz | Exercises | Tests | Quiz Qs |
 |---|---|---|---|---|---|---|---|---|
-| Time Cost of Python Built-ins | Not Started | — | — | — | — | — | — | 0 |
-| deque, Counter and defaultdict | Not Started | — | — | — | — | — | — | 0 |
+| Time Cost of Python Built-ins | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
+| deque, Counter and defaultdict | Not Started | ◐ | — | — | — | — | — | 0 |
 | heapq and bisect | Not Started | — | — | — | — | — | — | 0 |
 | Measuring Performance | Not Started | ◐ | — | — | — | — | — | 0 |
 
@@ -103,7 +103,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 
 | Topic | Status | Content | Math | Code | Viz | Exercises | Tests | Quiz Qs |
 |---|---|---|---|---|---|---|---|---|
-| How Hash Tables Work | Not Started | — | — | — | — | — | — | 0 |
+| How Hash Tables Work | Not Started | ◐ | — | — | — | — | — | 0 |
 | Hash Map Patterns | Not Started | — | — | — | — | — | — | 0 |
 | Sets and Membership Tests | Not Started | — | — | — | — | — | — | 0 |
 

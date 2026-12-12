@@ -557,6 +557,109 @@ CHALLENGES: list[dict] = [
                    "because the largest disc must move at least once and everything else must move off it and back "
                    "on. The list has 2^n - 1 moves, so the time is Θ(2^n) (plus list copying from the `+`), while the "
                    "recursion is only n deep."),
+    # ---- foundations.python_for_dsa.builtin_costs ----
+    ch("dsa.builtin.first_repeat", "foundations.python_for_dsa.builtin_costs", "First value seen twice",
+       "beginner",
+       "Read `nums` from left to right and return the first value that you have already seen earlier in the list. "
+       "For `[3, 1, 4, 1, 5, 9, 2, 6, 5]` that is `1`: the second `1` comes before the second `5`. Return `None` if "
+       "no value repeats.\n\n"
+       "Make it O(n): one test has 300,001 numbers with the only repeat at the very end.",
+       "def first_repeat(nums):\n    pass",
+       "def first_repeat(nums):\n"
+       "    seen = set()                  # average O(1) membership and insertion\n"
+       "    for x in nums:\n"
+       "        if x in seen:\n"
+       "            return x\n"
+       "        seen.add(x)\n"
+       "    return None",
+       tests=[("first_repeat([3, 1, 4, 1, 5, 9, 2, 6, 5])", 1), ("first_repeat([2, 5, 5, 2])", 5),
+              ("first_repeat([7, 7])", 7), ("first_repeat([1, 2, 3])", None), ("first_repeat([])", None),
+              ('first_repeat(["a", "b", "a"])', "a"), ("first_repeat([-1, 0, -1, 0])", -1),
+              ("first_repeat(list(range(300000)) + [299999])", 299999),
+              ("first_repeat(list(range(300000)) + [0])", 0)],
+       hints=["`x in nums[:i]` reads like one step, but it copies i items and then scans them.",
+              "Keep the values you have already passed in a structure with fast membership tests.",
+              "A set answers `x in seen` in O(1) on average, so one pass is O(n) in total."],
+       explanation="Checking each value against the part of the list before it costs O(i) at position i, so "
+                   "O(n^2) in total, whether you write it as `x in nums[:i]` or `nums.count(x) > 1`. A set of the "
+                   "values seen so far answers each membership question in average O(1), so one pass is O(n) time "
+                   "and O(n) extra space."),
+    ch("dsa.builtin.remove_value", "foundations.python_for_dsa.builtin_costs", "Remove every copy of a value in place",
+       "intermediate",
+       "Remove every item equal to `val` from the list `nums` **in place**: change `nums` itself so that it holds "
+       "the other items in their original order, and return nothing. `[3, 2, 2, 3]` with `val = 3` becomes "
+       "`[2, 2]`.\n\n"
+       "Use O(n) time and O(1) extra space: one test removes 100,000 items from a list of 200,000, and another "
+       "checks that your function's peak extra memory is far below the size of a copy of the list.",
+       "def remove_value(nums, val):\n    pass",
+       "def remove_value(nums, val):\n"
+       "    write = 0                     # next position for an item we keep\n"
+       "    for read in range(len(nums)):\n"
+       "        if nums[read] != val:\n"
+       "            nums[write] = nums[read]\n"
+       "            write += 1\n"
+       "    del nums[write:]              # drop the leftover tail once",
+       tests=[("removed([3, 2, 2, 3], 3)", [2, 2]), ("removed([0, 1, 2, 2, 3, 0, 4, 2], 2)", [0, 1, 3, 0, 4]),
+              ("removed([1, 1, 1], 1)", []), ("removed([], 5)", []), ("removed([4, 5, 6], 9)", [4, 5, 6]),
+              ('removed(["a", "b", "a", "c"], "a")', ["b", "c"]),
+              ("removed([i % 2 for i in range(200000)], 0) == [1] * 100000", True),
+              ("extra_memory_is_small(200000)", True)],
+       setup="import tracemalloc as _tm\n"
+             "def removed(nums, val):\n"
+             "    remove_value(nums, val)\n"
+             "    return nums\n"
+             "def extra_memory_is_small(n):\n"
+             "    nums = [i % 10 for i in range(n)]\n"
+             "    _tm.start()\n"
+             "    remove_value(nums, 1)\n"
+             "    peak = _tm.get_traced_memory()[1]\n"
+             "    _tm.stop()\n"
+             "    return peak < 3 * n and nums == [i % 10 for i in range(n) if i % 10 != 1]\n",
+       hints=["`while val in nums: nums.remove(val)` scans from the start and shifts the tail on every removal.",
+              "Walk the list once with a read index, and keep a second write index for the next item to keep.",
+              "Copy each kept item to `nums[write]`, then delete everything from `write` to the end in one step."],
+       explanation="Each `list.remove` scans to the first match and shifts every later item left, so removing k "
+                   "copies costs O(kn), which is O(n^2) when k is a fraction of n. The read and write indices "
+                   "visit each item once and move each kept item at most once, then `del nums[write:]` trims the "
+                   "tail in one O(n) step. A list comprehension is O(n) time too, but it builds a second list of "
+                   "up to n items, and `nums = [...]` would not even change the caller's list."),
+    ch("dsa.builtin.range_sums", "foundations.python_for_dsa.builtin_costs", "Answer many range-sum queries",
+       "intermediate",
+       "Given a list of integers `nums` and a list of queries `(i, j)` with `0 <= i <= j <= len(nums)`, return a "
+       "list with `sum(nums[i:j])` for every query, in order. For `nums = [3, -1, 4, 1, 5]`, the query `(1, 3)` "
+       "gives `-1 + 4 = 3`.\n\n"
+       "Each query must cost O(1) after O(n) preparation: one test has 150,000 numbers and 150,000 queries.",
+       "def range_sums(nums, queries):\n    pass",
+       "def range_sums(nums, queries):\n"
+       "    prefix = [0]\n"
+       "    for x in nums:\n"
+       "        prefix.append(prefix[-1] + x)   # prefix[i] = sum(nums[:i])\n"
+       "    return [prefix[j] - prefix[i] for i, j in queries]",
+       tests=[("range_sums([3, -1, 4, 1, 5], [(0, 5), (1, 3), (2, 2), (4, 5), (0, 1)])", [12, 3, 0, 5, 3]),
+              ("range_sums([], [(0, 0)])", [0]), ("range_sums([7], [(0, 1), (1, 1), (0, 0)])", [7, 0, 0]),
+              ("range_sums([10**18, 10**18], [(0, 2)])", [2 * 10**18]),
+              ("range_sums([5, 5, 5], [])", []),
+              ("checksum(range_sums(big_nums(150000), lcg_queries(150000, 150000)))", (150000, 878351186))],
+       setup="def lcg_queries(n, q, seed=12345):\n"
+             "    out, s = [], seed\n"
+             "    for _ in range(q):\n"
+             "        s = (s * 1103515245 + 12345) % 2**31\n"
+             "        i = s % (n + 1)\n"
+             "        s = (s * 1103515245 + 12345) % 2**31\n"
+             "        j = s % (n + 1)\n"
+             "        out.append((min(i, j), max(i, j)))\n"
+             "    return out\n"
+             "def big_nums(n):\n"
+             "    return [(i * 7919) % 1001 - 500 for i in range(n)]\n"
+             "def checksum(sums):\n"
+             "    return len(sums), sum((k + 1) * v for k, v in enumerate(sums)) % 1_000_000_007\n",
+       hints=["`sum(nums[i:j])` copies j - i items and then adds them: O(n) per query, O(nq) in total.",
+              "Precompute one list where entry i is the sum of the first i numbers.",
+              "With `prefix[i] = sum(nums[:i])`, the sum of `nums[i:j]` is `prefix[j] - prefix[i]`."],
+       explanation="Slicing and summing costs O(j - i) per query, so 150,000 queries over 150,000 numbers can mean "
+                   "billions of additions. One pass builds prefix sums in O(n); after that every query is one "
+                   "subtraction, so the total is O(n + q) time and O(n) extra space. Python integers do not "
+                   "overflow, so large values are safe."),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}
