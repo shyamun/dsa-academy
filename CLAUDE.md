@@ -19,8 +19,8 @@ Read these first:
 - Modules `foundations.complexity` (6 lessons) and `foundations.python_for_dsa` (4 lessons) are complete: 28 coding
   challenges, 120 quiz questions and 22 interview questions in all, and 3 visualisations. `handoff.md` ("Curriculum
   work log") lists the standard new lessons should keep.
-- `APP_FEATURES.md` is a **draft** feature list for the app percentage; the owner has not agreed it, so `APP_PCT`
-  stays `None`. `desktop_pending.md` lists checks that need the owner's Windows desktop: add to it when you change
+- `APP_FEATURES.md` is the **agreed** feature list for the app percentage (77% when agreed on 2026-12-12).
+  `desktop_pending.md` lists checks that need the owner's Windows desktop: add to it when you change
   something you cannot check in the cloud.
 - Code runs in Python only (the sandbox runs Python). C++/Java is an open decision; do not add it unasked.
 
@@ -32,8 +32,9 @@ Read these first:
 - **Offline:** lesson code must not use the network and may only import the standard library or packages in
   `requirements.txt`. Code that needs anything else goes in a `python-norun` block (shown, never run).
 - **Percentages:** the curriculum percentage is computed from the lesson files. `APP_PCT` in `tools/update_status.py`
-  stays `None` ("not estimated yet") until the owner agrees a feature list. Raise a number only when the work behind
-  it is done and tested.
+  is the score in `APP_FEATURES.md`. When a listed feature is finished, update its score and `APP_PCT` together
+  without asking; ask the owner before you add, remove or re-weight features. Raise a number only when the work
+  behind it is done and tested.
 - Never commit `user_data/` (the owner's progress), `.venv/` or secrets.
 - British spelling (visualisation, optimise), short sentences.
 

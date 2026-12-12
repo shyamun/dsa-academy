@@ -2,8 +2,8 @@
 
     .venv\\Scripts\\python.exe tools\\update_status.py
 
-The curriculum percentage is computed from the lesson files. APP_PCT is the estimated share of finished
-application features; it stays None (printed as "not estimated yet") until the DSA feature list is agreed.
+The curriculum percentage is computed from the lesson files. APP_PCT is the score in APP_FEATURES.md (the
+feature list the owner agreed on 2026-12-12): update it whenever that score changes.
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-APP_PCT: int | None = None
+APP_PCT: int | None = 77
 
 
 def main() -> None:

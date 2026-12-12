@@ -24,5 +24,7 @@ anything.** Then read `handoff.md` (origin and the open decisions), `CHECKLIST.m
 - **GUI:** PySide6 only.
 - **Git:** work on a branch and open a pull request into `main`. Never push to `main` directly, never force-push, and
   never commit `user_data/` or `.venv/`.
-- **Ask the owner first** before you restructure the syllabus, change the app percentage or add a language other
-  than Python.
+- **App percentage:** it is the score in `APP_FEATURES.md` (agreed by the owner). When a listed feature is finished
+  and tested, update its score and `APP_PCT` in `tools/update_status.py` to match; no need to ask.
+- **Ask the owner first** before you restructure the syllabus, add, remove or re-weight features in
+  `APP_FEATURES.md`, or add a language other than Python.

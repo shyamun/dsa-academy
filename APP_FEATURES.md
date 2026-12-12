@@ -1,8 +1,11 @@
-# App feature list (DRAFT, not agreed)
+# App feature list (agreed)
 
-Written by Claude on 2026-12-12 so that the app's progress can be estimated. **The owner has not agreed this list.**
-Until he does, `APP_PCT` in `tools/update_status.py` stays `None` and `STATUS.txt` says "App: not estimated yet".
-Edit the list freely: add, remove or re-weight features, then set `APP_PCT` from the score below.
+Written by Claude on 2026-12-12 and **agreed by the owner on 2026-12-12**. `APP_PCT` in `tools/update_status.py` is
+the score below, and `STATUS.txt` shows it.
+
+- **When a feature's state changes** (for example a visualisation is built and tested): update its row and the score,
+  set `APP_PCT` to the new score and run `tools/update_status.py`. No need to ask.
+- **Ask the owner first** before you add, remove or re-weight features.
 
 ## How the score works
 
@@ -29,8 +32,7 @@ in this round; see `desktop_pending.md`.
 | 11 | **Complexity lab**: run your own function at doubling sizes from the Playground and see the times, the doubling ratios and the fitted growth exponent on a chart | Not started | 0 |
 | 12 | **Timeout feedback on challenges**: when a solution passes the small tests but times out on the large one, say so plainly and suggest which part is likely too slow | Not started | 0 |
 
-**Score with this draft: (9 + 0.25) / 12 = 77%** (rounded down). This is not written to `STATUS.txt` until the list
-is agreed.
+**Score: (9 + 0.25) / 12 = 77%** (rounded down). This is `APP_PCT`.
 
 ## Visualisation target list (feature 10)
 

@@ -90,8 +90,9 @@ The owner asked for the curriculum to continue at a high standard without asking
   complexity classes, `bisect_left` step by step, and binary-heap push and pop. Each draws from a trace of the real
   algorithm; `tests/test_dsa_visualizations.py` checks the traces against `bisect` and `heapq`. They are linked from
   the asymptotic-notation, time-complexity and heapq/bisect lessons.
-- **App feature list drafted** in `APP_FEATURES.md` (12 features, would score 77%). The owner has not agreed it, so
-  `APP_PCT` is still `None`.
+- **App feature list** in `APP_FEATURES.md` (12 features, scores 77%). The owner agreed it as drafted on
+  2026-12-12, so `APP_PCT` is 77 and `STATUS.txt` shows "App: 77% done". The rule in `AGENTS.md` and `CLAUDE.md` now
+  reads: update the score when a listed feature is finished; ask only before changing the list itself.
 - **`desktop_pending.md`** lists the checks that need the owner's Windows desktop, written so that Claude Code in VS
   Code can work through them. Add to it whenever a change cannot be checked in the cloud.
 - **New tool `tools/dev/check_outputs.py`** runs every lesson program and compares its output with the lesson's
@@ -106,8 +107,7 @@ The owner asked for the curriculum to continue at a high standard without asking
 
 1. Module `foundations.recursion`, then `linear_structures`. `CHECKLIST.md` lists them in order.
 2. A recursion call-stack visualisation alongside the recursion module, then the rest of the target list in
-   `APP_FEATURES.md`.
-3. Ask the owner to confirm or edit `APP_FEATURES.md`, then set `APP_PCT`.
+   `APP_FEATURES.md`. Each one built raises feature 10's score by 1/12 of a feature; update `APP_PCT` to match.
 
 ## Verified on 2026-12-11
 
