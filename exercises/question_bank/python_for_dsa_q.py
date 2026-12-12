@@ -3,6 +3,7 @@ from exercises.question_bank import mcq, multi, numeric, output, tf
 
 COSTS = "foundations.python_for_dsa.builtin_costs"
 COLL = "foundations.python_for_dsa.collections_module"
+HEAP = "foundations.python_for_dsa.heapq_bisect"
 
 QUESTIONS = [
     # ---- Time Cost of Python Built-ins ----
@@ -217,4 +218,95 @@ QUESTIONS = [
           "Anagrams need the same letters with the same counts. Comparing Counters (O(n)) or sorted letters "
           "(O(n log n)) checks both. Sets forget counts: 'aab' and 'abb' have the same set and the same length but "
           "are not anagrams."),
+    # ---- heapq and bisect ----
+    mcq("heap-01", HEAP, "beginner",
+        "`h` is a list kept with the `heapq` functions. What is guaranteed about it?",
+        ["The whole list is sorted", "`h[0]` is the smallest item", "`h[-1]` is the largest item",
+         "`h[1]` is the second smallest item"],
+        1,
+        "A min-heap only guarantees that every parent is at most its children, so the root `h[0]` is the smallest. "
+        "The rest is partly ordered: `[1, 3, 2, 5, 9, 8]` is a valid heap whose second smallest item, 2, is at index 2."),
+    output("heap-02", HEAP, "beginner",
+           "import heapq\n"
+           "h = []\n"
+           "for x in [4, 1, 7, 3]:\n"
+           "    heapq.heappush(h, x)\n"
+           "print(heapq.heappop(h), heapq.heappop(h), h[0])",
+           "1 3 4",
+           "Pops always return the current smallest item: 1, then 3. The smallest of what is left, 4, is at `h[0]`."),
+    mcq("heap-03", HEAP, "intermediate",
+        "What does `heapq.heapify(nums)` cost on a list of n items?",
+        ["O(log n)", "O(n)", "O(n log n)", "O(n^2)"],
+        1,
+        "Heapify sifts down each non-leaf from the bottom up. Most items are near the leaves and move only a few "
+        "levels; the heights add up to n - log2(n + 1) in a perfect tree. The lesson measured 1737 comparisons for "
+        "1023 items, under 2n. Pushing the items one by one is O(n log n) in the worst case."),
+    output("heap-04", HEAP, "intermediate",
+           "import heapq\n"
+           "nums = [5, 1, 9, 3, 7]\n"
+           "h = [-x for x in nums]\n"
+           "heapq.heapify(h)\n"
+           "print(-heapq.heappop(h), -h[0])",
+           "9 7",
+           "Negating every value turns the min-heap into a max-heap: the most negative value, -9, is popped first and "
+           "negated back to 9. The largest remaining value, 7, is then at the root as -7."),
+    mcq("heap-05", HEAP, "intermediate",
+        "A task heap stores `(priority, task)` where each task is a dict. What can go wrong?",
+        ["Nothing; tuples compare by their first item only",
+         "Two tasks with equal priority make Python compare the dicts, which raises TypeError",
+         "Dicts cannot be stored in a list", "The heap becomes a max-heap"],
+        1,
+        "Tuples compare item by item. When the priorities are equal, Python compares the second items, and dicts do "
+        "not support `<`. Store `(priority, counter, task)` with a counter that increases on every push: it breaks "
+        "ties in arrival order and the tasks are never compared."),
+    numeric("heap-06", HEAP, "advanced",
+            "You push 2^m - 1 = 1023 values into an empty heap in falling order, so each new value climbs all the way "
+            "to the root and makes one comparison per level. How many comparisons do the pushes make in total?",
+            8194,
+            "The i-th push lands at depth floor(log2 i). Depth d holds 2^d items, each needing d comparisons, so the "
+            "total is the sum of d * 2^d for d = 0..9, which is (10 - 2) * 2^10 + 2 = 8194. The lesson's program "
+            "measured the same count.",
+            verify="sum(d * 2**d for d in range(10))"),
+    output("heap-07", HEAP, "beginner",
+           "import bisect\n"
+           "a = [10, 20, 20, 30]\n"
+           "print(bisect.bisect_left(a, 20), bisect.bisect_right(a, 20), bisect.bisect_left(a, 25))",
+           "1 3 3",
+           "`bisect_left` returns the position before the equal items (index 1) and `bisect_right` the position after "
+           "them (index 3). 25 would go between 20 and 30, at index 3."),
+    numeric("heap-08", HEAP, "beginner",
+            "At most how many comparisons does `bisect_left` need on a sorted list of 1,000,000 items?",
+            20,
+            "Each comparison halves the remaining range of n + 1 possible insertion points, so it needs "
+            "ceil(log2(1,000,001)) = 20 comparisons in the worst case.",
+            verify="__import__('math').ceil(__import__('math').log2(1_000_001))"),
+    tf("heap-09", HEAP, "intermediate",
+       "`bisect.insort(a, x)` takes O(log n) time on a list of n items.",
+       False,
+       "Finding the position is O(log n), but `insort` then calls `list.insert`, which shifts every later item: "
+       "O(n) overall. Use a heap if you only need the smallest item quickly, or a balanced tree for both."),
+    output("heap-10", HEAP, "intermediate",
+           "import bisect\n"
+           "def grade(score):\n"
+           "    return 'FDCBA'[bisect.bisect_right([60, 70, 80, 90], score)]\n"
+           "print(grade(59), grade(60), grade(85), grade(90))",
+           "F D B A",
+           "`bisect_right` counts the boundaries at most the score: 59 passes none (F), 60 passes one (D), 85 passes "
+           "three (B), and 90 passes all four (A). With `bisect_left`, a score exactly on a boundary would get the "
+           "lower grade."),
+    mcq("heap-11", HEAP, "intermediate",
+        "To keep the 100 **largest** numbers of a long stream with O(100) memory, which structure do you keep?",
+        ["A max-heap of all the numbers", "A min-heap of size 100",
+         "A sorted list of all the numbers", "A deque of the last 100 numbers"],
+        1,
+        "The root of a size-100 min-heap is the smallest of the best 100, so a new number only needs one comparison "
+        "with it. If it is larger, `heapreplace` swaps it in for O(log 100). Memory stays at 100 numbers however long "
+        "the stream is."),
+    multi("heap-12", HEAP, "intermediate",
+          "Which of these are O(log n) on a heap of n items kept with `heapq`?",
+          ["`heapq.heappush(h, x)`", "`heapq.heappop(h)`", "Reading the smallest with `h[0]`",
+           "Removing an arbitrary value with `h.remove(x)` and re-heapifying", "`heapq.heapreplace(h, x)`"],
+          [0, 1, 4],
+          "Push, pop and replace move one item along one root-to-leaf path. Reading `h[0]` is O(1), not O(log n). "
+          "Removing an arbitrary value needs an O(n) search, and `heapify` afterwards is O(n) too."),
 ]

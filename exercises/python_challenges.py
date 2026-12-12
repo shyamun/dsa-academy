@@ -785,6 +785,152 @@ CHALLENGES: list[dict] = [
                    "`Counter.most_common(k)` is shorter, but it orders equal counts by first appearance, which "
                    "breaks the tie rule. For very large d and small k, `heapq.nsmallest(k, counts, key=...)` "
                    "brings the sort down to O(d log k)."),
+    # ---- foundations.python_for_dsa.heapq_bisect ----
+    ch("dsa.heap.kth_largest", "foundations.python_for_dsa.heapq_bisect", "k-th largest in a stream",
+       "intermediate",
+       "Write a class `KthLargest`. `KthLargest(k, nums)` starts with the numbers in `nums`. Each call `add(val)` "
+       "adds one number and returns the k-th largest number seen so far (counting repeats). For `k = 3` and "
+       "`nums = [4, 5, 8, 2]`, adding 3, 5, 10, 9 and 4 returns 4, 5, 5, 8 and 8. Every `add` call is made when at "
+       "least k numbers have been seen.\n\n"
+       "Make `add` O(log k) and keep only O(k) numbers: one test makes 200,000 calls, and another checks that "
+       "memory stays small when k is 10.",
+       "class KthLargest:\n"
+       "    def __init__(self, k, nums):\n"
+       "        pass\n"
+       "\n"
+       "    def add(self, val):\n"
+       "        pass",
+       "import heapq\n"
+       "\n"
+       "class KthLargest:\n"
+       "    def __init__(self, k, nums):\n"
+       "        self.k = k\n"
+       "        self.heap = []            # the k largest values so far; heap[0] is the smallest of them\n"
+       "        for x in nums:\n"
+       "            self.add(x)\n"
+       "\n"
+       "    def add(self, val):\n"
+       "        if len(self.heap) < self.k:\n"
+       "            heapq.heappush(self.heap, val)\n"
+       "        elif val > self.heap[0]:\n"
+       "            heapq.heapreplace(self.heap, val)   # pop the smallest and push val in one step\n"
+       "        return self.heap[0]",
+       tests=[("run_stream(3, [4, 5, 8, 2], [3, 5, 10, 9, 4])", [4, 5, 5, 8, 8]),
+              ("run_stream(1, [], [-1, 1, -2, -4, 3])", [-1, 1, 1, 1, 3]),
+              ("run_stream(2, [0], [-1, 1, -2, -4, 3])", [-1, 0, 0, 0, 1]),
+              ("run_stream(2, [7, 7, 7], [7, 1])", [7, 7]),
+              ("weighted(run_stream(1000, lcg(1000, 10**9, 1), lcg(200000, 10**9, 2)))", (200000, 399504822)),
+              ("small_memory(10, 200000)", True)],
+       setup="import tracemalloc as _tm\n"
+             "def lcg(n, mod, seed):\n"
+             "    out, s = [], seed\n"
+             "    for _ in range(n):\n"
+             "        s = (s * 1103515245 + 12345) % 2**31\n"
+             "        out.append(s % mod)\n"
+             "    return out\n"
+             "def run_stream(k, start, adds):\n"
+             "    obj = KthLargest(k, start)\n"
+             "    return [obj.add(x) for x in adds]\n"
+             "def weighted(vals):\n"
+             "    return len(vals), sum((i + 1) * v for i, v in enumerate(vals)) % 1_000_000_007\n"
+             "def small_memory(k, n):\n"
+             "    values = lcg(n, 10**9, 3)\n"
+             "    _tm.start()\n"
+             "    obj = KthLargest(k, values[:k])\n"
+             "    for i in range(k, n):\n"
+             "        obj.add(values[i])\n"
+             "    peak = _tm.get_traced_memory()[1]\n"
+             "    _tm.stop()\n"
+             "    return peak < 100_000\n",
+       hints=["Sorting all the numbers on every `add` is O(n log n) per call, and keeping them all is O(n) memory.",
+              "You only ever need the k largest numbers. Which of those k is the answer?",
+              "Keep them in a min-heap of size k: `heap[0]` is the k-th largest. A new value smaller than `heap[0]` "
+              "changes nothing; a larger one replaces it with `heapq.heapreplace`."],
+       explanation="The k-th largest of everything seen is the smallest of the k largest. A min-heap holding the k "
+                   "largest values keeps that number at `heap[0]`. A new value no larger than `heap[0]` cannot enter "
+                   "the top k, so it is ignored in O(1); a larger one replaces the root in O(log k). The heap never "
+                   "holds more than k values, so memory is O(k). Keeping a sorted list with `bisect.insort` gives the "
+                   "right answers but costs O(n) per insertion and O(n) memory."),
+    ch("dsa.heap.min_rooms", "foundations.python_for_dsa.heapq_bisect", "Fewest meeting rooms",
+       "intermediate",
+       "Each meeting is a pair `(start, end)` with `start < end`. A meeting that ends at time t frees its room for "
+       "a meeting that starts at time t. Return the smallest number of rooms that can hold all the meetings. "
+       "`[(0, 30), (5, 10), (15, 20)]` needs 2 rooms.\n\n"
+       "Make it O(n log n): one test has 200,000 meetings.",
+       "def min_rooms(meetings):\n    pass",
+       "import heapq\n"
+       "\n"
+       "def min_rooms(meetings):\n"
+       "    ends = []                                # end times of the meetings in progress\n"
+       "    for start, end in sorted(meetings):\n"
+       "        if ends and ends[0] <= start:\n"
+       "            heapq.heapreplace(ends, end)     # reuse the room that frees up first\n"
+       "        else:\n"
+       "            heapq.heappush(ends, end)        # every room is busy: open another\n"
+       "    return len(ends)",
+       tests=[("min_rooms([(0, 30), (5, 10), (15, 20)])", 2), ("min_rooms([(7, 10), (2, 4)])", 1),
+              ("min_rooms([])", 0), ("min_rooms([(1, 5), (5, 10)])", 1),
+              ("min_rooms([(1, 10), (2, 9), (3, 8), (4, 7)])", 4), ("min_rooms([(1, 2), (1, 2), (1, 2)])", 3),
+              ("min_rooms([(5, 8), (1, 3), (2, 6), (8, 9), (3, 5)])", 2),
+              ("min_rooms(big_meetings(200000))", 579)],
+       setup="def _lcg(n, mod, seed):\n"
+             "    out, s = [], seed\n"
+             "    for _ in range(n):\n"
+             "        s = (s * 1103515245 + 12345) % 2**31\n"
+             "        out.append(s % mod)\n"
+             "    return out\n"
+             "def big_meetings(n):\n"
+             "    starts, lengths = _lcg(n, 10**6, 5), _lcg(n, 5000, 6)\n"
+             "    return [(s, s + 1 + d) for s, d in zip(starts, lengths)]\n",
+       hints=["Process the meetings in order of start time.",
+              "Keep the end times of the meetings that are running in a min-heap. The root is the room that "
+              "frees up first.",
+              "If the root ends at or before the new start, reuse that room (`heapreplace`); otherwise push a new "
+              "end time. The heap's size at the end is the answer."],
+       explanation="After sorting by start, each meeting needs a room that has become free by its start time. "
+                   "The room that frees up earliest is the best one to try, and a min-heap of end times gives it "
+                   "in O(1) and updates in O(log n). The heap only grows when every room is busy, so its final "
+                   "size is the largest number of overlapping meetings. Sorting dominates: O(n log n). Counting "
+                   "overlaps at every start time is O(n^2). Note the `<=`: a meeting ending at 5 frees its room for "
+                   "one starting at 5."),
+    ch("dsa.bisect.count_in_range", "foundations.python_for_dsa.heapq_bisect", "Count values in a range",
+       "beginner",
+       "`sorted_nums` is a list sorted in ascending order. For each query `(lo, hi)` with `lo <= hi`, count the "
+       "values `x` with `lo <= x <= hi`. Return the counts in query order. For `[1, 3, 3, 5, 8, 13]` the query "
+       "`(3, 5)` gives 3.\n\n"
+       "Answer each query in O(log n): one test has 200,000 values and 200,000 queries.",
+       "def count_in_range(sorted_nums, queries):\n    pass",
+       "import bisect\n"
+       "\n"
+       "def count_in_range(sorted_nums, queries):\n"
+       "    # bisect_right(hi) counts values <= hi; bisect_left(lo) counts values < lo.\n"
+       "    return [bisect.bisect_right(sorted_nums, hi) - bisect.bisect_left(sorted_nums, lo)\n"
+       "            for lo, hi in queries]",
+       tests=[("count_in_range([1, 3, 3, 5, 8, 13], [(3, 5), (0, 100), (4, 4), (6, 7), (13, 13), (-5, 0)])",
+               [3, 6, 0, 0, 1, 0]),
+              ("count_in_range([], [(1, 2)])", [0]), ("count_in_range([2, 2, 2], [(2, 2), (1, 3), (3, 4)])", [3, 3, 0]),
+              ("count_in_range([5], [])", []),
+              ("weighted(count_in_range(big_sorted(200000), big_queries(200000)))", (200000, 894518382))],
+       setup="def _lcg(n, mod, seed):\n"
+             "    out, s = [], seed\n"
+             "    for _ in range(n):\n"
+             "        s = (s * 1103515245 + 12345) % 2**31\n"
+             "        out.append(s % mod)\n"
+             "    return out\n"
+             "def big_sorted(n):\n"
+             "    return sorted(_lcg(n, 10**6, 8))\n"
+             "def big_queries(q):\n"
+             "    a, b = _lcg(q, 10**6, 9), _lcg(q, 20000, 10)\n"
+             "    return [(x, x + d) for x, d in zip(a, b)]\n"
+             "def weighted(vals):\n"
+             "    return len(vals), sum((i + 1) * v for i, v in enumerate(vals)) % 1_000_000_007\n",
+       hints=["Scanning the list for each query is O(n) per query.",
+              "`bisect_left(a, x)` is the number of values less than x; `bisect_right(a, x)` the number at most x.",
+              "The count in [lo, hi] is `bisect_right(a, hi) - bisect_left(a, lo)`."],
+       explanation="Because the list is sorted, the values in [lo, hi] form one contiguous block. `bisect_left` "
+                   "finds where the block starts (the first value at least lo) and `bisect_right` where it ends "
+                   "(just after the last value at most hi), each in O(log n). Their difference is the count. Using "
+                   "`bisect_left` for hi would miss values equal to hi."),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}

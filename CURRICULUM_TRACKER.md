@@ -21,22 +21,22 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Status | Topics | Share |
 |---|---|---|
 | Verified | 0 | 0.0 % |
-| Tested | 8 | 8.3 % |
+| Tested | 9 | 9.4 % |
 | Implemented | 0 | 0.0 % |
 | In Progress | 0 | 0.0 % |
-| Not Started | 88 | 91.7 % |
+| Not Started | 87 | 90.6 % |
 
-* Authored lessons: 8 / 96
-* Topics with ≥ 10 quiz questions: 8 / 96 (total questions: 96)
+* Authored lessons: 9 / 96
+* Topics with ≥ 10 quiz questions: 9 / 96 (total questions: 108)
 * Topics with an interactive visualisation: 0
-* Topics with auto-checked Python exercises: 8
-* Topics with interview questions: 17
+* Topics with auto-checked Python exercises: 9
+* Topics with interview questions: 19
 
 ## By domain
 
 | Domain | Topics | Lessons | In progress | Not started | Viz | Exercises | Quiz ≥ 10 |
 |---|---|---|---|---|---|---|---|
-| Foundations | 17 | 8 | 0 | 9 | 0 | 8 | 8 |
+| Foundations | 17 | 9 | 0 | 8 | 0 | 9 | 9 |
 | Linear Data Structures | 17 | 0 | 0 | 17 | 0 | 0 | 0 |
 | Searching and Sorting | 11 | 0 | 0 | 11 | 0 | 0 | 0 |
 | Trees | 10 | 0 | 0 | 10 | 0 | 0 | 0 |
@@ -66,7 +66,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 |---|---|---|---|---|---|---|---|---|
 | Time Cost of Python Built-ins | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | deque, Counter and defaultdict | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
-| heapq and bisect | Not Started | ◐ | — | — | — | — | — | 0 |
+| heapq and bisect | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | Measuring Performance | Not Started | ◐ | — | — | — | — | — | 0 |
 
 #### Recursion
@@ -132,7 +132,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Topic | Status | Content | Math | Code | Viz | Exercises | Tests | Quiz Qs |
 |---|---|---|---|---|---|---|---|---|
 | Linear Search | Not Started | — | — | — | — | — | — | 0 |
-| Binary Search | Not Started | — | — | — | — | — | — | 0 |
+| Binary Search | Not Started | ◐ | — | — | — | — | — | 0 |
 | Binary Search on the Answer | Not Started | — | — | — | — | — | — | 0 |
 
 #### Sorting
@@ -174,7 +174,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 
 | Topic | Status | Content | Math | Code | Viz | Exercises | Tests | Quiz Qs |
 |---|---|---|---|---|---|---|---|---|
-| Binary Heaps | Not Started | — | — | — | — | — | — | 0 |
+| Binary Heaps | Not Started | ◐ | — | — | — | — | — | 0 |
 | Priority Queue Patterns | Not Started | — | — | — | — | — | — | 0 |
 
 #### Specialised Trees

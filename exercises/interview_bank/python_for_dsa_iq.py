@@ -4,8 +4,11 @@ from exercises.interview_bank import maker
 CX = maker("complexity")
 HASH = maker("hashing")
 SQ = maker("stacks_queues")
+HEAPS = maker("heaps")
+SEARCH = maker("searching_sorting")
 COSTS = "foundations.python_for_dsa.builtin_costs"
 COLL = "foundations.python_for_dsa.collections_module"
+HEAP = "foundations.python_for_dsa.heapq_bisect"
 
 QUESTIONS = [
     CX("hidden_linear_builtins", "analysis", "beginner",
@@ -164,4 +167,61 @@ gives the wrong answer here.
          followups=["How would you do this for a stream of words that is too big to store?",
                     "What if the ties should go to the word that reached the count first?"],
          practice={"python": "dsa.coll.top_k_words"}),
+    HEAPS("kth_largest_heap", "comparison", "intermediate",
+          "Find the k-th largest element of an unsorted array of n numbers. Compare the approaches you know.",
+          """
+| Approach | Time | Extra space | Notes |
+|---|---|---|---|
+| Sort, take index n - k | O(n log n) | O(n) for `sorted`, O(1) extra for `list.sort` beyond Timsort's buffer | Simplest; fine for one query |
+| Min-heap of size k | O(n log k) | O(k) | Works on a stream; the root is the answer |
+| `heapq.nlargest(k, nums)[-1]` | O(n log k) | O(k) | The same idea, built in |
+| Quickselect | O(n) average, O(n^2) worst | O(1) extra in place | Fastest on average; random pivots make the worst case unlikely |
+
+**The heap approach in detail:** keep a min-heap of the k largest values seen. For each new value, if the heap has
+fewer than k items, push it; otherwise, if it beats the root, `heapreplace` the root. At the end `heap[0]` is the k-th
+largest, because it is the smallest of the k largest.
+
+```python
+import heapq
+
+def kth_largest(nums, k):
+    heap = nums[:k]
+    heapq.heapify(heap)                 # O(k)
+    for x in nums[k:]:
+        if x > heap[0]:
+            heapq.heapreplace(heap, x)  # O(log k)
+    return heap[0]
+```
+
+**What to say:** for small k or streaming data the heap wins on memory; for a single query on an array in memory
+quickselect is fastest on average; if k is close to n, flip the problem and look for the (n - k + 1)-th smallest.
+""",
+          topics=[HEAP, "trees.heaps.binary_heap"],
+          followups=["How does quickselect choose its pivot, and why does that matter?",
+                     "How would you keep the median of a stream instead?"],
+          practice={"python": "dsa.heap.kth_largest"}),
+    SEARCH("bisect_left_right", "conceptual", "beginner",
+           "What do `bisect_left` and `bisect_right` return, and how would you use them to count how many times a "
+           "value appears in a sorted list?",
+           """
+Both return an **insertion point**: an index where the value could be inserted to keep the list sorted.
+
+- `bisect_left(a, x)` returns the leftmost such index, before any items equal to `x`. It equals the number of items
+  **less than** `x`.
+- `bisect_right(a, x)` returns the rightmost such index, after any items equal to `x`. It equals the number of items
+  **at most** `x`.
+
+So the number of copies of `x` is `bisect_right(a, x) - bisect_left(a, x)`, in O(log n). For
+`[10, 20, 20, 20, 30]` and `x = 20` that is 4 - 1 = 3. The same idea counts values in a range:
+`bisect_right(a, hi) - bisect_left(a, lo)` counts `lo <= value <= hi`.
+
+To test membership, check `i = bisect_left(a, x)` and then `i < len(a) and a[i] == x`.
+
+Both need the list to be sorted already; they never check. Each makes at most ceil(log2(n + 1)) comparisons: 20 for a
+million items.
+""",
+           topics=[HEAP, "searching_sorting.searching.binary_search"],
+           followups=["How would you find the first index whose value is at least x without the library?",
+                      "Why is `bisect.insort` O(n) even though it uses binary search?"],
+           practice={"python": "dsa.bisect.count_in_range"}),
 ]
