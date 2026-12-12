@@ -3,6 +3,7 @@ from exercises.interview_bank import maker
 
 S = maker("stacks_queues")
 STK = "linear_structures.stacks_queues.stacks"
+QUE = "linear_structures.stacks_queues.queues"
 
 QUESTIONS = [
     S("valid_brackets", "coding", "beginner",
@@ -79,4 +80,71 @@ class MinStack:
                  "Can you do it with O(1) extra space by storing differences from the minimum?",
                  "How would you build a queue that reports its minimum in O(1) amortised time?"],
       practice={"python": "dsa.stk.min_stack"}),
+    S("queue_two_stacks", "coding", "beginner",
+      "Implement a first in, first out queue using only two stacks, with `push`, `pop`, `peek` and `empty`. What is "
+      "the cost of each operation?",
+      """
+Keep new items in `inbox` and older items in `outbox`. Move items across only when `outbox` is empty:
+
+```python-norun
+class MyQueue:
+    def __init__(self):
+        self.inbox, self.outbox = [], []
+
+    def push(self, x):
+        self.inbox.append(x)
+
+    def _refill(self):
+        if not self.outbox:
+            while self.inbox:
+                self.outbox.append(self.inbox.pop())
+
+    def pop(self):
+        self._refill()
+        return self.outbox.pop()
+
+    def peek(self):
+        self._refill()
+        return self.outbox[-1]
+
+    def empty(self):
+        return not self.inbox and not self.outbox
+```
+
+- Pouring `inbox` into `outbox` reverses it, so the oldest item ends on top.
+- Refilling while `outbox` still has items would put newer items above older ones and break the order.
+- `empty` must check both stacks.
+
+**Cost.** Each item is pushed once, moved once and popped once, so n operations cost O(n): **O(1) amortised** per
+operation. A single `pop` can be O(n) when it pours. If every operation must be O(1) in the worst case, use a
+`collections.deque` or a circular buffer instead.
+""",
+      topics=[QUE],
+      followups=["How would you implement a stack using one or two queues, and what does each operation cost?",
+                 "Explain amortised O(1) with the accounting method for this queue.",
+                 "How would you add get_min in O(1) amortised?"],
+      practice={"python": "dsa.que.two_stack_queue"}),
+    S("list_vs_deque", "comparison", "beginner",
+      "A colleague's breadth-first search uses a Python list with `queue.pop(0)`. It is fine on small graphs but very "
+      "slow on a graph with a million nodes. Explain why and compare the options.",
+      """
+**`list.pop(0)`** removes the front of a block of memory, so every remaining item moves one place left: O(m) for a
+list of length m. Emptying a queue of n items costs n(n - 1)/2 moves, O(n^2). For n = 4000 that is 7,998,000 moves.
+
+| Option | Dequeue | Enqueue | Notes |
+|---|---|---|---|
+| `list` with `pop(0)` | O(n) | O(1) amortised | quadratic overall |
+| `list` with a moving front index | O(1) | O(1) amortised | never frees the front; memory grows |
+| `collections.deque` | O(1) | O(1) | the standard choice |
+| circular buffer | O(1) | O(1) (amortised if it grows) | fixed memory if the size is bounded |
+| `queue.Queue` | O(1) | O(1) | thread-safe and blocking, slower for one thread |
+
+**Fix:** `from collections import deque`, then `queue = deque([start])`, `queue.append(v)` and `queue.popleft()`. The
+search becomes O(V + E) as intended.
+""",
+      topics=[QUE],
+      followups=["When would a plain list with a head index be acceptable?",
+                 "Why is indexing a deque in the middle O(n)?",
+                 "What changes if several threads add work to the queue?"],
+      practice={"python": "dsa.que.count_recent"}),
 ]

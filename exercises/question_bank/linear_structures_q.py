@@ -15,6 +15,7 @@ DLL = "linear_structures.linked_lists.doubly_linked"
 FSP = "linear_structures.linked_lists.fast_slow_pointers"
 LM = "linear_structures.linked_lists.list_manipulation"
 STK = "linear_structures.stacks_queues.stacks"
+QUE = "linear_structures.stacks_queues.queues"
 
 QUESTIONS = [
     # ---- Arrays and Dynamic Arrays ----
@@ -1513,4 +1514,113 @@ QUESTIONS = [
        True,
        "The list grows on the heap and has no depth limit beyond memory. A recursive checker uses one call frame "
        "per level and the default limit is 1000. The lesson's program checks 100,000 levels."),
+    # ---- Queues and Deques ----
+    output("que-01", QUE, "beginner",
+           "from collections import deque\n"
+           "q = deque()\n"
+           "for x in 'abc':\n"
+           "    q.append(x)\n"
+           "first = q.popleft()\n"
+           "q.append('d')\n"
+           "print(first, q.popleft(), q[0], list(q))",
+           "a b c ['c', 'd']",
+           "A queue serves items in arrival order: a, then b. q[0] peeks at the new front, c, without removing it, "
+           "and d waits behind it."),
+    mcq("que-02", QUE, "beginner",
+        "Which pair of deque methods makes a first in, first out queue?",
+        ["append and popleft", "append and pop", "appendleft and popleft", "insert and remove"],
+        0,
+        "Add at one end and remove at the other. append with pop works at the same end, which is a stack, and so "
+        "does appendleft with popleft."),
+    numeric("que-03", QUE, "beginner",
+            "A list holds 1000 items. If you empty it with pop(0) one item at a time, how many times is an item "
+            "moved one place to the left in total?",
+            499500,
+            "Removing the front of a list of length m moves the other m - 1 items. Adding 999 + 998 + ... + 0 gives "
+            "1000 * 999 / 2 = 499,500, the number the lesson's program counts.",
+            verify="moves = 0\nfor m in range(1000, 0, -1):\n    moves += m - 1\nprint(moves)"),
+    tf("que-04", QUE, "beginner",
+       "Reading q[i] from the middle of a collections.deque is O(1), just like a list.",
+       False,
+       "A deque is O(1) at both ends but O(n) in the middle, because it is made of linked blocks. The Python "
+       "documentation says so. Use a list when you need fast access by index."),
+    output("que-05", QUE, "intermediate",
+           "cap, head, size = 4, 3, 2\n"
+           "back = (head + size) % cap\n"
+           "print(back, (head + 1) % cap)",
+           "1 0",
+           "A circular buffer of capacity 4 with the front at index 3 and 2 items uses indices 3 and 0. The next free "
+           "slot is (3 + 2) % 4 = 1, and after one dequeue the head moves to (3 + 1) % 4 = 0."),
+    mcq("que-06", QUE, "intermediate",
+        "A circular buffer stores only a head index and a tail index (the next free slot). Why is head == tail a "
+        "problem?",
+        ["It means the buffer is full, but it is also how an empty buffer looks",
+         "It can never happen",
+         "It means the buffer must be copied to a bigger array",
+         "Python lists do not allow two indices to be equal"],
+        0,
+        "After filling every slot the tail wraps round to the head, which is the same state as an empty buffer. "
+        "Keeping a size field, or always leaving one slot empty, tells the two apart."),
+    numeric("que-07", QUE, "intermediate",
+            "A growing circular buffer starts with capacity 1 and doubles whenever it is full, copying every item it "
+            "holds. How many items are copied in total by the time its capacity reaches 1024?",
+            1023,
+            "It grows from 1 to 2, 4, ..., 1024, copying a full array each time: 1 + 2 + ... + 512 = 1023. The "
+            "lesson's program counts 1023 copies for 1000 enqueues.",
+            verify="c, copies = 1, 0\nwhile c < 1024:\n    copies += c\n    c *= 2\nprint(copies)"),
+    output("que-08", QUE, "intermediate",
+           "inbox, outbox = [], []\n"
+           "def push(x):\n"
+           "    inbox.append(x)\n"
+           "def pop():\n"
+           "    if not outbox:\n"
+           "        while inbox:\n"
+           "            outbox.append(inbox.pop())\n"
+           "    return outbox.pop()\n"
+           "push(1); push(2); push(3)\n"
+           "a = pop()\n"
+           "push(4)\n"
+           "print(a, pop(), inbox, outbox)",
+           "1 2 [4] [3]",
+           "The first pop pours 1, 2, 3 into the outbox as [3, 2, 1] and pops 1. 4 waits in the inbox, because the "
+           "outbox still has items; the next pop takes 2 and leaves [3]."),
+    tf("que-09", QUE, "intermediate",
+       "In a queue built from two stacks, every single dequeue is O(1) in the worst case.",
+       False,
+       "A dequeue that finds the outbox empty moves the whole inbox, which can be O(n). Each item is moved at most "
+       "once, so the cost is O(1) amortised, which means on average over any sequence of operations."),
+    output("que-10", QUE, "intermediate",
+           "from collections import deque\n"
+           "jobs = deque([('A', 4), ('B', 1), ('C', 3)])\n"
+           "clock, done = 0, []\n"
+           "while jobs:\n"
+           "    name, left = jobs.popleft()\n"
+           "    run = min(2, left)\n"
+           "    clock += run\n"
+           "    if left > run:\n"
+           "        jobs.append((name, left - run))\n"
+           "    else:\n"
+           "        done.append(name + str(clock))\n"
+           "print(done)",
+           "['B3', 'A7', 'C8']",
+           "With slices of 2: A runs from 0 to 2 and goes to the back with 2 left, B finishes at 3, C runs from 3 to "
+           "5 with 1 left, A finishes at 7 and C at 8."),
+    multi("que-11", QUE, "intermediate",
+          "Which tasks are naturally solved with a first in, first out queue?",
+          ["Visiting the nodes of a graph in order of distance from the start (breadth-first search)",
+           "Undoing the last edit in a text editor",
+           "Serving print jobs in the order they were sent",
+           "Keeping the last 100 log lines with deque(maxlen=100)"],
+          [0, 2, 3],
+          "Breadth-first search, print queues and a window of recent lines all take the oldest item first. Undo "
+          "takes the newest edit first, which is a stack."),
+    output("que-12", QUE, "beginner",
+           "from collections import deque\n"
+           "w = deque(maxlen=3)\n"
+           "for x in (5, 1, 4, 2, 8):\n"
+           "    w.append(x)\n"
+           "print(list(w), sum(w) / len(w))",
+           "[4, 2, 8] 4.666666666666667",
+           "A deque with maxlen=3 drops the oldest item when a fourth arrives, so only the last three values remain. "
+           "Their average is 14 / 3."),
 ]
