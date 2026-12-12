@@ -4,6 +4,7 @@ from exercises.question_bank import mcq, multi, numeric, output, tf
 INTRO = "foundations.complexity.algorithms_intro"
 ASYM = "foundations.complexity.asymptotic_notation"
 TIME = "foundations.complexity.time_complexity"
+SPACE = "foundations.complexity.space_complexity"
 
 QUESTIONS = [
     # ---- What Is an Algorithm? ----
@@ -288,4 +289,116 @@ QUESTIONS = [
              "    while j < len(nums) and nums[j] == nums[i]:\n"
              "        j += 1\n"
              "    i = j"),
+    # ---- Space Complexity ----
+    mcq("sp-01", SPACE, "beginner",
+        "When someone says an algorithm uses O(1) space, which memory do they almost always mean?",
+        ["The extra (auxiliary) memory it allocates, not counting the input",
+         "The input plus everything the algorithm allocates",
+         "Only the memory of the returned result",
+         "The number of bytes of the program's source code"],
+        0,
+        "Total space can never be below the size of the input, so 'O(1) space' only makes sense for auxiliary "
+        "space: the extra structures and the call stack. Say which convention you use, and whether the output "
+        "counts."),
+    mcq("sp-02", SPACE, "beginner",
+        "What is the auxiliary space of this function on a list of n numbers?",
+        ["Θ(1)", "Θ(log n)", "Θ(n)", "Θ(n^2)"],
+        2,
+        "It allocates no lists, but each call waits for the next one, so n + 1 frames are alive at the deepest "
+        "point. The call stack is memory: Θ(n).",
+        code="def total(nums, i=0):\n"
+             "    if i == len(nums):\n"
+             "        return 0\n"
+             "    return nums[i] + total(nums, i + 1)"),
+    tf("sp-03", SPACE, "beginner",
+       "Naive recursive Fibonacci, `fib(n) = fib(n - 1) + fib(n - 2)`, uses exponential space because it makes an "
+       "exponential number of calls.",
+       False,
+       "Space depends on how many frames are alive at once, not on the total number of calls. A frame is freed when "
+       "its call returns, and the deepest chain is fib(n), fib(n - 1), ..., fib(1): Θ(n) space with exponential "
+       "time. fib(25) makes 242,785 calls but needs only 25 frames."),
+    output("sp-04", SPACE, "intermediate",
+           "live = peak = 0\n"
+           "def f(nums):\n"
+           "    global live, peak\n"
+           "    live += len(nums)\n"
+           "    peak = max(peak, live)\n"
+           "    if nums:\n"
+           "        f(nums[1:])\n"
+           "    live -= len(nums)\n"
+           "f(list(range(12)))\n"
+           "print(peak)",
+           "78",
+           "Each live frame keeps its own slice: 12 + 11 + ... + 1 + 0 = 12 * 13 / 2 = 78 cells at the deepest point. "
+           "Slicing turned a Θ(n) recursion into Θ(n^2) space. Passing an index instead keeps one frame per element "
+           "and no copies."),
+    numeric("sp-05", SPACE, "intermediate",
+            "A function splits the range [0, n) in half and recurses on both halves until a range has length 1. "
+            "Counting the top call, how many frames are alive at the deepest point when n = 1000?",
+            11,
+            "The depth is ceil(log2 n) + 1. log2 1000 is about 9.97, so ceil gives 10, plus one for the top call: 11. "
+            "The function makes about 2n calls in total, but at most 11 are alive at once.",
+            tol=0, verify="(1000 - 1).bit_length() + 1"),
+    multi("sp-06", SPACE, "intermediate",
+          "Which of these use Θ(1) auxiliary space on a list `nums` of length n? Select all that apply.",
+          ["`nums.reverse()`",
+           "`nums = nums[::-1]`",
+           "A loop that keeps a running maximum in one variable",
+           "`sorted(nums)[-1]`",
+           "Swapping `nums[lo]` and `nums[hi]` while two indices move towards each other"],
+          [0, 2, 4],
+          "`nums.reverse()`, a running maximum and two-index swaps keep only a few variables. `nums[::-1]` builds a "
+          "new reversed list and rebinds the name, and `sorted` returns a new sorted list: both are Θ(n)."),
+    mcq("sp-07", SPACE, "intermediate",
+        "A DP fills an (n + 1) x (m + 1) table where each row depends only on the row above. You keep two rows of "
+        "length m + 1 instead. What do you lose?",
+        ["Nothing: the value and the solution can both still be recovered",
+         "The ability to rebuild the optimal solution itself (for example the actual subsequence), not its value",
+         "Correctness for inputs where n < m",
+         "The time complexity gets worse by a factor of m"],
+        1,
+        "Two rows give the same optimal value, and the time is unchanged. Rebuilding the actual choices needs the "
+        "earlier rows, which were dropped. Linear-space reconstruction is possible, but needs a cleverer algorithm "
+        "such as Hirschberg's."),
+    output("sp-08", SPACE, "beginner",
+           "def build(n):\n"
+           "    return [] if n == 0 else build(n - 1) + [n]\n"
+           "print(len(build(6)), build(4))",
+           "6 [1, 2, 3, 4]",
+           "The final list has n items, and the recursion is n + 1 frames deep, so the space is at least Θ(n). Each "
+           "`+` also builds a new list, copying 1 + 2 + ... + n items in total: Θ(n^2) time."),
+    tf("sp-09", SPACE, "intermediate",
+       "Converting a recursive tree traversal into a loop with an explicit stack lowers its space complexity from "
+       "Θ(h) to Θ(1), where h is the height of the tree.",
+       False,
+       "The explicit stack holds what the call stack held: about one entry per level, so it is still Θ(h). The "
+       "benefit is avoiding CPython's recursion limit, not using less memory. Θ(1)-space traversals exist (Morris "
+       "traversal) but they temporarily modify the tree."),
+    mcq("sp-10", SPACE, "intermediate",
+        "Which line uses the least peak memory for a large n?",
+        ["`total = sum([x * x for x in range(n)])`",
+         "`total = sum(x * x for x in range(n))`",
+         "`squares = list(map(lambda x: x * x, range(n))); total = sum(squares)`",
+         "`total = sum(sorted(x * x for x in range(n)))`"],
+        1,
+        "The generator expression produces one square at a time and `sum` keeps only a running total: Θ(1) extra. "
+        "The others build a list of n squares first (Θ(n)), and `sorted` also adds Θ(n log n) time."),
+    numeric("sp-11", SPACE, "advanced",
+            "An iterative in-order traversal pushes nodes onto a stack while walking left. What is the largest "
+            "stack size on a tree of 4095 nodes that is a chain where every node has only a left child?",
+            4095,
+            "Walking left from the root pushes every node before the first pop, because each node's only child is on "
+            "the left. On a perfectly balanced tree of 4095 nodes (height 11) the stack would peak at 12 entries.",
+            tol=0, verify="4095"),
+    multi("sp-12", SPACE, "advanced",
+          "A function returns every subset of a list of n distinct items. Which statements are true? Select all that "
+          "apply.",
+          ["The output alone needs Θ(n · 2^n) memory, counting the items inside the subsets",
+           "Its auxiliary space can be O(n) if the output is not counted, using backtracking with one shared list",
+           "Its space can never be smaller than its time",
+           "If it uses recursion, the stack depth is about n"],
+          [0, 1, 3],
+          "There are 2^n subsets with n/2 items on average, so the output is Θ(n · 2^n). Excluding the output, "
+          "backtracking keeps one current subset and a recursion n deep. Space is always at most proportional to "
+          "time, not the other way round, because writing a cell takes a step."),
 ]

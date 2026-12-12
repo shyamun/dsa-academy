@@ -191,6 +191,144 @@ CHALLENGES: list[dict] = [
        explanation="Each dictionary lookup and update costs O(1) on average, so one pass costs O(n), against "
                    "n(n - 1)/2 comparisons for the pairwise method. A value seen k times contributes "
                    "0 + 1 + ... + (k - 1) = k(k - 1)/2 pairs, the same triangle sum as the nested loop with j > i."),
+    # ---- foundations.complexity.space_complexity ----
+    ch("dsa.space.rotate_in_place", "foundations.complexity.space_complexity", "Rotate a list in place",
+       "intermediate",
+       "Rotate the list `nums` to the right by `k` steps **in place**: change `nums` itself and return nothing. "
+       "For example `[1, 2, 3, 4, 5, 6, 7]` with `k = 3` becomes `[5, 6, 7, 1, 2, 3, 4]`. `k` may be larger than "
+       "the length, and the list may be empty.\n\n"
+       "Use O(1) extra space: one test rotates 200,000 numbers and checks that your function's peak extra memory "
+       "is far below the size of a copy of the list.",
+       "def rotate(nums, k):\n    pass",
+       "def rotate(nums, k):\n"
+       "    n = len(nums)\n"
+       "    if n == 0:\n"
+       "        return\n"
+       "    k %= n\n"
+       "\n"
+       "    def reverse(lo, hi):\n"
+       "        while lo < hi:\n"
+       "            nums[lo], nums[hi] = nums[hi], nums[lo]\n"
+       "            lo += 1\n"
+       "            hi -= 1\n"
+       "\n"
+       "    reverse(0, n - 1)       # 7 6 5 4 3 2 1\n"
+       "    reverse(0, k - 1)       # 5 6 7 | 4 3 2 1\n"
+       "    reverse(k, n - 1)       # 5 6 7 | 1 2 3 4",
+       tests=[("rotated([1, 2, 3, 4, 5, 6, 7], 3)", [5, 6, 7, 1, 2, 3, 4]),
+              ("rotated([1, 2, 3, 4, 5, 6, 7], 0)", [1, 2, 3, 4, 5, 6, 7]),
+              ("rotated([1, 2, 3, 4, 5, 6, 7], 7)", [1, 2, 3, 4, 5, 6, 7]),
+              ("rotated([1, 2, 3, 4, 5, 6, 7], 10)", [5, 6, 7, 1, 2, 3, 4]),
+              ("rotated([1, 2], 1)", [2, 1]), ("rotated([9], 5)", [9]), ("rotated([], 3)", []),
+              ('rotated(["a", "b", "c", "d"], 1)', ["d", "a", "b", "c"]),
+              ("rotated(list(range(200000)), 77) == list(range(199923, 200000)) + list(range(199923))", True),
+              ("extra_memory_is_small(200000, 77)", True)],
+       setup="import tracemalloc as _tm\n"
+             "def rotated(nums, k):\n"
+             "    rotate(nums, k)\n"
+             "    return nums\n"
+             "def extra_memory_is_small(n, k):\n"
+             "    nums = list(range(n))\n"
+             "    _tm.start()\n"
+             "    rotate(nums, k)\n"
+             "    peak = _tm.get_traced_memory()[1]\n"
+             "    _tm.stop()\n"
+             "    return peak < n  # a copy of the list needs about 8 bytes per item",
+       hints=["`nums = nums[-k:] + nums[:-k]` builds a new list and only rebinds the local name: the caller's list "
+              "does not change.",
+              "Reduce k first with `k %= len(nums)`, and handle the empty list.",
+              "Reverse the whole list, then reverse the first k items, then reverse the rest. Each reversal swaps "
+              "from both ends with two indices."],
+       explanation="Each reversal swaps pairs from the two ends, so the whole rotation makes about n swaps: Θ(n) "
+                   "time and Θ(1) auxiliary space. A slice-based answer such as `nums[:] = nums[-k:] + nums[:-k]` "
+                   "is correct but builds two slices and their concatenation, Θ(n) extra memory, which the last "
+                   "test detects."),
+    ch("dsa.space.max_depth_iterative", "foundations.complexity.space_complexity", "Tree depth without recursion",
+       "intermediate",
+       "A binary tree is either `None` or a tuple `(left, value, right)`. Return the number of nodes on the longest "
+       "path from the root down to a leaf (0 for an empty tree).\n\n"
+       "The tests include a tree that is a chain of 100,000 nodes. A recursive solution needs 100,000 stack frames "
+       "and raises `RecursionError` in CPython, so use an explicit stack or queue.",
+       "def max_depth(root):\n    pass",
+       "def max_depth(root):\n"
+       "    best = 0\n"
+       "    stack = [(root, 1)] if root is not None else []\n"
+       "    while stack:\n"
+       "        node, depth = stack.pop()\n"
+       "        best = max(best, depth)\n"
+       "        left, _, right = node\n"
+       "        if left is not None:\n"
+       "            stack.append((left, depth + 1))\n"
+       "        if right is not None:\n"
+       "            stack.append((right, depth + 1))\n"
+       "    return best",
+       tests=[("max_depth(None)", 0), ("max_depth((None, 1, None))", 1),
+              ("max_depth(((None, 2, None), 1, None))", 2),
+              ("max_depth(((None, 2, None), 1, ((None, 4, None), 3, None)))", 3),
+              ("max_depth(balanced(1, 1023))", 10), ("max_depth(balanced(1, 1024))", 11),
+              ("max_depth(chain(1000, 'left'))", 1000), ("max_depth(chain(100000, 'left'))", 100000),
+              ("max_depth(chain(100000, 'right'))", 100000)],
+       setup="def balanced(lo, hi):\n"
+             "    if lo > hi:\n"
+             "        return None\n"
+             "    mid = (lo + hi) // 2\n"
+             "    return (balanced(lo, mid - 1), mid, balanced(mid + 1, hi))\n"
+             "def chain(n, side):\n"
+             "    node = None\n"
+             "    for v in range(n):\n"
+             "        node = (node, v, None) if side == 'left' else (None, v, node)\n"
+             "    return node",
+       hints=["Push `(node, depth)` pairs on a list used as a stack. When you pop a node, its children get depth + 1.",
+              "Keep the largest depth you have popped so far.",
+              "A queue (`collections.deque`) processed level by level also works: count the levels."],
+       explanation="Every node is pushed and popped once, so the time is Θ(n). The stack holds at most about one "
+                   "pending sibling per level, which is O(h) for height h: about log2 n entries for a balanced tree "
+                   "and a handful for a chain, because a chain has no siblings. The recursive version also uses "
+                   "Θ(h) space, but on the call stack, which CPython limits to about 1000 frames."),
+    ch("dsa.space.min_path_two_rows", "foundations.complexity.space_complexity", "Cheapest path with one row",
+       "intermediate",
+       "`grid` is a list of rows of non-negative integers. Start at the top-left cell and move only right or down to "
+       "the bottom-right cell. Return the smallest possible sum of the cells on the path, including both ends.\n\n"
+       "Use O(number of columns) extra memory: do not build a second grid. One test uses a 600 x 600 grid.",
+       "def min_path_sum(grid):\n    pass",
+       "def min_path_sum(grid):\n"
+       "    cols = len(grid[0])\n"
+       "    best = [0] * cols\n"
+       "    for r, row in enumerate(grid):\n"
+       "        for c in range(cols):\n"
+       "            if r == 0 and c == 0:\n"
+       "                best[c] = row[0]\n"
+       "            elif r == 0:\n"
+       "                best[c] = best[c - 1] + row[c]       # only from the left\n"
+       "            elif c == 0:\n"
+       "                best[c] = best[c] + row[c]           # only from above\n"
+       "            else:\n"
+       "                best[c] = min(best[c], best[c - 1]) + row[c]\n"
+       "    return best[-1]",
+       tests=[("min_path_sum([[1, 3, 1], [1, 5, 1], [4, 2, 1]])", 7), ("min_path_sum([[5]])", 5),
+              ("min_path_sum([[1, 2, 3]])", 6), ("min_path_sum([[1], [2], [3]])", 6),
+              ("min_path_sum([[1, 2], [1, 1]])", 3), ("min_path_sum([[0, 0, 0], [0, 0, 0]])", 0),
+              ("min_path_sum([[1, 9, 9], [1, 9, 9], [1, 1, 1]])", 5),
+              ("min_path_sum([[(r * 7 + c * 13) % 10 for c in range(600)] for r in range(600)])", 1797),
+              ("grid_without_copies(600)", 1797)],
+       setup="import tracemalloc as _tm\n"
+             "def grid_without_copies(n):\n"
+             "    grid = [[(r * 7 + c * 13) % 10 for c in range(n)] for r in range(n)]\n"
+             "    _tm.start()\n"
+             "    answer = min_path_sum(grid)\n"
+             "    peak = _tm.get_traced_memory()[1]\n"
+             "    _tm.stop()\n"
+             "    return answer if peak < 40 * n * n // 10 else 'used memory for a second grid'",
+       hints=["The best cost to reach cell (r, c) is grid[r][c] plus the smaller of the best costs to reach the cell "
+              "above and the cell to the left.",
+              "Row r needs only row r - 1. Keep one list `best` of length cols: before you update `best[c]` it holds "
+              "the value from the row above, and `best[c - 1]` already holds this row's value.",
+              "The first row can only be reached from the left, and the first column only from above."],
+       explanation="A full table needs rows × cols cells. Updating one row of length cols from left to right works "
+                   "because `best[c]` still holds the cell above when you read it, and `best[c - 1]` was just "
+                   "updated to the cell on the left. Time stays Θ(rows × cols); auxiliary space drops to Θ(cols). "
+                   "Do not overwrite `grid` itself to save memory unless the caller allows it: that changes the "
+                   "input."),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}

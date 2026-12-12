@@ -5,6 +5,7 @@ C = maker("complexity")
 INTRO = "foundations.complexity.algorithms_intro"
 ASYM = "foundations.complexity.asymptotic_notation"
 TIME = "foundations.complexity.time_complexity"
+SPACE = "foundations.complexity.space_complexity"
 
 QUESTIONS = [
     C("algorithm_correctness", "conceptual", "beginner",
@@ -142,4 +143,80 @@ The general lesson: a function call or operator inside a loop costs what its bod
       followups=["What is the worst case of a set lookup, and when does it happen?",
                  "How would you dedupe if the items were not hashable?"],
       practice={"python": "dsa.time.equal_pairs"}),
+    C("space_of_recursion", "analysis", "beginner",
+      "What are the time and space complexities of this function, which computes the height of a binary tree? "
+      "`def height(node): return 0 if node is None else 1 + max(height(node.left), height(node.right))`",
+      """
+**Time: Θ(n).** Every node is visited once and does O(1) work besides its two calls.
+
+**Space: Θ(h)**, where h is the height of the tree. The function allocates nothing, but each call waits for its
+children, so the call stack holds one frame per level on the current root-to-leaf path. Frames are freed when calls
+return, so the peak is the longest path, not the number of nodes.
+
+- Balanced tree: h is about log2 n, so Θ(log n). A balanced tree of 1023 nodes needs about 10 frames.
+- Degenerate tree (a chain): h = n, so Θ(n). In CPython a chain of 100,000 nodes raises `RecursionError`, because the
+  default recursion limit is 1000.
+
+If the depth can be large, rewrite it with an explicit stack of `(node, depth)` pairs or a level-by-level queue.
+That avoids the recursion limit, but the space is still Θ(h) for the stack (or Θ(width) for the queue).
+""",
+      topics=[SPACE, "foundations.recursion.recursion_limits"],
+      followups=["How would you write it without recursion?",
+                 "Is there any way to compute the height in O(1) extra space?"],
+      practice={"python": "dsa.space.max_depth_iterative"}),
+    C("constant_space_rotation", "coding", "intermediate",
+      "Rotate an array to the right by k positions. Your first answer copies slices. The interviewer asks for O(1) "
+      "extra space. What do you do?",
+      """
+The slice answer, `nums[:] = nums[-k:] + nums[:-k]`, is Θ(n) time and **Θ(n) extra space**: both slices and their
+concatenation are new lists. (`nums = nums[-k:] + nums[:-k]` is worse: it does not change the caller's list at all.)
+
+**Three reversals** do it in place:
+
+```python
+def rotate(nums, k):
+    n = len(nums)
+    if n == 0:
+        return
+    k %= n                      # k may exceed n
+    def reverse(lo, hi):
+        while lo < hi:
+            nums[lo], nums[hi] = nums[hi], nums[lo]
+            lo, hi = lo + 1, hi - 1
+    reverse(0, n - 1)           # [1 2 3 4 5 6 7] -> [7 6 5 4 3 2 1]
+    reverse(0, k - 1)           # k = 3           -> [5 6 7 4 3 2 1]
+    reverse(k, n - 1)           #                 -> [5 6 7 1 2 3 4]
+```
+
+Why it works: reversing the whole array puts the last k items first, but backwards; the two partial reversals fix the
+order inside each block. About n swaps in total: Θ(n) time, **Θ(1)** extra space.
+
+Edge cases to mention: empty array, k = 0, k a multiple of n, and k > n (reduce with `k % n`). An alternative with the
+same bounds is the cyclic-replacement method, which follows gcd(n, k) cycles.
+""",
+      topics=[SPACE],
+      followups=["How many swaps does the three-reversal method make exactly?",
+                 "How would you rotate left instead?"],
+      practice={"python": "dsa.space.rotate_in_place"}),
+    C("dp_space_reduction", "comparison", "intermediate",
+      "You have an O(n · m)-time, O(n · m)-space DP for the length of the longest common subsequence of two strings. "
+      "The strings now have 100,000 characters each. What do you change, and what do you give up?",
+      """
+The time, 10^10 cell updates, is the first problem: in Python that is far too slow, so ask whether the problem allows
+something faster (for example, if the strings are permutations, LCS reduces to a longest increasing subsequence in
+O(n log n)).
+
+The space is the second problem: a full table has about 10^10 cells, which no ordinary machine can hold. Since row i
+depends only on row i - 1, keep **two rows** (or one row plus a variable for the diagonal): **O(min(n, m))** space,
+running the rows over the shorter string. The answer is the same; on two strings of 210 and 330 characters the table
+drops from 69,841 cells to 662.
+
+What you give up is the **reconstruction**: without the full table you cannot walk back to recover the subsequence
+itself. If it is needed, Hirschberg's algorithm recovers it in linear space by divide and conquer, at about twice the
+time.
+""",
+      topics=[SPACE, "algorithm_design.dynamic_programming.string_dp"],
+      followups=["Can you do it with one row instead of two?",
+                 "Which DPs cannot be reduced this way?"],
+      practice={"python": "dsa.space.min_path_two_rows"}),
 ]

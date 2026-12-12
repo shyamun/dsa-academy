@@ -1,6 +1,6 @@
 # Curriculum Tracker
 
-_Generated 2026-12-11 by `tools/build_tracker.py` from the curriculum catalogue and the content registries – regenerate it after adding content. Nothing in this file is typed by hand._
+_Generated 2026-12-12 by `tools/build_tracker.py` from the curriculum catalogue and the content registries – regenerate it after adding content. Nothing in this file is typed by hand._
 
 ## Legend
 
@@ -21,22 +21,22 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Status | Topics | Share |
 |---|---|---|
 | Verified | 0 | 0.0 % |
-| Tested | 3 | 3.1 % |
+| Tested | 4 | 4.2 % |
 | Implemented | 0 | 0.0 % |
 | In Progress | 0 | 0.0 % |
-| Not Started | 93 | 96.9 % |
+| Not Started | 92 | 95.8 % |
 
-* Authored lessons: 3 / 96
-* Topics with ≥ 10 quiz questions: 3 / 96 (total questions: 36)
+* Authored lessons: 4 / 96
+* Topics with ≥ 10 quiz questions: 4 / 96 (total questions: 48)
 * Topics with an interactive visualisation: 0
-* Topics with auto-checked Python exercises: 3
-* Topics with interview questions: 4
+* Topics with auto-checked Python exercises: 4
+* Topics with interview questions: 7
 
 ## By domain
 
 | Domain | Topics | Lessons | In progress | Not started | Viz | Exercises | Quiz ≥ 10 |
 |---|---|---|---|---|---|---|---|
-| Foundations | 17 | 3 | 0 | 14 | 0 | 3 | 3 |
+| Foundations | 17 | 4 | 0 | 13 | 0 | 4 | 4 |
 | Linear Data Structures | 17 | 0 | 0 | 17 | 0 | 0 | 0 |
 | Searching and Sorting | 11 | 0 | 0 | 11 | 0 | 0 | 0 |
 | Trees | 10 | 0 | 0 | 10 | 0 | 0 | 0 |
@@ -56,7 +56,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | What Is an Algorithm? | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | Big-O, Big-Ω and Big-Θ | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | Analysing Running Time | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
-| Space Complexity | Not Started | — | — | — | — | — | — | 0 |
+| Space Complexity | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | Amortized Analysis | Not Started | — | — | — | — | — | — | 0 |
 | Recurrences and the Master Theorem | Not Started | — | — | — | — | — | — | 0 |
 
@@ -75,7 +75,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 |---|---|---|---|---|---|---|---|---|
 | Recursion Basics | Not Started | — | — | — | — | — | — | 0 |
 | Recursion Patterns | Not Started | — | — | — | — | — | — | 0 |
-| Recursion Limits and Iteration | Not Started | — | — | — | — | — | — | 0 |
+| Recursion Limits and Iteration | Not Started | ◐ | — | — | — | — | — | 0 |
 
 #### Mathematics for DSA
 
@@ -250,7 +250,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Grid Dynamic Programming | Not Started | — | — | — | — | — | — | 0 |
 | Knapsack Problems | Not Started | — | — | — | — | — | — | 0 |
 | Longest Increasing Subsequence | Not Started | — | — | — | — | — | — | 0 |
-| LCS and Edit Distance | Not Started | — | — | — | — | — | — | 0 |
+| LCS and Edit Distance | Not Started | ◐ | — | — | — | — | — | 0 |
 
 #### Advanced Dynamic Programming
 
