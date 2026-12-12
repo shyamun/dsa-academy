@@ -17,6 +17,7 @@ LM = "linear_structures.linked_lists.list_manipulation"
 STK = "linear_structures.stacks_queues.stacks"
 QUE = "linear_structures.stacks_queues.queues"
 MST = "linear_structures.stacks_queues.monotonic_stack"
+MQU = "linear_structures.stacks_queues.monotonic_queue"
 
 QUESTIONS = [
     # ---- Arrays and Dynamic Arrays ----
@@ -1742,4 +1743,128 @@ QUESTIONS = [
        False,
        "The span counts days with a price less than or equal to today's. With <, a day with an equal price stops "
        "the span: for 5, 5, 5, 5 it gives 1, 1, 1, 1 instead of 1, 2, 3, 4."),
+    # ---- Monotonic Queues ----
+    output("mqu-01", MQU, "beginner",
+           "from collections import deque\n"
+           "a, k = [4, 2, 12, 11, -5], 2\n"
+           "out, dq = [], deque()\n"
+           "for i, x in enumerate(a):\n"
+           "    while dq and a[dq[-1]] <= x:\n"
+           "        dq.pop()\n"
+           "    dq.append(i)\n"
+           "    if dq[0] <= i - k:\n"
+           "        dq.popleft()\n"
+           "    if i >= k - 1:\n"
+           "        out.append(a[dq[0]])\n"
+           "print(out)",
+           "[4, 12, 12, 11]",
+           "The windows are [4, 2], [2, 12], [12, 11] and [11, -5]. 12 clears 2 from the back, and 12 expires at the "
+           "front when the window moves past it, leaving 11."),
+    mcq("mqu-02", MQU, "beginner",
+        "In a monotonic queue for the sliding window maximum, the values of the indices in the deque, read from front "
+        "to back, are always ...",
+        ["decreasing, so the front is the window's maximum", "increasing, so the back is the window's maximum",
+         "in the same order as they appear in the window, unsorted", "all equal"],
+        0,
+        "Before an index joins at the back, every index whose value is at most the new value is popped, so each "
+        "value is smaller than the one in front of it. The front is the maximum."),
+    tf("mqu-03", MQU, "beginner",
+       "In the sliding window maximum, an index is removed from the front of the deque when its value is smaller "
+       "than the new value.",
+       False,
+       "Smaller values are removed from the back. The front is removed only when its index has slid out of the "
+       "window, which is a check on the position, not on the value."),
+    numeric("mqu-04", MQU, "intermediate",
+            "How many comparisons does taking max of every window make for n = 2000 values and k = 100? (max makes "
+            "k - 1 comparisons per window.)",
+            188199,
+            "There are n - k + 1 = 1901 windows of k - 1 = 99 comparisons each: 188,199, the number the lesson's "
+            "program counts on every input. The deque needs at most 2n - 2 = 3,998.",
+            verify="print((2000 - 100 + 1) * (100 - 1))"),
+    numeric("mqu-05", MQU, "intermediate",
+            "The deque for the sliding window maximum scans 2000 strictly increasing values with k = 100. How many "
+            "value comparisons does its back-cleaning loop make?",
+            1999,
+            "Every value after the first pops its one predecessor (one true comparison) and then finds the deque "
+            "empty, so there is no failed comparison: n - 1 = 1999.",
+            verify="from collections import deque\na, k = list(range(2000)), 100\nc, dq = 0, deque()\n"
+                   "for i, x in enumerate(a):\n    while dq:\n        c += 1\n        if a[dq[-1]] <= x:\n"
+                   "            dq.pop()\n        else:\n            break\n    dq.append(i)\n"
+                   "    if dq[0] <= i - k:\n        dq.popleft()\nprint(c)"),
+    mcq("mqu-06", MQU, "intermediate",
+        "The window ending at index i has length k. When should the front index f be removed?",
+        ["When f <= i - k", "When f < i - k", "When f <= i - k + 1", "When f == i"],
+        0,
+        "The window covers i - k + 1 .. i, so index i - k and anything earlier is outside it. Using f < i - k keeps "
+        "a window of k + 1 values."),
+    output("mqu-07", MQU, "intermediate",
+           "from collections import deque\n"
+           "a, k = [5, 1, 4, 2, 3], 3\n"
+           "out, dq = [], deque()\n"
+           "for i, x in enumerate(a):\n"
+           "    while dq and a[dq[-1]] >= x:\n"
+           "        dq.pop()\n"
+           "    dq.append(i)\n"
+           "    if dq[0] <= i - k:\n"
+           "        dq.popleft()\n"
+           "    if i >= k - 1:\n"
+           "        out.append(a[dq[0]])\n"
+           "print(out)",
+           "[1, 1, 2]",
+           "Popping while the back is greater than or equal to the new value keeps the deque increasing, so the "
+           "front is the minimum. The windows [5, 1, 4], [1, 4, 2] and [4, 2, 3] have minima 1, 1 and 2."),
+    tf("mqu-08", MQU, "intermediate",
+       "At most one index can expire from the front of the deque in each step of the sliding window maximum.",
+       True,
+       "The window moves one place per step, so only index i - k leaves it. The deque's indices increase from front "
+       "to back, so if it is still there it is at the front, and a single if is enough."),
+    multi("mqu-09", MQU, "intermediate",
+          "Which problems does a monotonic deque solve in O(n)?",
+          ["Minimum of every window of k values",
+           "Median of every window of k values",
+           "Longest run whose maximum minus minimum is at most a limit",
+           "Shortest run with sum at least T when values can be negative"],
+          [0, 2, 3],
+          "The deque gives the maximum or minimum of a window whose ends only move forward, and an increasing deque "
+          "of prefix sums gives the shortest run. A median needs the middle value, which a deque does not keep; it "
+          "needs two heaps or a balanced tree."),
+    output("mqu-10", MQU, "advanced",
+           "from collections import deque\n"
+           "def shortest(nums, t):\n"
+           "    p = [0]\n"
+           "    for x in nums:\n"
+           "        p.append(p[-1] + x)\n"
+           "    best, dq = len(nums) + 1, deque()\n"
+           "    for j in range(len(p)):\n"
+           "        while dq and p[j] - p[dq[0]] >= t:\n"
+           "            best = min(best, j - dq.popleft())\n"
+           "        while dq and p[dq[-1]] >= p[j]:\n"
+           "            dq.pop()\n"
+           "        dq.append(j)\n"
+           "    return best if best <= len(nums) else 0\n"
+           "print(shortest([2, -1, 2], 3), shortest([3, -2, 5], 4), shortest([1, 2], 4))",
+           "3 1 0",
+           "[2, -1, 2] needs all three values to reach 3. In [3, -2, 5] the single 5 is enough. [1, 2] adds up to "
+           "only 3, so there is no answer and the function returns 0."),
+    mcq("mqu-11", MQU, "advanced",
+        "For the shortest run with sum at least T, why does the usual grow-and-shrink window fail when values can be "
+        "negative?",
+        ["Adding a value can lower the sum and removing one can raise it, so the sum no longer tells the method "
+         "which end to move",
+         "Negative values make the prefix sums too large to store",
+         "The window can never become valid",
+         "Python cannot compare negative numbers with the target"],
+        0,
+        "The two-pointer method assumes that extending the window never lowers its sum. With negatives that is "
+        "false. For [-5, 1, 6] and T = 6 the whole window sums to only 2, so it never shrinks past -5 and reports no "
+        "answer, while prefix sums with an increasing deque find the single 6."),
+    numeric("mqu-12", MQU, "advanced",
+            "Pick a non-empty subsequence of [10, 2, -10, 5, 20] in which consecutive picks are at most 2 places "
+            "apart. What is the largest possible sum?",
+            37,
+            "Pick 10, 2, 5 and 20, jumping over -10 (from index 1 to index 3 is 2 places). The recurrence "
+            "best[i] = a[i] + max(0, best of the previous 2) gives 37, and a decreasing deque over best makes it "
+            "O(n).",
+            verify="a, k = [10, 2, -10, 5, 20], 2\nbest = []\nfor i, x in enumerate(a):\n"
+                   "    best.append(x + max([0] + best[max(0, i - k):i]))\nprint(max(best))"),
 ]

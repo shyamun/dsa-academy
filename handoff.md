@@ -260,12 +260,39 @@ The owner asked for the curriculum to continue at a high standard without asking
   then the full suite.
 
 
+- **Module `linear_structures.stacks_queues` is now complete (4 of 4 lessons):** `stacks`, `queues`,
+  `monotonic_stack` and `monotonic_queue`. Each has 3 challenges (12 in all, prefixes `dsa.stk.`, `dsa.que.`,
+  `dsa.mono.`, `dsa.mq.`, with 3 to 4 saved wrong answers each), 12 quiz questions (appended to
+  `exercises/question_bank/linear_structures_q.py`, ids `stk-`, `que-`, `mst-`, `mqu-`) and 2 interview questions (new
+  file `exercises/interview_bank/stacks_queues_iq.py`, category `"stacks_queues"`, `S = maker("stacks_queues")`).
+  The sliding window maximum was already a challenge (`dsa.coll.window_max`) and an interview question in the Python
+  for DSA module, so the Monotonic Queues lesson links to it and its challenges are the harder uses instead: the
+  longest window within a limit (two deques), the shortest run with sum at least T when values can be negative
+  (prefix sums and an increasing deque, the follow-on to `dsa.sw.shortest_at_least`) and a dynamic programme whose
+  transition is a window maximum (`dsa.mq.best_jump_sum`).
+- **No new visualisation.** None is on the `APP_FEATURES.md` target list for this module, so the app stays at 88%.
+- **Test techniques for stacks and queues, to reuse:** the challenge `setup` gives the learner a counting `Stack`
+  class where the task says "use only stacks" (`dsa.que.two_stack_queue`), and most limits count order comparisons
+  on the values with an `int` subclass (`Num`), allowing a small multiple of n. Counting reads on the input list does
+  not work here, because an answer that copies the list first slips past the counter; count operations on the values
+  instead. For sums (`dsa.mq.shortest_at_least`, `dsa.mq.best_jump_sum`) the subclass also overrides `+` and `-` so
+  the running sums keep counting.
+- **Timeout-only wrong answers:** still 19; every new O(n^2) or O(nk) wrong answer fails a counting test first.
+- **Lesson facts worth knowing:** Stacks counts 47,996,000 characters scanned by repeated `replace("()", "")` for
+  4,000 nested pairs (3d^2 - d) and checks 100,000 levels of nesting with a list stack. Queues counts the items moved
+  by `list.pop(0)` and the copies made by a growing ring buffer. Monotonic Stacks counts 1,999,000 comparisons for
+  the brute-force next greater element on 2,000 falling values against 1,999 for the stack. Monotonic Queues counts
+  188,199 comparisons for `max` of every window (n = 2,000, k = 100) against at most 2n - 2 for the deque.
+- **Checks run on Linux, Python 3.13:** mathcheck and smoke on each new lesson, `check_outputs.py`, every new
+  quiz output and `verify` script, every new challenge against its starter and its wrong answers, alternative
+  solutions for the stack challenges, then the full suite before each push.
+
 ### Next
 
-1. Module `linear_structures.stacks_queues` (stacks, queues, monotonic stack, monotonic queue), then
-   `searching_sorting`. `CHECKLIST.md` lists the lessons in order.
-2. The rest of the visualisation target list in `APP_FEATURES.md` as their modules are written. Each one built raises
-   feature 10's score by 1/12 of a feature; update `APP_PCT` to match.
+1. Module `searching_sorting.searching` (linear search, binary search, binary search on the answer), then
+   `searching_sorting.sorting`. `CHECKLIST.md` lists the lessons in order.
+2. The merge sort and quicksort visualisation on the `APP_FEATURES.md` target list belongs with the sorting module.
+   Each visualisation built raises feature 10's score by 1/12 of a feature; update `APP_PCT` to match.
 
 ## Verified on 2026-12-11
 

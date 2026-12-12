@@ -126,8 +126,9 @@ formulas (no raw `\(` or `$$` visible), tables have borders and aligned columns,
 | Stacks | linear_structures.stacks_queues.stacks |
 | Queues and Deques | linear_structures.stacks_queues.queues |
 | Monotonic Stacks | linear_structures.stacks_queues.monotonic_stack |
+| Monotonic Queues | linear_structures.stacks_queues.monotonic_queue |
 
-- [ ] All thirty-three lessons render correctly (note any formula that shows as raw text, with the lesson and section).
+- [ ] All thirty-four lessons render correctly (note any formula that shows as raw text, with the lesson and section).
 - [ ] The Playground runs each Python Implementation block within the app's 10-second limit.
 
 ## 4. Challenges in the Playground
@@ -336,3 +337,20 @@ Lists") and one new visualisation. Things to check on Windows:
   stay visible (skip arrows curve below the nodes, backward arrows above) and that the slash for a null link shows.
   The Singly Linked Lists and Reversing and Merging Lists lessons should show its button.
 - [ ] Linked list lessons, challenges, quiz and interview questions behave the same on Windows.
+
+## Stacks and queues module (added 2026-12-12)
+
+Four new lessons (`linear_structures.stacks_queues.*`, listed in step 3), 12 challenges (`dsa.stk.*`, `dsa.que.*`,
+`dsa.mono.*`, `dsa.mq.*`), 48 quiz questions (in `exercises/question_bank/linear_structures_q.py`, ids `stk-`, `que-`,
+`mst-`, `mqu-`) and 8 interview questions in a new file (`exercises/interview_bank/stacks_queues_iq.py`, category
+"Stacks & Queues"). No new visualisation. Things to check on Windows:
+
+- **Counting tests in challenges:** most of these challenges count order comparisons with an `int` subclass, and
+  `dsa.mq.shortest_at_least` and `dsa.mq.best_jump_sum` also count through `+` and `-`. If a reference solution
+  fails one of them on 3.15, report the count it reached.
+- **Program outputs:** every number in the four lessons comes from a fixed input or a fixed generator, so the output
+  blocks should match exactly. If one differs, report the lesson and the line.
+- **Monotonic Queues lesson, Python Implementation:** the deque traces are wide lines; check that they do not wrap
+  in a way that hides the columns.
+- [ ] Stacks and queues lessons, challenges, quiz and interview questions behave the same on Windows.
+

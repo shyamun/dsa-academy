@@ -5,6 +5,7 @@ S = maker("stacks_queues")
 STK = "linear_structures.stacks_queues.stacks"
 QUE = "linear_structures.stacks_queues.queues"
 MST = "linear_structures.stacks_queues.monotonic_stack"
+MQU = "linear_structures.stacks_queues.monotonic_queue"
 
 QUESTIONS = [
     S("valid_brackets", "coding", "beginner",
@@ -210,4 +211,82 @@ For `[2, 1, 5, 6, 2, 3]` the answer is 10 (height 5 over the bars 5 and 6).
                  "How would you solve trapping rain water with a stack?",
                  "Can you find the left and right boundaries in two separate passes instead?"],
       practice={"python": "dsa.mono.largest_rectangle"}),
+    S("longest_within_limit", "coding", "advanced",
+      "Given a list of integers and a limit, find the length of the longest contiguous run in which the largest value "
+      "minus the smallest value is at most the limit. Do it in O(n).",
+      """
+Use two pointers, and keep the window's maximum and minimum with **two monotonic deques** of indices: one whose
+values fall from front to back (maximum at the front) and one whose values rise (minimum at the front).
+
+```python-norun
+from collections import deque
+
+def longest_within(nums, limit):
+    maxq, minq = deque(), deque()
+    left = best = 0
+    for right, x in enumerate(nums):
+        while maxq and nums[maxq[-1]] <= x:
+            maxq.pop()
+        maxq.append(right)
+        while minq and nums[minq[-1]] >= x:
+            minq.pop()
+        minq.append(right)
+        while nums[maxq[0]] - nums[minq[0]] > limit:
+            left += 1                       # shrink from the left
+            if maxq[0] < left:
+                maxq.popleft()
+            if minq[0] < left:
+                minq.popleft()
+        best = max(best, right - left + 1)
+    return best
+```
+
+- Both pointers only move forward, and each index enters and leaves each deque once: **O(n)** time, O(n) space in the
+  worst case.
+- Calling `max` and `min` on the window after every move is O(n) per step, O(n^2) in all; a sorted container gives
+  O(n log n).
+- For `[10, 1, 2, 4, 7, 2]` and limit 5 the answer is 4, the run `[2, 4, 7, 2]`.
+""",
+      topics=[MQU],
+      followups=["Why is it enough to compare the two fronts after every move?",
+                 "How would you return the run itself?",
+                 "What changes if the limit applies to the sum instead of the spread?"],
+      practice={"python": "dsa.mq.longest_within_limit"}),
+    S("shortest_subarray_at_least", "coding", "advanced",
+      "Given a list of integers that may be negative and a positive target T, find the length of the shortest "
+      "non-empty contiguous run with sum at least T, or 0 if there is none. Why does the usual sliding window fail?",
+      """
+The grow-and-shrink window assumes that adding a value never lowers the sum. Negative values break that, so use
+**prefix sums**: with p[0] = 0, the sum of `nums[i:j]` is p[j] - p[i]. Scan j and keep a deque of candidate starts
+whose prefix values increase from front to back.
+
+```python-norun
+from collections import deque
+
+def shortest_at_least(nums, t):
+    p = [0]
+    for x in nums:
+        p.append(p[-1] + x)
+    best, dq = len(nums) + 1, deque()
+    for j in range(len(p)):
+        while dq and p[j] - p[dq[0]] >= t:
+            best = min(best, j - dq.popleft())   # later ends from this start are only longer
+        while dq and p[dq[-1]] >= p[j]:
+            dq.pop()                             # j is a later start with a sum at least as large
+        dq.append(j)
+    return best if best <= len(nums) else 0
+```
+
+- **Front pop is safe:** once start i reaches T at end j, any later end gives a longer run from i.
+- **Back pop is safe:** if p[b] >= p[j] with b < j, then for every later end m, start j gives a sum at least as
+  large over a shorter run.
+- Each prefix index enters and leaves once: **O(n)** time and O(n) space, against O(n^2) for every start and end.
+
+For `[2, -1, 2]` and T = 3 the answer is 3; for `[-5, 1, 6]` and T = 6 it is 1; for `[1, 2]` and T = 4 it is 0.
+""",
+      topics=[MQU],
+      followups=["How does the answer change if every value is positive?",
+                 "How would you return the run itself, not just its length?",
+                 "How would you find the longest run with sum at most T instead?"],
+      practice={"python": "dsa.mq.shortest_at_least"}),
 ]
