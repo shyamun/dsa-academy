@@ -3,6 +3,7 @@ from exercises.interview_bank import maker
 
 S = maker("searching_sorting")
 LIN = "searching_sorting.searching.linear_search"
+BIN = "searching_sorting.searching.binary_search"
 
 QUESTIONS = [
     S("linear_vs_binary", "comparison", "beginner",
@@ -58,4 +59,77 @@ for `min` and then `max`. Time stays O(n); the saving is in the constant.
                  "How many comparisons do you need to find the second largest value?",
                  "Is the saving worth it in Python, where min and max run in C?"],
       practice={"python": "dsa.lin.min_and_max"}),
+    S("first_last_position", "coding", "intermediate",
+      "Given a sorted array that may contain repeated values, return the first and last index of a target, or "
+      "(-1, -1) if it is missing, in O(log n).",
+      """
+Run **two** binary searches with a half-open interval: the lower bound (first index with a value at least x) and
+the upper bound (first index with a value greater than x).
+
+```python-norun
+def bound(a, x, strict):
+    lo, hi = 0, len(a)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if a[mid] < x or (not strict and a[mid] == x):
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
+
+def first_last(a, x):
+    first = bound(a, x, True)
+    if first == len(a) or a[first] != x:
+        return (-1, -1)
+    return (first, bound(a, x, False) - 1)
+```
+
+- Each search is O(log n) **whatever the number of copies**. Finding one copy and walking outwards is
+  O(log n + k) for k copies, which is O(n) when most of the array is x.
+- The count of x is `upper - lower`; the insertion point is `lower`.
+- In Python these are `bisect.bisect_left` and `bisect.bisect_right`.
+""",
+      topics=[BIN],
+      followups=["How would you count the values between low and high?",
+                 "What goes wrong if you write `lo = mid` in the lower bound?",
+                 "How would you do this on a sorted linked list, and what would it cost?"],
+      practice={"python": "dsa.bin.first_last"}),
+    S("rotated_sorted_search", "coding", "intermediate",
+      "A sorted array of distinct values has been rotated at an unknown point, such as [40, 52, 3, 9, 15, 22]. "
+      "Find the index of a target in O(log n).",
+      """
+At every step, at least one half of `a[lo..hi]` is in sorted order. Use it to decide which half to keep.
+
+```python-norun
+def search_rotated(a, t):
+    lo, hi = 0, len(a) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if a[mid] == t:
+            return mid
+        if a[lo] <= a[mid]:                 # left half in order (<= matters when lo == mid)
+            if a[lo] <= t < a[mid]:
+                hi = mid - 1
+            else:
+                lo = mid + 1
+        else:                               # right half in order
+            if a[mid] < t <= a[hi]:
+                lo = mid + 1
+            else:
+                hi = mid - 1
+    return -1
+```
+
+- Each step discards half of the interval, so the search is **O(log n)**.
+- `a[lo] <= a[mid]` must use `<=`: when only two items are left, `lo == mid`, and `<` would send the search the
+  wrong way.
+- Finding the rotation point by scanning first is O(n); it can itself be found by binary search, comparing
+  `a[mid]` with `a[hi]`.
+- With repeated values, `a[lo] == a[mid] == a[hi]` gives no information and the worst case becomes O(n).
+""",
+      topics=[BIN],
+      followups=["How would you find the smallest value of the rotated array?",
+                 "What changes if the array can contain duplicates?",
+                 "How would you find how many places the array was rotated by?"],
+      practice={"python": "dsa.bin.search_rotated"}),
 ]

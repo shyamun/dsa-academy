@@ -2,6 +2,7 @@
 from exercises.question_bank import mcq, multi, numeric, output, tf
 
 LIN = "searching_sorting.searching.linear_search"
+BIN = "searching_sorting.searching.binary_search"
 
 QUESTIONS = [
     # ---- Linear Search ----
@@ -94,4 +95,118 @@ QUESTIONS = [
        False,
        "Self-organising lists gain only when some keys are much more popular than others. With even requests the "
        "expected position of a key stays about the same, and each move costs work of its own."),
+    # ---- Binary Search ----
+    output("bin-01", BIN, "beginner",
+           "a = [3, 7, 11, 15, 19, 24, 28, 31]\n"
+           "lo, hi, mids = 0, len(a) - 1, []\n"
+           "while lo <= hi:\n"
+           "    mid = (lo + hi) // 2\n"
+           "    mids.append(a[mid])\n"
+           "    if a[mid] == 24:\n"
+           "        break\n"
+           "    if a[mid] < 24:\n"
+           "        lo = mid + 1\n"
+           "    else:\n"
+           "        hi = mid - 1\n"
+           "print(mids)",
+           "[15, 24]",
+           "The first middle is index 3, value 15, which is too small, so the search continues in indices 4 to 7. "
+           "Their middle is index 5, value 24."),
+    numeric("bin-02", BIN, "beginner",
+            "At most how many loop iterations does binary search need on a sorted list of 1,000,000 values?",
+            20,
+            "Each iteration leaves at most half of the values, so the bound is floor(log2 n) + 1, the number of "
+            "binary digits of n. 1,000,000 has 20 binary digits, and the lesson's program measures 20.",
+            verify="print((1000000).bit_length())"),
+    numeric("bin-03", BIN, "intermediate",
+            "Binary search needs at most 10 iterations for 1000 values. How many does it need, at most, for 1024 "
+            "values?",
+            11,
+            "1024 = 2^10 has 11 binary digits, so floor(log2 1024) + 1 = 11. Crossing a power of two adds one "
+            "iteration, which the lesson's table shows.",
+            verify="print((1024).bit_length())"),
+    output("bin-04", BIN, "beginner",
+           "import bisect\n"
+           "b = [1, 2, 2, 2, 5, 5, 8]\n"
+           "print(bisect.bisect_left(b, 2), bisect.bisect_right(b, 2), bisect.bisect_left(b, 4))",
+           "1 4 4",
+           "The first 2 is at index 1 and the first value greater than 2 is at index 4, so there are 4 - 1 = 3 twos. "
+           "4 is missing, and it would be inserted at index 4, before the first 5."),
+    mcq("bin-05", BIN, "intermediate",
+        "In the half-open lower-bound search (`lo, hi = 0, len(a)`, `while lo < hi`), what should happen when "
+        "`a[mid] >= x`?",
+        ["`hi = mid`, because mid itself may be the answer", "`hi = mid - 1`", "`lo = mid`", "return mid at once"],
+        0,
+        "Lower bound is the first index with a value at least x, and mid has such a value, so it must stay in "
+        "the interval. Since mid < hi whenever lo < hi, setting hi = mid still shrinks the interval."),
+    tf("bin-06", BIN, "intermediate",
+       "Writing `lo = mid` instead of `lo = mid + 1` in a lower-bound search can make the loop run forever.",
+       True,
+       "When hi = lo + 1, mid = lo, so lo = mid changes nothing and the interval never shrinks. The lesson's "
+       "program gets stuck on lower_bound([1, 3], 2) at lo = 0, hi = 1, while target 0 still works."),
+    output("bin-07", BIN, "intermediate",
+           "def lower_bound(a, x):\n"
+           "    lo, hi = 0, len(a)\n"
+           "    while lo < hi:\n"
+           "        mid = (lo + hi) // 2\n"
+           "        if a[mid] < x:\n"
+           "            lo = mid + 1\n"
+           "        else:\n"
+           "            hi = mid\n"
+           "    return lo\n"
+           "c = [2, 4, 4, 4, 4, 7, 9, 9]\n"
+           "print(lower_bound(c, 4), lower_bound(c, 5) - 1, lower_bound(c, 10))",
+           "1 4 8",
+           "The first 4 is at index 1. The first value at least 5 is the 7 at index 5, so the last 4 is at index 4. "
+           "Nothing is at least 10, so the answer is len(c) = 8."),
+    mcq("bin-08", BIN, "beginner",
+        "Which condition must hold for binary search on a list to give correct answers?",
+        ["The list is sorted", "The list has no repeated values", "The list length is a power of two",
+         "The list holds integers"],
+        0,
+        "Binary search discards half the list on the assumption that everything on one side of mid is smaller "
+        "and everything on the other side larger. Repeats, odd lengths and any comparable values are fine."),
+    output("bin-09", BIN, "advanced",
+           "def search_rotated(a, t):\n"
+           "    lo, hi = 0, len(a) - 1\n"
+           "    while lo <= hi:\n"
+           "        mid = (lo + hi) // 2\n"
+           "        if a[mid] == t:\n"
+           "            return mid\n"
+           "        if a[lo] <= a[mid]:\n"
+           "            if a[lo] <= t < a[mid]:\n"
+           "                hi = mid - 1\n"
+           "            else:\n"
+           "                lo = mid + 1\n"
+           "        else:\n"
+           "            if a[mid] < t <= a[hi]:\n"
+           "                lo = mid + 1\n"
+           "            else:\n"
+           "                hi = mid - 1\n"
+           "    return -1\n"
+           "r = [40, 52, 61, 70, 3, 9, 15, 22, 31]\n"
+           "print(search_rotated(r, 9), search_rotated(r, 61), search_rotated(r, 50))",
+           "5 2 -1",
+           "For 9: mid is index 4 (value 3); the left half [40, 52, 61, 70, 3] is not in order, so the right half "
+           "is, and 9 lies in 3..31, so the search goes right and finds 9 at index 5. 61 is in the ordered left "
+           "half. 50 is in neither run."),
+    multi("bin-10", BIN, "intermediate",
+          "Which questions can lower and upper bounds answer on a sorted list in O(log n)?",
+          ["How many copies of x are there?", "Where should x be inserted to keep the list sorted?",
+           "How many values lie between low and high?", "Which value appears most often?"],
+          [0, 1, 2],
+          "Copies are upper - lower, the insertion point is the lower bound, and a range count is "
+          "upper(high) - lower(low). The most frequent value needs a look at every run of equal values."),
+    tf("bin-11", BIN, "beginner",
+       "Binary search is a good way to find a value in a singly linked list whose values are sorted.",
+       False,
+       "Binary search needs to jump to the middle in O(1). In a linked list, reaching the middle means following "
+       "about n/2 links, so a binary search costs O(n) per search and gives no advantage over a linear search."),
+    numeric("bin-12", BIN, "intermediate",
+            "Guessing a whole number from 1 to 100, with the answer 'higher' or 'lower' after each wrong guess, how "
+            "many guesses are always enough if you guess the middle each time?",
+            7,
+            "Each guess halves the numbers left, and 2^7 = 128 is the first power of two at least 100, so 7 guesses "
+            "are always enough (floor(log2 100) + 1 = 7).",
+            verify="print((100).bit_length())"),
 ]

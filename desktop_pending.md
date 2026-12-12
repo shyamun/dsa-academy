@@ -128,8 +128,9 @@ formulas (no raw `\(` or `$$` visible), tables have borders and aligned columns,
 | Monotonic Stacks | linear_structures.stacks_queues.monotonic_stack |
 | Monotonic Queues | linear_structures.stacks_queues.monotonic_queue |
 | Linear Search | searching_sorting.searching.linear_search |
+| Binary Search | searching_sorting.searching.binary_search |
 
-- [ ] All thirty-five lessons render correctly (note any formula that shows as raw text, with the lesson and section).
+- [ ] All thirty-six lessons render correctly (note any formula that shows as raw text, with the lesson and section).
 - [ ] The Playground runs each Python Implementation block within the app's 10-second limit.
 
 ## 4. Challenges in the Playground

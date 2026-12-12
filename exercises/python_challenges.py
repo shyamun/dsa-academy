@@ -10416,6 +10416,415 @@ CHALLENGES: list[dict] = [
                "        if big > hi:\n"
                "            hi = big\n"
                "    return lo, hi")]),
+    # ---- Binary Search ----
+    ch("dsa.bin.closest_value", "searching_sorting.searching.binary_search", "Closest value in a sorted list", "beginner",
+       "`a` is a non-empty list of numbers sorted from smallest to largest. Write `closest(a, x)` that "
+       "returns the value in `a` nearest to `x`. If two values are equally near, return the smaller one.\n\n"
+       "`closest([1, 4, 9, 15], 11)` is 9, and `closest([1, 4, 9, 15], 12)` is 9 as well (9 and 15 are both 3 "
+       "away).\n\n"
+       "The tests also pass a read-only sequence that supports only `len(a)`, `a[i]` (and slices) and `for` "
+       "loops, and counts every item read. A search may read at most `2 * len(a).bit_length() + 4` items, so "
+       "scanning the list is too slow.",
+       "def closest(a, x):\n"
+       "    pass",
+       "def closest(a, x):\n"
+       "    lo, hi = 0, len(a)                          # find the first index whose value is >= x\n"
+       "    while lo < hi:\n"
+       "        mid = (lo + hi) // 2\n"
+       "        if a[mid] < x:\n"
+       "            lo = mid + 1\n"
+       "        else:\n"
+       "            hi = mid\n"
+       "    if lo == 0:\n"
+       "        return a[0]\n"
+       "    if lo == len(a):\n"
+       "        return a[-1]\n"
+       "    before, after = a[lo - 1], a[lo]            # x lies between these two neighbours\n"
+       "    return before if x - before <= after - x else after",
+       tests=[("closest([1, 4, 9, 15], 11)", 9),
+              ("closest([1, 4, 9, 15], 12)", 9),
+              ("closest([1, 4, 9, 15], -5)", 1),
+              ("closest([1, 4, 9, 15], 100)", 15),
+              ("closest([1, 4, 9, 15], 9)", 9),
+              ("closest([7], 3)", 7),
+              ("closest([2, 2, 2, 8], 5)", 2),
+              ("matches_brute()", True),
+              ("few_reads(100000)", True),
+              ("big(300000)", [1, 123455, 1999988, 999998])],
+       setup="class Probe:\n"
+             "    \"\"\"A read-only sequence that counts reads in Probe.reads: len(a), a[i], slices and iteration.\"\"\"\n"
+             "    reads = 0\n"
+             "    def __init__(self, data):\n"
+             "        self._d = list(data)\n"
+             "    def __len__(self):\n"
+             "        return len(self._d)\n"
+             "    def __getitem__(self, i):\n"
+             "        if isinstance(i, slice):\n"
+             "            part = self._d[i]\n"
+             "            Probe.reads += len(part)\n"
+             "            return part\n"
+             "        Probe.reads += 1\n"
+             "        return self._d[i]\n"
+             "def lcg(n, seed, mod):\n"
+             "    out, x = [], seed\n"
+             "    for _ in range(n):\n"
+             "        x = (x * 1103515245 + 12345) % 2147483648\n"
+             "        out.append((x >> 10) % mod)\n"
+             "    return out\n"
+             "import bisect\n"
+             "def brute(a, x):\n"
+             "    return min(a, key=lambda v: (abs(v - x), v))\n"
+             "def matches_brute():\n"
+             "    for seed in range(60):\n"
+             "        a = sorted(lcg(seed % 12 + 1, seed, 30))\n"
+             "        for x in range(-3, 34):\n"
+             "            if closest(list(a), x) != brute(a, x):\n"
+             "                return a, x\n"
+             "    return True\n"
+             "def near(data, x):\n"
+             "    i = bisect.bisect_left(data, x)\n"
+             "    return min(data[max(0, i - 1):i + 1], key=lambda v: (abs(v - x), v))\n"
+             "def few_reads(n):\n"
+             "    data = sorted(lcg(n, 4, 10 ** 7))\n"
+             "    seq = Probe(data)\n"
+             "    limit = 2 * n.bit_length() + 4\n"
+             "    for x in lcg(200, 9, 10 ** 7) + [-1, 10 ** 8]:\n"
+             "        Probe.reads = 0\n"
+             "        got = closest(seq, x)\n"
+             "        if Probe.reads > limit or got != near(data, x):\n"
+             "            return False, x\n"
+             "    return True\n"
+             "def big(n):\n"
+             "    a = sorted(lcg(n, 5, 2000000))\n"
+             "    return [closest(a, x) for x in (0, 123456, 1999999, 1000000)]",
+       hints=["Find the first index whose value is at least x, with a lower-bound binary search.",
+              "The closest value is either at that index or just before it. Check both, taking care when the "
+              "index is 0 or `len(a)`.",
+              "Compare `x - before` with `after - x`; on a tie, return `before`, the smaller value."],
+       explanation="The lower bound splits the list into values below x and values at least x, so the nearest "
+                   "value is one of the two neighbours of that boundary. The search reads about log2 n items "
+                   "and then two more, against n for a scan. Ties go to the smaller value because `x - before "
+                   "<= after - x` picks `before` when the distances are equal.",
+       wrong=[("scans the whole list",
+               "def closest(a, x):\n"
+               "    best = a[0]\n"
+               "    for v in a:\n"
+               "        if abs(v - x) < abs(best - x):\n"
+               "            best = v\n"
+               "    return best"),
+              ("returns the larger value on a tie",
+               "def closest(a, x):\n"
+               "    lo, hi = 0, len(a)\n"
+               "    while lo < hi:\n"
+               "        mid = (lo + hi) // 2\n"
+               "        if a[mid] < x:\n"
+               "            lo = mid + 1\n"
+               "        else:\n"
+               "            hi = mid\n"
+               "    if lo == 0:\n"
+               "        return a[0]\n"
+               "    if lo == len(a):\n"
+               "        return a[-1]\n"
+               "    before, after = a[lo - 1], a[lo]\n"
+               "    return before if x - before < after - x else after"),
+              ("returns the value at the insertion point without checking the one before it",
+               "def closest(a, x):\n"
+               "    lo, hi = 0, len(a)\n"
+               "    while lo < hi:\n"
+               "        mid = (lo + hi) // 2\n"
+               "        if a[mid] < x:\n"
+               "            lo = mid + 1\n"
+               "        else:\n"
+               "            hi = mid\n"
+               "    return a[min(lo, len(a) - 1)]"),
+              ("forgets that x can be beyond the last value",
+               "def closest(a, x):\n"
+               "    lo, hi = 0, len(a)\n"
+               "    while lo < hi:\n"
+               "        mid = (lo + hi) // 2\n"
+               "        if a[mid] < x:\n"
+               "            lo = mid + 1\n"
+               "        else:\n"
+               "            hi = mid\n"
+               "    if lo == 0:\n"
+               "        return a[0]\n"
+               "    before, after = a[lo - 1], a[lo]\n"
+               "    return before if x - before <= after - x else after")]),
+    ch("dsa.bin.first_last", "searching_sorting.searching.binary_search", "First and last position of a value", "intermediate",
+       "`a` is a list sorted from smallest to largest, possibly with repeated values. Write `first_last(a, "
+       "x)` that returns the pair `(first, last)` of the first and last indices holding `x`, or `(-1, -1)` if "
+       "`x` is not there.\n\n"
+       "`first_last([2, 4, 4, 4, 7], 4)` is `(1, 3)`.\n\n"
+       "The tests also pass a read-only sequence that supports only `len(a)`, `a[i]` (and slices) and `for` "
+       "loops, and counts every item read. A search may read at most `4 * len(a).bit_length() + 6` items, so "
+       "finding one copy and walking left and right from it is too slow when there are many copies.",
+       "def first_last(a, x):\n"
+       "    pass",
+       "def first_last(a, x):\n"
+       "    def bound(strict):\n"
+       "        lo, hi = 0, len(a)                      # half-open interval [lo, hi)\n"
+       "        while lo < hi:\n"
+       "            mid = (lo + hi) // 2\n"
+       "            if a[mid] < x or (not strict and a[mid] == x):\n"
+       "                lo = mid + 1\n"
+       "            else:\n"
+       "                hi = mid\n"
+       "        return lo\n"
+       "    first = bound(True)                         # first index with a value >= x\n"
+       "    if first == len(a) or a[first] != x:\n"
+       "        return (-1, -1)\n"
+       "    return (first, bound(False) - 1)            # first index with a value > x, minus one",
+       tests=[("first_last([2, 4, 4, 4, 7], 4)", (1, 3)),
+              ("first_last([2, 4, 4, 4, 7], 5)", (-1, -1)),
+              ("first_last([2, 4, 4, 4, 7], 2)", (0, 0)),
+              ("first_last([2, 4, 4, 4, 7], 7)", (4, 4)),
+              ("first_last([], 1)", (-1, -1)),
+              ("first_last([3, 3, 3], 3)", (0, 2)),
+              ("first_last([1, 2, 3], 0)", (-1, -1)),
+              ("matches_brute()", True),
+              ("few_reads(100000)", True),
+              ("big(300000)", ((0, 301), (150221, 150505), (299706, 299999), (-1, -1)))],
+       setup="class Probe:\n"
+             "    \"\"\"A read-only sequence that counts reads in Probe.reads: len(a), a[i], slices and iteration.\"\"\"\n"
+             "    reads = 0\n"
+             "    def __init__(self, data):\n"
+             "        self._d = list(data)\n"
+             "    def __len__(self):\n"
+             "        return len(self._d)\n"
+             "    def __getitem__(self, i):\n"
+             "        if isinstance(i, slice):\n"
+             "            part = self._d[i]\n"
+             "            Probe.reads += len(part)\n"
+             "            return part\n"
+             "        Probe.reads += 1\n"
+             "        return self._d[i]\n"
+             "def lcg(n, seed, mod):\n"
+             "    out, x = [], seed\n"
+             "    for _ in range(n):\n"
+             "        x = (x * 1103515245 + 12345) % 2147483648\n"
+             "        out.append((x >> 10) % mod)\n"
+             "    return out\n"
+             "def brute(a, x):\n"
+             "    idx = [i for i, v in enumerate(a) if v == x]\n"
+             "    return (idx[0], idx[-1]) if idx else (-1, -1)\n"
+             "def matches_brute():\n"
+             "    for seed in range(60):\n"
+             "        a = sorted(lcg(seed % 14, seed, 6))\n"
+             "        for x in range(-1, 8):\n"
+             "            if first_last(list(a), x) != brute(a, x):\n"
+             "                return a, x\n"
+             "    return True\n"
+             "def few_reads(n):\n"
+             "    for data in ([5] * n, sorted(lcg(n, 3, 50)), list(range(n))):\n"
+             "        seq = Probe(data)\n"
+             "        limit = 4 * n.bit_length() + 6\n"
+             "        for x in (5, 0, 25, 49, n - 1, -1, n + 3):\n"
+             "            Probe.reads = 0\n"
+             "            got = first_last(seq, x)\n"
+             "            if Probe.reads > limit:\n"
+             "                return False, x\n"
+             "    return True\n"
+             "def big(n):\n"
+             "    a = sorted(lcg(n, 8, 1000))\n"
+             "    return first_last(a, 0), first_last(a, 500), first_last(a, 999), first_last(a, 1000)",
+       hints=["Use two binary searches with a half-open interval: one for the first index whose value is at "
+              "least x, and one for the first index whose value is greater than x.",
+              "If the first search ends at `len(a)`, or the value there is not x, then x is missing.",
+              "The last copy is one before the second search's answer."],
+       explanation="Lower bound and upper bound each take about log2 n reads, whatever the number of copies, "
+                   "so the pair costs O(log n). Finding one copy and stepping outwards costs O(log n + k) for "
+                   "k copies, which is O(n) when most of the list is x. The count of x is `upper - lower`, so "
+                   "the same two searches answer 'how many times does x appear?'.",
+       wrong=[("finds one copy, then walks left and right",
+               "def first_last(a, x):\n"
+               "    lo, hi = 0, len(a) - 1\n"
+               "    while lo <= hi:\n"
+               "        mid = (lo + hi) // 2\n"
+               "        if a[mid] == x:\n"
+               "            first = last = mid\n"
+               "            while first > 0 and a[first - 1] == x:\n"
+               "                first -= 1\n"
+               "            while last < len(a) - 1 and a[last + 1] == x:\n"
+               "                last += 1\n"
+               "            return (first, last)\n"
+               "        if a[mid] < x:\n"
+               "            lo = mid + 1\n"
+               "        else:\n"
+               "            hi = mid - 1\n"
+               "    return (-1, -1)"),
+              ("returns the upper bound itself as the last index",
+               "import bisect\n"
+               "\n"
+               "def first_last(a, x):\n"
+               "    first = bisect.bisect_left(a, x)\n"
+               "    if first == len(a) or a[first] != x:\n"
+               "        return (-1, -1)\n"
+               "    return (first, bisect.bisect_right(a, x))"),
+              ("never checks that x is actually there",
+               "import bisect\n"
+               "\n"
+               "def first_last(a, x):\n"
+               "    return (bisect.bisect_left(a, x), bisect.bisect_right(a, x) - 1)"),
+              ("returns any copy as both first and last",
+               "def first_last(a, x):\n"
+               "    lo, hi = 0, len(a) - 1\n"
+               "    while lo <= hi:\n"
+               "        mid = (lo + hi) // 2\n"
+               "        if a[mid] == x:\n"
+               "            return (mid, mid)\n"
+               "        if a[mid] < x:\n"
+               "            lo = mid + 1\n"
+               "        else:\n"
+               "            hi = mid - 1\n"
+               "    return (-1, -1)")]),
+    ch("dsa.bin.search_rotated", "searching_sorting.searching.binary_search", "Search a rotated sorted list", "intermediate",
+       "A list of distinct numbers was sorted and then rotated: some items from the front were moved, in "
+       "order, to the back. For example `[3, 9, 15, 22, 40, 52]` rotated by 4 is `[40, 52, 3, 9, 15, 22]`. "
+       "Write `search_rotated(a, target)` that returns the index of `target`, or -1 if it is not there.\n\n"
+       "`search_rotated([40, 52, 3, 9, 15, 22], 9)` is 3.\n\n"
+       "The tests also pass a read-only sequence that supports only `len(a)`, `a[i]` (and slices) and `for` "
+       "loops, and counts every item read. A search may read at most `6 * len(a).bit_length() + 6` items, so "
+       "scanning, or finding the rotation point by scanning, is too slow.",
+       "def search_rotated(a, target):\n"
+       "    pass",
+       "def search_rotated(a, target):\n"
+       "    lo, hi = 0, len(a) - 1\n"
+       "    while lo <= hi:\n"
+       "        mid = (lo + hi) // 2\n"
+       "        m = a[mid]\n"
+       "        if m == target:\n"
+       "            return mid\n"
+       "        first, last = a[lo], a[hi]\n"
+       "        if first <= m:                          # a[lo..mid] is in order\n"
+       "            if first <= target < m:\n"
+       "                hi = mid - 1\n"
+       "            else:\n"
+       "                lo = mid + 1\n"
+       "        else:                                   # a[mid..hi] is in order\n"
+       "            if m < target <= last:\n"
+       "                lo = mid + 1\n"
+       "            else:\n"
+       "                hi = mid - 1\n"
+       "    return -1",
+       tests=[("search_rotated([40, 52, 3, 9, 15, 22], 9)", 3),
+              ("search_rotated([40, 52, 3, 9, 15, 22], 52)", 1),
+              ("search_rotated([40, 52, 3, 9, 15, 22], 10)", -1),
+              ("search_rotated([4, 5, 6, 7, 0, 1, 2], 0)", 4),
+              ("search_rotated([1], 1)", 0),
+              ("search_rotated([], 5)", -1),
+              ("search_rotated([5, 1, 3], 5)", 0),
+              ("matches_index()", True),
+              ("few_reads(100000)", True),
+              ("big(300000)", (200000, 199999, -1, 200388))],
+       setup="class Probe:\n"
+             "    \"\"\"A read-only sequence that counts reads in Probe.reads: len(a), a[i], slices and iteration.\"\"\"\n"
+             "    reads = 0\n"
+             "    def __init__(self, data):\n"
+             "        self._d = list(data)\n"
+             "    def __len__(self):\n"
+             "        return len(self._d)\n"
+             "    def __getitem__(self, i):\n"
+             "        if isinstance(i, slice):\n"
+             "            part = self._d[i]\n"
+             "            Probe.reads += len(part)\n"
+             "            return part\n"
+             "        Probe.reads += 1\n"
+             "        return self._d[i]\n"
+             "def lcg(n, seed, mod):\n"
+             "    out, x = [], seed\n"
+             "    for _ in range(n):\n"
+             "        x = (x * 1103515245 + 12345) % 2147483648\n"
+             "        out.append((x >> 10) % mod)\n"
+             "    return out\n"
+             "def matches_index():\n"
+             "    base = [2, 5, 8, 13, 21, 34, 55, 89]\n"
+             "    for size in range(len(base) + 1):\n"
+             "        part = base[:size]\n"
+             "        for k in range(max(size, 1)):\n"
+             "            a = part[k:] + part[:k]\n"
+             "            for t in range(0, 92):\n"
+             "                want = a.index(t) if t in a else -1\n"
+             "                if search_rotated(list(a), t) != want:\n"
+             "                    return a, t\n"
+             "    return True\n"
+             "def few_reads(n):\n"
+             "    base = list(range(0, 3 * n, 3))\n"
+             "    limit = 6 * n.bit_length() + 6\n"
+             "    for k in (0, 1, n // 3, n - 1):\n"
+             "        data = base[k:] + base[:k]\n"
+             "        seq = Probe(data)\n"
+             "        for t in (data[0], data[-1], data[n // 2], 3 * (n // 7), 1, -3, 3 * n):\n"
+             "            Probe.reads = 0\n"
+             "            got = search_rotated(seq, t)\n"
+             "            want = data.index(t) if 0 <= t < 3 * n and t % 3 == 0 else -1\n"
+             "            if got != want or Probe.reads > limit:\n"
+             "                return False, k, t\n"
+             "    return True\n"
+             "def big(n):\n"
+             "    base = list(range(1, 2 * n, 2))\n"
+             "    a = base[n // 3:] + base[:n // 3]\n"
+             "    return search_rotated(a, 1), search_rotated(a, 2 * n - 1), search_rotated(a, 4), search_rotated(a, 777)",
+       hints=["At every step at least one half of `a[lo..hi]` is in sorted order. Compare `a[lo]` with "
+              "`a[mid]` to find out which.",
+              "If the left half `a[lo..mid]` is in order and `a[lo] <= target < a[mid]`, the target can only "
+              "be on the left; otherwise it can only be on the right.",
+              "If instead the right half `a[mid..hi]` is in order, check `a[mid] < target <= a[hi]` the same "
+              "way. Use `<=` when comparing `a[lo]` with `a[mid]`, because they are the same item when `lo == "
+              "mid`."],
+       explanation="A rotated sorted list is two sorted runs. Whatever `mid` is, one of `a[lo..mid]` and "
+                   "`a[mid..hi]` lies inside a single run and so is sorted, and its first and last values "
+                   "tell you whether the target can be inside it. Each step still discards half the interval, "
+                   "so the search is O(log n). Finding the rotation point by scanning first costs O(n).",
+       wrong=[("scans the list",
+               "def search_rotated(a, target):\n"
+               "    for i in range(len(a)):\n"
+               "        if a[i] == target:\n"
+               "            return i\n"
+               "    return -1"),
+              ("searches as if the list were not rotated",
+               "def search_rotated(a, target):\n"
+               "    lo, hi = 0, len(a) - 1\n"
+               "    while lo <= hi:\n"
+               "        mid = (lo + hi) // 2\n"
+               "        if a[mid] == target:\n"
+               "            return mid\n"
+               "        if a[mid] < target:\n"
+               "            lo = mid + 1\n"
+               "        else:\n"
+               "            hi = mid - 1\n"
+               "    return -1"),
+              ("uses < instead of <= to decide that the left half is in order",
+               "def search_rotated(a, target):\n"
+               "    lo, hi = 0, len(a) - 1\n"
+               "    while lo <= hi:\n"
+               "        mid = (lo + hi) // 2\n"
+               "        if a[mid] == target:\n"
+               "            return mid\n"
+               "        if a[lo] < a[mid]:\n"
+               "            if a[lo] <= target < a[mid]:\n"
+               "                hi = mid - 1\n"
+               "            else:\n"
+               "                lo = mid + 1\n"
+               "        else:\n"
+               "            if a[mid] < target <= a[hi]:\n"
+               "                lo = mid + 1\n"
+               "            else:\n"
+               "                hi = mid - 1\n"
+               "    return -1"),
+              ("finds the rotation point by scanning, then binary searches",
+               "import bisect\n"
+               "\n"
+               "def search_rotated(a, target):\n"
+               "    n = len(a)\n"
+               "    k = 0\n"
+               "    while k + 1 < n and a[k] < a[k + 1]:\n"
+               "        k += 1\n"
+               "    start = (k + 1) % n if n else 0\n"
+               "    order = [a[(start + i) % n] for i in range(n)]\n"
+               "    i = bisect.bisect_left(order, target)\n"
+               "    if i < n and order[i] == target:\n"
+               "        return (start + i) % n\n"
+               "    return -1")]),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}
