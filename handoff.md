@@ -124,6 +124,34 @@ The owner asked for the curriculum to continue at a high standard without asking
 - **Checks run on Linux, Python 3.13:** mathcheck and smoke on each lesson, `check_outputs.py` (13 of 13 match), every
   challenge against its starter and 3 to 5 wrong answers, then the full suite (97 passed, none skipped).
 
+- **Owner's review notes (2026-12-12) fixed:**
+  - `builtin_costs`: the "within 5 times of join" check was flaky on Windows (3.5× to 6.1×). It is now a growth test:
+    time 100,000 and 200,000 characters and report whether the time roughly doubles or quadruples (cut at 3×). On
+    Linux the plain `+=` ratio was about 1.95 and the second-reference version 4.45 to 4.92.
+  - `recurrences` prints the "585 billion years" figure from its own code; `recursion_basics` and
+    `recursion_patterns` link to "Recurrences and the Master Theorem".
+  - **Wrong answers are tests.** Every challenge has `wrong=[...]`: 103 wrong answers across 37 challenges, at least
+    2 each. `test_wrong_answers_are_rejected` (slow) checks a finished test rejects each one, and
+    `test_starter_code_does_not_already_pass` now checks every challenge.
+  - **Count, don't time.** 14 wrong answers are marked `"timeout"` because only the time limit catches them (listed by
+    the marker in `exercises/python_challenges.py`). Each was run with a 125 s limit and still timed out, so raising
+    the limit to its 120 s maximum does not let one pass. Six others had passed within 120 s (45 s to 93 s); they are
+    now caught by counting tests (`range_sums` counts reads, `remove_value`, `window_max` and `top_k_words` count
+    comparisons) or, for `recb.flatten`, a 1,000,000-value input. Correct alternatives (`heapq.nsmallest`,
+    `accumulate`, a strict deque, a `not x == val` loop) pass the counting tests.
+- **Feature 12, timeout feedback, built.** The harness now prints each result as soon as its test finishes (with the
+  time in ms), so a timeout keeps the finished results. `exercises/timeout_feedback.py` reads the learner's code
+  (AST, no running) and points at likely slow lines: nested loops, `pop(0)`, `.remove`/`.index`/`.count` or
+  `sum`/`sorted` of a whole list inside a loop, `x in list`, list or string concatenation in a loop, per-call loops in
+  class methods, and recursion that branches without a memo. The Playground shows "Ran out of time on test k of N",
+  marks that row TIMED OUT and later rows "not run", and shows a note above the table. Every timeout-only wrong
+  answer gets a specific hint (`tests/test_timeout_feedback.py`). Score now (10 + 0.333) / 12 = 86.1%, shown as 86%.
+- **Standards from the review** are now in `AGENTS.md` and `CLAUDE.md`: the owner's Windows laptop is the target;
+  count instead of time; growth tests instead of fixed factors; save wrong answers; keep recursion depth tests under
+  the default limit unless the lesson is about raising it; machine-sensitive checks go in `desktop_pending.md`.
+- **Checks run on Linux, Python 3.13:** `check_outputs.py` (13 of 13 match), mathcheck and smoke on the changed
+  lessons, then the full suite (196 passed, none skipped, 5 min 27 s).
+
 ### Next
 
 1. Module `foundations.math_for_dsa`, then `linear_structures`. `CHECKLIST.md` lists them in order.

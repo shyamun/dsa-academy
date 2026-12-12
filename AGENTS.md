@@ -26,5 +26,16 @@ anything.** Then read `handoff.md` (origin and the open decisions), `CHECKLIST.m
   never commit `user_data/` or `.venv/`.
 - **App percentage:** it is the score in `APP_FEATURES.md` (agreed by the owner). When a listed feature is finished
   and tested, update its score and `APP_PCT` in `tools/update_status.py` to match; no need to ask.
+- **The target machine is the owner's laptop** (Windows 11, Python 3.15.2). Cloud sessions run Linux with another
+  Python version, so treat their checks as a first pass. Timing, recursion depth and object sizes can differ; list
+  anything machine-sensitive in `desktop_pending.md` for a check on Windows.
+- **Count, don't time.** Check efficiency by counting calls, comparisons or memory where you can: those results are
+  the same on every machine. In lessons, never compare two timings against a fixed factor; compare one function with
+  itself at two sizes (a growth test) and leave a wide margin. In challenges, a test that relies only on the time
+  limit must fail the slow answer even at the highest limit (120 s), and its wrong answer is marked `"timeout"`.
+- **Wrong answers are tests.** Every challenge lists at least two typical wrong answers in `wrong=[...]` (an
+  off-by-one, a missed empty input, the slow method); `test_wrong_answers_are_rejected` checks each one fails.
+- **Recursion depth:** Windows has a smaller stack than Linux. Keep challenge depth tests under the default
+  recursion limit unless the lesson is about raising it, and add a Windows check to `desktop_pending.md` when it is.
 - **Ask the owner first** before you restructure the syllabus, add, remove or re-weight features in
   `APP_FEATURES.md`, or add a language other than Python.

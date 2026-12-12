@@ -22,7 +22,7 @@ By the end of this lesson you will be able to:
 
 - [Recursion Basics](topic:foundations.recursion.recursion_basics): base and recursive cases, stack frames, counting
   calls and depth.
-- [Recurrence Relations](topic:foundations.complexity.recurrences) is helpful but not required: this lesson counts
+- [Recurrences and the Master Theorem](topic:foundations.complexity.recurrences) is helpful but not required: this lesson counts
   calls directly.
 - Python dictionaries and nested functions.
 

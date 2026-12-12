@@ -13,11 +13,15 @@ from core.sandbox import RESULT_MARKER
 
 
 def ch(id, topic, title, difficulty, prompt, starter, solution, *, tests=None, expected_output=None, stdin="",
-       hints=(), explanation="", setup=""):
+       hints=(), explanation="", setup="", wrong=()):
+    """`wrong` lists typical wrong answers as `(label, code)`, or `(label, code, "timeout")` when only the time
+    limit rejects it. They are never shown to the learner; `test_wrong_answers_are_rejected` runs each one."""
     return {"id": id, "topic": topic, "title": title, "difficulty": difficulty, "prompt": prompt,
             "starter": starter.strip("\n") + "\n", "solution": solution.strip("\n") + "\n", "tests": tests or [],
             "expected_output": expected_output, "stdin": stdin, "hints": list(hints), "explanation": explanation,
-            "setup": setup, "language": "python"}
+            "setup": setup, "language": "python",
+            "wrong": [{"label": w[0], "code": w[1].strip("\n") + "\n", "timeout": len(w) > 2 and w[2] == "timeout"}
+                      for w in wrong]}
 
 
 CHALLENGES: list[dict] = [
@@ -42,7 +46,30 @@ CHALLENGES: list[dict] = [
               "Start from index 0 rather than from a value such as 0: the list may hold only negative numbers.",
               "Use a strict `>` so that a later equal value does not replace the first one."],
        explanation="Invariant: after examining indices 0..i, `best` is the first index of the largest value among "
-                   "them. A strict comparison keeps the first of equal values. The loop makes n - 1 comparisons.")
+                   "them. A strict comparison keeps the first of equal values. The loop makes n - 1 comparisons.",
+       wrong=[("uses >=, so it returns the last of equal maxima",
+               "def max_index(nums):\n"
+               "    if not nums:\n"
+               "        return -1\n"
+               "    best = 0\n"
+               "    for i in range(1, len(nums)):\n"
+               "        if nums[i] >= nums[best]:\n"
+               "            best = i\n"
+               "    return best"),
+              ("starts the best value at 0, so an all-negative list goes wrong",
+               "def max_index(nums):\n"
+               "    best, best_value = -1, 0\n"
+               "    for i, x in enumerate(nums):\n"
+               "        if x > best_value:\n"
+               "            best, best_value = i, x\n"
+               "    return best"),
+              ("returns 0 for an empty list",
+               "def max_index(nums):\n"
+               "    best = 0\n"
+               "    for i in range(1, len(nums)):\n"
+               "        if nums[i] > nums[best]:\n"
+               "            best = i\n"
+               "    return best")])
     ,
     ch("dsa.intro.count_pair_sums", "foundations.complexity.algorithms_intro", "Count pairs with a given sum",
        "beginner",
@@ -68,7 +95,27 @@ CHALLENGES: list[dict] = [
        explanation="The inner loop starts at i + 1, so it visits each unordered pair of positions once: "
                    "n(n - 1)/2 checks in total. Counting j == i would pair 3 with itself for target 6; letting j run "
                    "over every index would count each pair twice. A dictionary of counts solves it in one pass; the "
-                   "hashing lessons show how."),
+                   "hashing lessons show how.",
+       wrong=[("lets j start at i, so an element pairs with itself",
+               "def count_pair_sums(nums, target):\n"
+               "    count = 0\n"
+               "    for i in range(len(nums)):\n"
+               "        for j in range(i, len(nums)):\n"
+               "            if nums[i] + nums[j] == target:\n"
+               "                count += 1\n"
+               "    return count"),
+              ("counts pairs of distinct values, not positions",
+               "def count_pair_sums(nums, target):\n"
+               "    values = set(nums)\n"
+               "    return sum(1 for x in values for y in values if x < y and x + y == target)"),
+              ("counts each pair twice (i, j) and (j, i)",
+               "def count_pair_sums(nums, target):\n"
+               "    count = 0\n"
+               "    for i in range(len(nums)):\n"
+               "        for j in range(len(nums)):\n"
+               "            if i != j and nums[i] + nums[j] == target:\n"
+               "                count += 1\n"
+               "    return count")]),
     # ---- foundations.complexity.asymptotic_notation ----
     ch("dsa.bigo.smallest_n0", "foundations.complexity.asymptotic_notation", "Find the Big-O threshold n0",
        "intermediate",
@@ -102,7 +149,22 @@ CHALLENGES: list[dict] = [
        explanation="Walking down from `limit` finds the longest run of valid n that ends at `limit`; the first "
                    "failure ends the run. It makes at most `limit` checks. Remember that a check up to a finite "
                    "limit is only evidence for a Big-O claim: the proof is algebra, such as "
-                   "3n^2 + 5n + 2 <= 4n^2 once n^2 - 5n - 2 >= 0, that is n >= 6."),
+                   "3n^2 + 5n + 2 <= 4n^2 once n^2 - 5n - 2 >= 0, that is n >= 6.",
+       wrong=[("scans upwards and returns the first n where the inequality holds",
+               "def smallest_n0(f, g, c, limit):\n"
+               "    for n in range(1, limit + 1):\n"
+               "        if f(n) <= c * g(n):\n"
+               "            return n\n"
+               "    return -1"),
+              ("returns the last failing n instead of the first n after it",
+               "def smallest_n0(f, g, c, limit):\n"
+               "    n0 = -1\n"
+               "    for n in range(limit, 0, -1):\n"
+               "        if f(n) <= c * g(n):\n"
+               "            n0 = n\n"
+               "        else:\n"
+               "            return n\n"
+               "    return n0")]),
     ch("dsa.bigo.crossover", "foundations.complexity.asymptotic_notation", "When does the quadratic lose?",
        "beginner",
        "Algorithm A makes `a * n` steps on an input of size `n`; algorithm B makes `b * n * n` steps. `a` and `b` are "
@@ -119,7 +181,20 @@ CHALLENGES: list[dict] = [
        explanation="b n^2 > a n is the same as n > a / b. The smallest integer strictly greater than a / b is "
                    "a // b + 1, whether or not b divides a. Using ceil(a / b) fails when b divides a, because at "
                    "n = a / b the two costs are equal, not strictly ordered. However large a is, the quadratic "
-                   "eventually costs more: that is what n^2 not being O(n) means."),
+                   "eventually costs more: that is what n^2 not being O(n) means.",
+       wrong=[("returns a // b, missing the strict inequality",
+               "def crossover(a, b):\n"
+               "    return max(1, a // b)"),
+              ("rounds a / b up, which is wrong when b divides a",
+               "import math\n"
+               "def crossover(a, b):\n"
+               "    return max(1, math.ceil(a / b))"),
+              ("looks for b*n*n >= a*n instead of >",
+               "def crossover(a, b):\n"
+               "    n = 1\n"
+               "    while b * n * n < a * n:\n"
+               "        n += 1\n"
+               "    return n")]),
     # ---- foundations.complexity.time_complexity ----
     ch("dsa.time.halving_steps", "foundations.complexity.time_complexity", "Count the halving steps", "beginner",
        "Return how many times the body of this loop runs for a non-negative integer `n`:\n\n"
@@ -141,7 +216,14 @@ CHALLENGES: list[dict] = [
        explanation="Each iteration removes the lowest binary digit of n, so the loop runs once per binary digit: "
                    "floor(log2 n) + 1 times for n >= 1, which is exactly `n.bit_length()`. It is Θ(log n): 10**18 "
                    "needs only 60 steps. `int(math.log2(2**53 - 1)) + 1` gives 54, because the float log2 of that "
-                   "number rounds up to exactly 53.0."),
+                   "number rounds up to exactly 53.0.",
+       wrong=[("uses floor(log2(n)) + 1 with floats, wrong near powers of two",
+               "import math\n"
+               "def halving_steps(n):\n"
+               "    return 0 if n == 0 else math.floor(math.log2(n)) + 1"),
+              ("returns bit_length - 1, one short",
+               "def halving_steps(n):\n"
+               "    return max(0, n.bit_length() - 1)")]),
     ch("dsa.time.doubling_work", "foundations.complexity.time_complexity", "Total work of a doubling loop",
        "intermediate",
        "This code runs `work()` many times:\n\n"
@@ -165,7 +247,26 @@ CHALLENGES: list[dict] = [
               "Check the boundary: the outer loop needs i < n, so for n = 8 the value i = 8 is not used."],
        explanation="The inner loop runs 1 + 2 + 4 + ... + 2^(k-1) = 2^k - 1 times, where 2^k is the first power of "
                    "two that is at least n. Because 2^(k-1) < n, the total is less than 2n: the code is Θ(n) even "
-                   "though it has two nested loops. The function itself takes Θ(log n) steps."),
+                   "though it has two nested loops. The function itself takes Θ(log n) steps.",
+       wrong=[("runs the inner loop, so n = 10**12 never finishes",
+               "def doubling_work(n):\n"
+               "    total = 0\n"
+               "    i = 1\n"
+               "    while i < n:\n"
+               "        for _ in range(i):\n"
+               "            total += 1\n"
+               "        i *= 2\n"
+               "    return total", "timeout"),
+              ("loops while i <= n, one doubling too many",
+               "def doubling_work(n):\n"
+               "    total, i = 0, 1\n"
+               "    while i <= n:\n"
+               "        total += i\n"
+               "        i *= 2\n"
+               "    return total"),
+              ("returns n - 1, true only when n is a power of two",
+               "def doubling_work(n):\n"
+               "    return max(0, n - 1)")]),
     ch("dsa.time.equal_pairs", "foundations.complexity.time_complexity", "Equal pairs in linear time",
        "intermediate",
        "Return the number of index pairs `i < j` with `nums[i] == nums[j]`. The values are hashable. The tests include "
@@ -190,7 +291,23 @@ CHALLENGES: list[dict] = [
               "Alternatively, count every value first: a value that occurs k times forms k(k - 1)/2 pairs."],
        explanation="Each dictionary lookup and update costs O(1) on average, so one pass costs O(n), against "
                    "n(n - 1)/2 comparisons for the pairwise method. A value seen k times contributes "
-                   "0 + 1 + ... + (k - 1) = k(k - 1)/2 pairs, the same triangle sum as the nested loop with j > i."),
+                   "0 + 1 + ... + (k - 1) = k(k - 1)/2 pairs, the same triangle sum as the nested loop with j > i.",
+       wrong=[("compares every pair, about 2 * 10^10 comparisons",
+               "def equal_pairs(nums):\n"
+               "    count = 0\n"
+               "    for i in range(len(nums)):\n"
+               "        for j in range(i + 1, len(nums)):\n"
+               "            if nums[i] == nums[j]:\n"
+               "                count += 1\n"
+               "    return count", "timeout"),
+              ("adds c * c for each value, counting each element with itself",
+               "from collections import Counter\n"
+               "def equal_pairs(nums):\n"
+               "    return sum(c * c for c in Counter(nums).values())"),
+              ("adds c * (c + 1) // 2, off by one per value",
+               "from collections import Counter\n"
+               "def equal_pairs(nums):\n"
+               "    return sum(c * (c + 1) // 2 for c in Counter(nums).values())")]),
     # ---- foundations.complexity.space_complexity ----
     ch("dsa.space.rotate_in_place", "foundations.complexity.space_complexity", "Rotate a list in place",
        "intermediate",
@@ -242,7 +359,25 @@ CHALLENGES: list[dict] = [
        explanation="Each reversal swaps pairs from the two ends, so the whole rotation makes about n swaps: Θ(n) "
                    "time and Θ(1) auxiliary space. A slice-based answer such as `nums[:] = nums[-k:] + nums[:-k]` "
                    "is correct but builds two slices and their concatenation, Θ(n) extra memory, which the last "
-                   "test detects."),
+                   "test detects.",
+       wrong=[("builds a new list with slices, O(n) extra memory",
+               "def rotate(nums, k):\n"
+               "    if nums:\n"
+               "        k %= len(nums)\n"
+               "        nums[:] = nums[-k:] + nums[:-k]"),
+              ("forgets k %= n",
+               "def rotate(nums, k):\n"
+               "    n = len(nums)\n"
+               "    k = k  # forgot modulo\n"
+               "    def rev(lo, hi):\n"
+               "        while lo < hi:\n"
+               "            nums[lo], nums[hi] = nums[hi], nums[lo]; lo += 1; hi -= 1\n"
+               "    rev(0, n - 1); rev(0, k - 1); rev(k, n - 1)"),
+              ("rebinds the local name, so the caller's list is unchanged",
+               "def rotate(nums, k):\n"
+               "    if nums:\n"
+               "        k %= len(nums)\n"
+               "        nums = nums[-k:] + nums[:-k]")]),
     ch("dsa.space.max_depth_iterative", "foundations.complexity.space_complexity", "Tree depth without recursion",
        "intermediate",
        "A binary tree is either `None` or a tuple `(left, value, right)`. Return the number of nodes on the longest "
@@ -284,7 +419,22 @@ CHALLENGES: list[dict] = [
        explanation="Every node is pushed and popped once, so the time is Θ(n). The stack holds at most about one "
                    "pending sibling per level, which is O(h) for height h: about log2 n entries for a balanced tree "
                    "and a handful for a chain, because a chain has no siblings. The recursive version also uses "
-                   "Θ(h) space, but on the call stack, which CPython limits to about 1000 frames."),
+                   "Θ(h) space, but on the call stack, which CPython limits to about 1000 frames.",
+       wrong=[("counts edges instead of nodes (off by one)",
+               "def max_depth(root):\n"
+               "    best = 0\n"
+               "    stack = [(root, 0)] if root is not None else []\n"
+               "    while stack:\n"
+               "        node, depth = stack.pop()\n"
+               "        best = max(best, depth)\n"
+               "        if node[0] is not None: stack.append((node[0], depth + 1))\n"
+               "        if node[2] is not None: stack.append((node[2], depth + 1))\n"
+               "    return best"),
+              ("recursive, fails on a very deep tree",
+               "def max_depth(root):\n"
+               "    if root is None:\n"
+               "        return 0\n"
+               "    return 1 + max(max_depth(root[0]), max_depth(root[2]))")]),
     ch("dsa.space.min_path_two_rows", "foundations.complexity.space_complexity", "Cheapest path with one row",
        "intermediate",
        "`grid` is a list of rows of non-negative integers. Start at the top-left cell and move only right or down to "
@@ -328,7 +478,37 @@ CHALLENGES: list[dict] = [
                    "because `best[c]` still holds the cell above when you read it, and `best[c - 1]` was just "
                    "updated to the cell on the left. Time stays Θ(rows × cols); auxiliary space drops to Θ(cols). "
                    "Do not overwrite `grid` itself to save memory unless the caller allows it: that changes the "
-                   "input."),
+                   "input.",
+       wrong=[("keeps the full table instead of two rows",
+               "def min_path_sum(grid):\n"
+               "    R, C = len(grid), len(grid[0])\n"
+               "    t = [[0] * C for _ in range(R)]\n"
+               "    for r in range(R):\n"
+               "        for c in range(C):\n"
+               "            if r == 0 and c == 0: t[r][c] = grid[0][0]\n"
+               "            elif r == 0: t[r][c] = t[r][c-1] + grid[r][c]\n"
+               "            elif c == 0: t[r][c] = t[r-1][c] + grid[r][c]\n"
+               "            else: t[r][c] = min(t[r-1][c], t[r][c-1]) + grid[r][c]\n"
+               "    return t[-1][-1]"),
+              ("greedy: always steps to the smaller neighbour",
+               "def min_path_sum(grid):\n"
+               "    r = c = 0; total = grid[0][0]\n"
+               "    R, C = len(grid), len(grid[0])\n"
+               "    while (r, c) != (R - 1, C - 1):\n"
+               "        if r == R - 1: c += 1\n"
+               "        elif c == C - 1: r += 1\n"
+               "        elif grid[r + 1][c] < grid[r][c + 1]: r += 1\n"
+               "        else: c += 1\n"
+               "        total += grid[r][c]\n"
+               "    return total"),
+              ("treats the cells above the first row as 0",
+               "def min_path_sum(grid):\n"
+               "    C = len(grid[0]); best = [0] * C\n"
+               "    for r, row in enumerate(grid):\n"
+               "        for c in range(C):\n"
+               "            if c == 0: best[c] = best[c] + row[c]\n"
+               "            else: best[c] = min(best[c], best[c - 1]) + row[c]\n"
+               "    return best[-1]")]),
     # ---- foundations.complexity.amortized_analysis ----
     ch("dsa.amort.resize_copies", "foundations.complexity.amortized_analysis", "Copies made by a growing array",
        "beginner",
@@ -356,7 +536,21 @@ CHALLENGES: list[dict] = [
               "Loop over the capacities, not over the appends: there are only about log n of them."],
        explanation="The copies are start + start·f + start·f^2 + ... over every capacity below n: a geometric sum "
                    "that is less than n · f / (f - 1), so at most 2n for doubling. That is why each append costs O(1) "
-                   "amortised. The function itself runs in Θ(log n) steps."),
+                   "amortised. The function itself runs in Θ(log n) steps.",
+       wrong=[("copies when capacity equals n, one resize too many",
+               "def resize_copies(n, start=1, factor=2):\n"
+               "    total, c = 0, start\n"
+               "    while c <= n:\n"
+               "        total += c; c *= factor\n"
+               "    return total"),
+              ("simulates every append, O(n) instead of O(log n)",
+               "def resize_copies(n, start=1, factor=2):\n"
+               "    cap, size, total = start, 0, 0\n"
+               "    for _ in range(n):\n"
+               "        if size == cap:\n"
+               "            total += size; cap *= factor\n"
+               "        size += 1\n"
+               "    return total", "timeout")]),
     ch("dsa.amort.counter_flips", "foundations.complexity.amortized_analysis", "Total flips of a binary counter",
        "intermediate",
        "A binary counter starts at 0 and is incremented `n` times. Each increment flips every trailing 1 to 0 and "
@@ -379,7 +573,22 @@ CHALLENGES: list[dict] = [
               "Sum floor(n / 2**j) over j, or use the closed form 2n minus the number of 1 bits in n."],
        explanation="The lowest bit flips n times, the next floor(n/2) times, and so on, so the total is "
                    "n + n/2 + n/4 + ... < 2n. Exactly, it is 2n - popcount(n), where popcount counts the 1 bits. One "
-                   "increment can flip about log2 n bits, but the amortised cost per increment is under 2."),
+                   "increment can flip about log2 n bits, but the amortised cost per increment is under 2.",
+       wrong=[("uses float division n / 2**j, which loses precision for large n",
+               "import math\n"
+               "def counter_flips(n):\n"
+               "    return sum(int(n / 2**j) for j in range(0, 64))"),
+              ("simulates every increment, O(n log n) work instead of a formula",
+               "def counter_flips(n):\n"
+               "    bits, total = [], 0\n"
+               "    for _ in range(n):\n"
+               "        i = 0\n"
+               "        while i < len(bits) and bits[i]:\n"
+               "            bits[i] = 0; i += 1; total += 1\n"
+               "        if i == len(bits): bits.append(1)\n"
+               "        else: bits[i] = 1\n"
+               "        total += 1\n"
+               "    return total", "timeout")]),
     ch("dsa.amort.two_stack_queue", "foundations.complexity.amortized_analysis", "Queue from two stacks",
        "intermediate",
        "Implement a first-in, first-out queue class `MyQueue` using only Python lists as stacks (`append` and "
@@ -455,7 +664,27 @@ CHALLENGES: list[dict] = [
        explanation="Each item is pushed onto inbox once, moved to outbox at most once and popped once, so n "
                    "operations cost O(n) in total: O(1) amortised each, although one pop can move many items. "
                    "Moving items back to inbox after each pop, or using `list.pop(0)`, makes the 300,000-operation "
-                   "test quadratic."),
+                   "test quadratic.",
+       wrong=[("moves every item back after each pop, O(n) per operation",
+               "class MyQueue:\n"
+               "    def __init__(self): self.a = []\n"
+               "    def push(self, x): self.a.append(x)\n"
+               "    def pop(self):\n"
+               "        b = []\n"
+               "        while self.a: b.append(self.a.pop())\n"
+               "        x = b.pop()\n"
+               "        while b: self.a.append(b.pop())\n"
+               "        return x\n"
+               "    def peek(self):\n"
+               "        x = self.pop(); self.a.insert(0, x); return x\n"
+               "    def empty(self): return not self.a", "timeout"),
+              ("one stack only: returns items in last-in first-out order",
+               "class MyQueue:\n"
+               "    def __init__(self): self.a = []\n"
+               "    def push(self, x): self.a.append(x)\n"
+               "    def pop(self): return self.a.pop()\n"
+               "    def peek(self): return self.a[-1]\n"
+               "    def empty(self): return not self.a")]),
     # ---- foundations.complexity.recurrences ----
     ch("dsa.rec.evaluate_recurrence", "foundations.complexity.recurrences", "Evaluate a divide-and-conquer recurrence",
        "intermediate",
@@ -486,7 +715,20 @@ CHALLENGES: list[dict] = [
               "Python integers never overflow, so the exact value can have dozens of digits."],
        explanation="With the repeated call computed once, the work is Θ(log_b n) arithmetic steps. Evaluating a "
                    "recurrence exactly like this is how you test a closed form or a master-theorem prediction: the "
-                   "ratio T(2n) / T(n) is about 2^(log_b a), 2^d or a bit more than 2^d, depending on the case."),
+                   "ratio T(2n) / T(n) is about 2^(log_b a), 2^d or a bit more than 2^d, depending on the case.",
+       wrong=[("wrong base case: T(n) = 0 instead of 1 for n < b",
+               "def evaluate(a, b, d, n):\n"
+               "    value, sizes = 0, []\n"
+               "    while n >= b:\n"
+               "        sizes.append(n); n //= b\n"
+               "    for size in reversed(sizes):\n"
+               "        value = a * value + size ** d\n"
+               "    return value"),
+              ("makes a recursive calls instead of one call times a",
+               "def evaluate(a, b, d, n):\n"
+               "    if n < b:\n"
+               "        return 1\n"
+               "    return sum(evaluate(a, b, d, n // b) for _ in range(a)) + n ** d", "timeout")]),
     ch("dsa.rec.master_case", "foundations.complexity.recurrences", "Which master theorem case?", "intermediate",
        "For `T(n) = a T(n/b) + Θ(n**d)` with integers `a >= 1`, `b >= 2` and `d >= 0`, return the asymptotic "
        "solution as a string:\n\n"
@@ -525,7 +767,25 @@ CHALLENGES: list[dict] = [
        explanation="b^d against a decides the case: the root's work n^d against the a^(log_b n) = n^(log_b a) "
                    "leaves. Case 1 gives Θ(n^(log_b a)), case 2 Θ(n^d log n), case 3 Θ(n^d). Comparing with "
                    "floating-point logarithms misclassifies inputs such as a = 125, b = 5, d = 3, which is exactly "
-                   "case 2."),
+                   "case 2.",
+       wrong=[("compares log_b(a) with d using floats, so exact cases are missed",
+               "import math\n"
+               "def master_case(a, b, d):\n"
+               "    c = math.log(a, b)\n"
+               "    if c == d:\n"
+               '        return "log n" if d == 0 else f"n^{d} log n"\n'
+               "    if d > c:\n"
+               '        return "1" if d == 0 else f"n^{d}"\n'
+               '    return f"n^{round(c)}" if c == int(c) else f"n^{c:.3f}"'),
+              ("forgets that d = 0 in case 2 gives log n, not n^0 log n",
+               "import math\n"
+               "def master_case(a, b, d):\n"
+               "    if b ** d == a:\n"
+               '        return f"n^{d} log n"\n'
+               "    if b ** d > a:\n"
+               '        return f"n^{d}"\n'
+               "    c = math.log(a) / math.log(b)\n"
+               '    return f"n^{round(c)}" if abs(c - round(c)) < 1e-9 else f"n^{c:.3f}"')]),
     ch("dsa.rec.hanoi_moves", "foundations.complexity.recurrences", "Towers of Hanoi", "beginner",
        "Return the list of moves that transfers `n` discs from peg `\"A\"` to peg `\"C\"`, using peg `\"B\"`, "
        "never placing a larger disc on a smaller one. Each move is a two-letter string such as `\"AC\"` (top disc "
@@ -556,7 +816,22 @@ CHALLENGES: list[dict] = [
        explanation="T(n) = 2T(n - 1) + 1 with T(0) = 0 gives T(n) = 2^n - 1, and no solution can be shorter, "
                    "because the largest disc must move at least once and everything else must move off it and back "
                    "on. The list has 2^n - 1 moves, so the time is Θ(2^n) (plus list copying from the `+`), while the "
-                   "recursion is only n deep."),
+                   "recursion is only n deep.",
+       wrong=[("swaps the roles of the spare and target pegs",
+               'def hanoi_moves(n, src="A", dst="C", via="B"):\n'
+               "    if n == 0:\n"
+               "        return []\n"
+               "    return hanoi_moves(n - 1, src, dst, via) + [src + dst] + hanoi_moves(n - 1, via, src, dst)"),
+              ("base case only at n == 1, so n = 0 recurses until RecursionError",
+               'def hanoi_moves(n, src="A", dst="C", via="B"):\n'
+               "    if n == 1:\n"
+               "        return [src + dst]\n"
+               "    return hanoi_moves(n - 1, src, via, dst) + [src + dst] + hanoi_moves(n - 1, via, dst, src)"),
+              ("moves the largest disc first, so a larger disc lands on a smaller one",
+               'def hanoi_moves(n, src="A", dst="C", via="B"):\n'
+               "    if n == 0:\n"
+               "        return []\n"
+               "    return [src + dst] + hanoi_moves(n - 1, src, via, dst) + hanoi_moves(n - 1, via, dst, src)")]),
     # ---- foundations.python_for_dsa.builtin_costs ----
     ch("dsa.builtin.first_repeat", "foundations.python_for_dsa.builtin_costs", "First value seen twice",
        "beginner",
@@ -583,14 +858,29 @@ CHALLENGES: list[dict] = [
        explanation="Checking each value against the part of the list before it costs O(i) at position i, so "
                    "O(n^2) in total, whether you write it as `x in nums[:i]` or `nums.count(x) > 1`. A set of the "
                    "values seen so far answers each membership question in average O(1), so one pass is O(n) time "
-                   "and O(n) extra space."),
+                   "and O(n) extra space.",
+       wrong=[("keeps seen values in a list, O(n) per membership test",
+               "def first_repeat(nums):\n"
+               "    seen = []\n"
+               "    for x in nums:\n"
+               "        if x in seen:\n"
+               "            return x\n"
+               "        seen.append(x)\n"
+               "    return None", "timeout"),
+              ("returns the first value that occurs twice anywhere, not the first repeat",
+               "def first_repeat(nums):\n"
+               "    for x in nums:\n"
+               "        if nums.count(x) > 1:\n"
+               "            return x\n"
+               "    return None")]),
     ch("dsa.builtin.remove_value", "foundations.python_for_dsa.builtin_costs", "Remove every copy of a value in place",
        "intermediate",
        "Remove every item equal to `val` from the list `nums` **in place**: change `nums` itself so that it holds "
        "the other items in their original order, and return nothing. `[3, 2, 2, 3]` with `val = 3` becomes "
        "`[2, 2]`.\n\n"
-       "Use O(n) time and O(1) extra space: one test removes 100,000 items from a list of 200,000, and another "
-       "checks that your function's peak extra memory is far below the size of a copy of the list.",
+       "Use O(n) time and O(1) extra space: one test counts the comparisons your code makes (at most 3 per item), "
+       "one removes 100,000 items from a list of 200,000, and another checks that your function's peak extra "
+       "memory is far below the size of a copy of the list.",
        "def remove_value(nums, val):\n    pass",
        "def remove_value(nums, val):\n"
        "    write = 0                     # next position for an item we keep\n"
@@ -601,7 +891,7 @@ CHALLENGES: list[dict] = [
        "    del nums[write:]              # drop the leftover tail once",
        tests=[("removed([3, 2, 2, 3], 3)", [2, 2]), ("removed([0, 1, 2, 2, 3, 0, 4, 2], 2)", [0, 1, 3, 0, 4]),
               ("removed([1, 1, 1], 1)", []), ("removed([], 5)", []), ("removed([4, 5, 6], 9)", [4, 5, 6]),
-              ('removed(["a", "b", "a", "c"], "a")', ["b", "c"]),
+              ('removed(["a", "b", "a", "c"], "a")', ["b", "c"]), ("few_comparisons(4000)", True),
               ("removed([i % 2 for i in range(200000)], 0) == [1] * 100000", True),
               ("extra_memory_is_small(200000)", True)],
        setup="import tracemalloc as _tm\n"
@@ -614,7 +904,24 @@ CHALLENGES: list[dict] = [
              "    remove_value(nums, 1)\n"
              "    peak = _tm.get_traced_memory()[1]\n"
              "    _tm.stop()\n"
-             "    return peak < 3 * n and nums == [i % 10 for i in range(n) if i % 10 != 1]\n",
+             "    return peak < 3 * n and nums == [i % 10 for i in range(n) if i % 10 != 1]\n"
+             "class _Item:\n"
+             "    compares = 0\n"
+             "    def __init__(self, v):\n"
+             "        self.v = v\n"
+             "    def __eq__(self, other):\n"
+             "        _Item.compares += 1\n"
+             "        return self.v == getattr(other, 'v', other)\n"
+             "    def __ne__(self, other):\n"
+             "        _Item.compares += 1\n"
+             "        return self.v != getattr(other, 'v', other)\n"
+             "    __hash__ = None\n"
+             "def few_comparisons(n):\n"
+             "    nums = [_Item(i % 2) for i in range(n)]\n"
+             "    _Item.compares = 0\n"
+             "    remove_value(nums, _Item(0))\n"
+             "    compares = _Item.compares\n"
+             "    return compares <= 3 * n and [x.v for x in nums] == [1] * (n // 2)\n",
        hints=["`while val in nums: nums.remove(val)` scans from the start and shifts the tail on every removal.",
               "Walk the list once with a read index, and keep a second write index for the next item to keep.",
               "Copy each kept item to `nums[write]`, then delete everything from `write` to the end in one step."],
@@ -622,13 +929,24 @@ CHALLENGES: list[dict] = [
                    "copies costs O(kn), which is O(n^2) when k is a fraction of n. The read and write indices "
                    "visit each item once and move each kept item at most once, then `del nums[write:]` trims the "
                    "tail in one O(n) step. A list comprehension is O(n) time too, but it builds a second list of "
-                   "up to n items, and `nums = [...]` would not even change the caller's list."),
+                   "up to n items, and `nums = [...]` would not even change the caller's list.",
+       wrong=[("rebinds the name, so the caller's list is unchanged",
+               "def remove_value(nums, val):\n"
+               "    nums = [x for x in nums if x != val]"),
+              ("builds a full copy with nums[:] = [...], O(n) extra memory",
+               "def remove_value(nums, val):\n"
+               "    nums[:] = [x for x in nums if x != val]"),
+              ("calls nums.remove(val) repeatedly, O(n^2) time",
+               "def remove_value(nums, val):\n"
+               "    while val in nums:\n"
+               "        nums.remove(val)")]),
     ch("dsa.builtin.range_sums", "foundations.python_for_dsa.builtin_costs", "Answer many range-sum queries",
        "intermediate",
        "Given a list of integers `nums` and a list of queries `(i, j)` with `0 <= i <= j <= len(nums)`, return a "
        "list with `sum(nums[i:j])` for every query, in order. For `nums = [3, -1, 4, 1, 5]`, the query `(1, 3)` "
        "gives `-1 + 4 = 3`.\n\n"
-       "Each query must cost O(1) after O(n) preparation: one test has 150,000 numbers and 150,000 queries.",
+       "Each query must cost O(1) after O(n) preparation: one test has 150,000 numbers and 150,000 queries, and "
+       "another counts how many items of `nums` your code reads (at most 3 per number are allowed).",
        "def range_sums(nums, queries):\n    pass",
        "def range_sums(nums, queries):\n"
        "    prefix = [0]\n"
@@ -638,7 +956,7 @@ CHALLENGES: list[dict] = [
        tests=[("range_sums([3, -1, 4, 1, 5], [(0, 5), (1, 3), (2, 2), (4, 5), (0, 1)])", [12, 3, 0, 5, 3]),
               ("range_sums([], [(0, 0)])", [0]), ("range_sums([7], [(0, 1), (1, 1), (0, 0)])", [7, 0, 0]),
               ("range_sums([10**18, 10**18], [(0, 2)])", [2 * 10**18]),
-              ("range_sums([5, 5, 5], [])", []),
+              ("range_sums([5, 5, 5], [])", []), ("few_reads(4000)", True),
               ("checksum(range_sums(big_nums(150000), lcg_queries(150000, 150000)))", (150000, 878351186))],
        setup="def lcg_queries(n, q, seed=12345):\n"
              "    out, s = [], seed\n"
@@ -652,21 +970,49 @@ CHALLENGES: list[dict] = [
              "def big_nums(n):\n"
              "    return [(i * 7919) % 1001 - 500 for i in range(n)]\n"
              "def checksum(sums):\n"
-             "    return len(sums), sum((k + 1) * v for k, v in enumerate(sums)) % 1_000_000_007\n",
+             "    return len(sums), sum((k + 1) * v for k, v in enumerate(sums)) % 1_000_000_007\n"
+             "class _CountingList(list):\n"
+             "    reads = 0\n"
+             "    def __getitem__(self, k):\n"
+             "        v = list.__getitem__(self, k)\n"
+             "        _CountingList.reads += len(v) if isinstance(k, slice) else 1\n"
+             "        return v\n"
+             "    def __iter__(self):\n"
+             "        for i in range(len(self)):\n"
+             "            _CountingList.reads += 1\n"
+             "            yield list.__getitem__(self, i)\n"
+             "def few_reads(n):\n"
+             "    plain, queries = big_nums(n), lcg_queries(n, n)\n"
+             "    nums = _CountingList(plain)\n"
+             "    _CountingList.reads = 0\n"
+             "    got = range_sums(nums, queries)\n"
+             "    reads = _CountingList.reads\n"
+             "    return reads <= 3 * n and got == [sum(plain[i:j]) for i, j in queries]\n",
        hints=["`sum(nums[i:j])` copies j - i items and then adds them: O(n) per query, O(nq) in total.",
               "Precompute one list where entry i is the sum of the first i numbers.",
               "With `prefix[i] = sum(nums[:i])`, the sum of `nums[i:j]` is `prefix[j] - prefix[i]`."],
        explanation="Slicing and summing costs O(j - i) per query, so 150,000 queries over 150,000 numbers can mean "
                    "billions of additions. One pass builds prefix sums in O(n); after that every query is one "
                    "subtraction, so the total is O(n + q) time and O(n) extra space. Python integers do not "
-                   "overflow, so large values are safe."),
+                   "overflow, so large values are safe.",
+       wrong=[("sums a slice for every query, O(n) per query",
+               "def range_sums(nums, queries):\n"
+               "    return [sum(nums[i:j]) for i, j in queries]"),
+              ("off by one: uses prefix[j + 1] - prefix[i]",
+               "def range_sums(nums, queries):\n"
+               "    prefix = [0]\n"
+               "    for x in nums:\n"
+               "        prefix.append(prefix[-1] + x)\n"
+               "    prefix.append(prefix[-1])\n"
+               "    return [prefix[j + 1] - prefix[i] for i, j in queries]")]),
     # ---- foundations.python_for_dsa.collections_module ----
     ch("dsa.coll.window_max", "foundations.python_for_dsa.collections_module", "Maximum of every window",
        "advanced",
        "Return a list with the maximum of every window of `k` consecutive items of `nums`, from left to right. For "
        "`nums = [1, 3, -1, -3, 5, 3, 6, 7]` and `k = 3` the answer is `[3, 3, 5, 5, 6, 7]`. You may assume "
        "`1 <= k <= len(nums)`.\n\n"
-       "Make it O(n), whatever `k` is: one test has 300,000 numbers and windows of 50,000.",
+       "Make it O(n), whatever `k` is: one test counts the comparisons your code makes between items (at most 3 per "
+       "item), and one has 300,000 numbers and windows of 50,000.",
        "def window_max(nums, k):\n    pass",
        "from collections import deque\n"
        "\n"
@@ -685,6 +1031,7 @@ CHALLENGES: list[dict] = [
        tests=[("window_max([1, 3, -1, -3, 5, 3, 6, 7], 3)", [3, 3, 5, 5, 6, 7]), ("window_max([4], 1)", [4]),
               ("window_max([2, 2, 2], 2)", [2, 2]), ("window_max([9, 8, 7, 6], 2)", [9, 8, 7]),
               ("window_max([1, 2, 3], 3)", [3]), ("window_max([5, -1, 4, 0], 1)", [5, -1, 4, 0]),
+              ("few_comparisons(3000, 1000)", True),
               ("weighted(window_max(lcg(300000, 10**6), 50000))", (250001, 956759384))],
        setup="def lcg(n, mod, seed=2024):\n"
              "    out, s = [], seed\n"
@@ -693,7 +1040,28 @@ CHALLENGES: list[dict] = [
              "        out.append(s % mod)\n"
              "    return out\n"
              "def weighted(vals):\n"
-             "    return len(vals), sum((i + 1) * v for i, v in enumerate(vals)) % 1_000_000_007\n",
+             "    return len(vals), sum((i + 1) * v for i, v in enumerate(vals)) % 1_000_000_007\n"
+             "class _Num:\n"
+             "    compares = 0\n"
+             "    def __init__(self, v):\n"
+             "        self.v = v\n"
+             "    def _other(self, o):\n"
+             "        _Num.compares += 1\n"
+             "        return o.v if isinstance(o, _Num) else o\n"
+             "    def __lt__(self, o): return self.v < self._other(o)\n"
+             "    def __le__(self, o): return self.v <= self._other(o)\n"
+             "    def __gt__(self, o): return self.v > self._other(o)\n"
+             "    def __ge__(self, o): return self.v >= self._other(o)\n"
+             "    def __eq__(self, o): return self.v == self._other(o)\n"
+             "    __hash__ = None\n"
+             "def few_comparisons(n, k):\n"
+             "    plain = lcg(n, 10**6)\n"
+             "    nums = [_Num(v) for v in plain]\n"
+             "    _Num.compares = 0\n"
+             "    got = window_max(nums, k)\n"
+             "    compares = _Num.compares\n"
+             "    expected = [max(plain[i:i + k]) for i in range(n - k + 1)]\n"
+             "    return compares <= 3 * n and [g.v for g in got] == expected\n",
        hints=["`max(nums[i:i + k])` for every window is O(k) per window: O(nk) in total.",
               "Keep a deque of indices of candidates for the maximum, with their values in decreasing order.",
               "Before adding index i, pop smaller values from the right; pop the front when it falls out of the "
@@ -702,7 +1070,21 @@ CHALLENGES: list[dict] = [
                    "this or any later window, so it can be dropped. The deque keeps the remaining candidates in "
                    "decreasing order: its front is the current maximum. Each index is appended once and popped at "
                    "most once, from one end or the other, so the total work is O(n) no matter how large k is. A "
-                   "list would make `pop(0)` O(k); `deque.popleft()` is O(1)."),
+                   "list would make `pop(0)` O(k); `deque.popleft()` is O(1).",
+       wrong=[("max over every slice, O(nk)",
+               "def window_max(nums, k):\n"
+               "    return [max(nums[i:i + k]) for i in range(len(nums) - k + 1)]"),
+              ("list window with pop(0) and max, O(nk)",
+               "def window_max(nums, k):\n"
+               "    out = []\n"
+               "    window = []\n"
+               "    for i, x in enumerate(nums):\n"
+               "        window.append(x)\n"
+               "        if len(window) > k:\n"
+               "            window.pop(0)\n"
+               "        if i >= k - 1:\n"
+               "            out.append(max(window))\n"
+               "    return out")]),
     ch("dsa.coll.group_anagrams", "foundations.python_for_dsa.collections_module", "Group anagrams",
        "intermediate",
        "Group the strings in `words` so that each group holds words made of exactly the same letters with the same "
@@ -747,14 +1129,32 @@ CHALLENGES: list[dict] = [
                    "its group with one dictionary lookup. For words of length at most L that is O(n L log L) in "
                    "total. A `frozenset` of letters is not a valid key: it forgets how many times each letter "
                    "appears, so 'aab' and 'abb' would collide. A tuple of 26 letter counts also works and is "
-                   "O(n L)."),
+                   "O(n L).",
+       wrong=[("compares each word with every group, O(n * groups)",
+               "def group_anagrams(words):\n"
+               "    groups = []\n"
+               "    for w in words:\n"
+               "        for g in groups:\n"
+               "            if sorted(g[0]) == sorted(w):\n"
+               "                g.append(w)\n"
+               "                break\n"
+               "        else:\n"
+               "            groups.append([w])\n"
+               "    return groups", "timeout"),
+              ("keys groups by frozenset, so letter counts are ignored",
+               "def group_anagrams(words):\n"
+               "    groups = {}\n"
+               "    for w in words:\n"
+               "        groups.setdefault(frozenset(w), []).append(w)\n"
+               "    return list(groups.values())")]),
     ch("dsa.coll.top_k_words", "foundations.python_for_dsa.collections_module", "The k most frequent words",
        "intermediate",
        "Return the `k` most frequent words in `words`, most frequent first. Break ties in alphabetical order. If "
        "there are fewer than `k` distinct words, return all of them. For "
        "`[\"i\", \"love\", \"leetcode\", \"i\", \"love\", \"coding\"]` and `k = 2` the answer is "
        "`[\"i\", \"love\"]`.\n\n"
-       "One test has 300,000 words with 20,000 distinct ones.",
+       "One test has 300,000 words with 20,000 distinct ones, and one counts how many times your code compares two "
+       "words for equality (at most 4 per word).",
        "def top_k_words(words, k):\n    pass",
        "from collections import Counter\n"
        "\n"
@@ -767,6 +1167,7 @@ CHALLENGES: list[dict] = [
                ["the", "is", "sunny", "day"]),
               ('top_k_words(["b", "a", "c"], 2)', ["a", "b"]), ("top_k_words([], 3)", []),
               ('top_k_words(["x"], 5)', ["x"]), ('top_k_words(["b", "b", "a", "a", "c"], 3)', ["a", "b", "c"]),
+              ("few_comparisons(3000, 300, 10)", True),
               ("top_k_words(big_text(300000, 20000), 10)",
                ["w10033", "w6253", "w7214", "w12585", "w17886", "w6660", "w7432", "w11878", "w16236", "w3049"])],
        setup="def big_text(n, distinct):\n"
@@ -774,7 +1175,24 @@ CHALLENGES: list[dict] = [
              "    for _ in range(n):\n"
              "        s = (s * 1103515245 + 12345) % 2**31\n"
              "        out.append(f'w{s % distinct}')\n"
-             "    return out\n",
+             "    return out\n"
+             "class _Word(str):\n"
+             "    compares = 0\n"
+             "    def __eq__(self, other):\n"
+             "        _Word.compares += 1\n"
+             "        return str.__eq__(self, other)\n"
+             "    __hash__ = str.__hash__\n"
+             "def few_comparisons(n, distinct, k):\n"
+             "    plain = big_text(n, distinct)\n"
+             "    words = [_Word(w) for w in plain]\n"
+             "    _Word.compares = 0\n"
+             "    got = top_k_words(words, k)\n"
+             "    compares = _Word.compares\n"
+             "    counts = {}\n"
+             "    for w in plain:\n"
+             "        counts[w] = counts.get(w, 0) + 1\n"
+             "    expected = sorted(counts, key=lambda w: (-counts[w], w))[:k]\n"
+             "    return compares <= 4 * n and [str(w) for w in got] == expected\n",
        hints=["`words.count(w)` for each distinct word reads the whole list every time.",
               "`collections.Counter` counts every word in one pass.",
               "`most_common` breaks ties by first appearance, not alphabetically, so sort with the key "
@@ -784,7 +1202,16 @@ CHALLENGES: list[dict] = [
                    "`(-count, word)` puts higher counts first and breaks ties alphabetically, in O(d log d). "
                    "`Counter.most_common(k)` is shorter, but it orders equal counts by first appearance, which "
                    "breaks the tie rule. For very large d and small k, `heapq.nsmallest(k, counts, key=...)` "
-                   "brings the sort down to O(d log k)."),
+                   "brings the sort down to O(d log k).",
+       wrong=[("words.count inside the sort key, O(n * distinct)",
+               "def top_k_words(words, k):\n"
+               "    ranked = sorted(set(words), key=lambda w: (-words.count(w), w))\n"
+               "    return ranked[:k]"),
+              ("most_common breaks ties by first appearance, not alphabetically",
+               "from collections import Counter\n"
+               "\n"
+               "def top_k_words(words, k):\n"
+               "    return [w for w, _ in Counter(words).most_common(k)]")]),
     # ---- foundations.python_for_dsa.heapq_bisect ----
     ch("dsa.heap.kth_largest", "foundations.python_for_dsa.heapq_bisect", "k-th largest in a stream",
        "intermediate",
@@ -850,7 +1277,24 @@ CHALLENGES: list[dict] = [
                    "largest values keeps that number at `heap[0]`. A new value no larger than `heap[0]` cannot enter "
                    "the top k, so it is ignored in O(1); a larger one replaces the root in O(log k). The heap never "
                    "holds more than k values, so memory is O(k). Keeping a sorted list with `bisect.insort` gives the "
-                   "right answers but costs O(n) per insertion and O(n) memory."),
+                   "right answers but costs O(n) per insertion and O(n) memory.",
+       wrong=[("sorts every value on each add",
+               "class KthLargest:\n"
+               "    def __init__(self, k, nums):\n"
+               "        self.k = k\n"
+               "        self.nums = list(nums)\n"
+               "    def add(self, val):\n"
+               "        self.nums.append(val)\n"
+               "        return sorted(self.nums, reverse=True)[self.k - 1]", "timeout"),
+              ("keeps every value in a sorted list with insort",
+               "import bisect\n"
+               "class KthLargest:\n"
+               "    def __init__(self, k, nums):\n"
+               "        self.k = k\n"
+               "        self.nums = sorted(nums)\n"
+               "    def add(self, val):\n"
+               "        bisect.insort(self.nums, val)\n"
+               "        return self.nums[-self.k]")]),
     ch("dsa.heap.min_rooms", "foundations.python_for_dsa.heapq_bisect", "Fewest meeting rooms",
        "intermediate",
        "Each meeting is a pair `(start, end)` with `start < end`. A meeting that ends at time t frees its room for "
@@ -892,7 +1336,23 @@ CHALLENGES: list[dict] = [
                    "in O(1) and updates in O(log n). The heap only grows when every room is busy, so its final "
                    "size is the largest number of overlapping meetings. Sorting dominates: O(n log n). Counting "
                    "overlaps at every start time is O(n^2). Note the `<=`: a meeting ending at 5 frees its room for "
-                   "one starting at 5."),
+                   "one starting at 5.",
+       wrong=[("counts overlaps for every start, O(n^2)",
+               "def min_rooms(meetings):\n"
+               "    best = 0\n"
+               "    for s, _ in meetings:\n"
+               "        best = max(best, sum(1 for a, b in meetings if a <= s < b))\n"
+               "    return best", "timeout"),
+              ("frees a room only when it ended strictly before the start",
+               "import heapq\n"
+               "def min_rooms(meetings):\n"
+               "    ends = []\n"
+               "    for start, end in sorted(meetings):\n"
+               "        if ends and ends[0] < start:\n"
+               "            heapq.heapreplace(ends, end)\n"
+               "        else:\n"
+               "            heapq.heappush(ends, end)\n"
+               "    return len(ends)")]),
     ch("dsa.bisect.count_in_range", "foundations.python_for_dsa.heapq_bisect", "Count values in a range",
        "beginner",
        "`sorted_nums` is a list sorted in ascending order. For each query `(lo, hi)` with `lo <= hi`, count the "
@@ -930,7 +1390,14 @@ CHALLENGES: list[dict] = [
        explanation="Because the list is sorted, the values in [lo, hi] form one contiguous block. `bisect_left` "
                    "finds where the block starts (the first value at least lo) and `bisect_right` where it ends "
                    "(just after the last value at most hi), each in O(log n). Their difference is the count. Using "
-                   "`bisect_left` for hi would miss values equal to hi."),
+                   "`bisect_left` for hi would miss values equal to hi.",
+       wrong=[("scans the whole list for each query",
+               "def count_in_range(sorted_nums, queries):\n"
+               "    return [sum(1 for x in sorted_nums if lo <= x <= hi) for lo, hi in queries]", "timeout"),
+              ("bisect_left for hi, so values equal to hi are missed",
+               "import bisect\n"
+               "def count_in_range(sorted_nums, queries):\n"
+               "    return [bisect.bisect_left(sorted_nums, hi) - bisect.bisect_left(sorted_nums, lo) for lo, hi in queries]")]),
     # ---- Measuring Performance ----
     ch("dsa.bench.measure", "foundations.python_for_dsa.benchmarking", "A fair timing harness",
        "beginner",
@@ -990,7 +1457,33 @@ CHALLENGES: list[dict] = [
                    "the result, and an `fn` that sorts in place sees unsorted data every time. Building the input "
                    "once outside the loop would let later runs sort an already-sorted list and report 1 instead of "
                    "10. The minimum is the right summary because interruptions and cache misses only add time: the "
-                   "fastest run is the one closest to the code's true cost."),
+                   "fastest run is the one closest to the code's true cost.",
+       wrong=[("times make_input as well as fn",
+               "def measure(fn, make_input, repeat, clock):\n"
+               "    best = float('inf')\n"
+               "    for _ in range(repeat):\n"
+               "        start = clock(); data = make_input(); fn(data); best = min(best, clock() - start)\n"
+               "    return best"),
+              ("returns the mean instead of the minimum",
+               "def measure(fn, make_input, repeat, clock):\n"
+               "    total = 0\n"
+               "    for _ in range(repeat):\n"
+               "        data = make_input(); start = clock(); fn(data); total += clock() - start\n"
+               "    return total / repeat"),
+              ("reuses one input for every run",
+               "def measure(fn, make_input, repeat, clock):\n"
+               "    data = make_input()\n"
+               "    best = float('inf')\n"
+               "    for _ in range(repeat):\n"
+               "        start = clock(); fn(data); best = min(best, clock() - start)\n"
+               "    return best"),
+              ("times all runs together and divides",
+               "def measure(fn, make_input, repeat, clock):\n"
+               "    datas = [make_input() for _ in range(repeat)]\n"
+               "    start = clock()\n"
+               "    for d in datas:\n"
+               "        fn(d)\n"
+               "    return (clock() - start) / repeat")]),
     ch("dsa.bench.summary", "foundations.python_for_dsa.benchmarking", "Summarise timing samples",
        "beginner",
        "`samples` is a non-empty list of timings. Return a tuple `(best, median, slow)`:\n\n"
@@ -1039,7 +1532,38 @@ CHALLENGES: list[dict] = [
                    "the mean of the two middle items) directly. One more pass counts the slow samples. The median is "
                    "used as the yardstick because, unlike the mean, a few huge interrupted runs barely move it. "
                    "Finding the median by repeatedly removing the smallest item is O(n^2) and times out on 300,000 "
-                   "samples."),
+                   "samples.",
+       wrong=[("sorts the caller's list in place",
+               "def summarise(samples):\n"
+               "    if not samples:\n"
+               "        raise ValueError\n"
+               "    samples.sort(); s = samples\n"
+               "    n = len(s); mid = n // 2\n"
+               "    med = s[mid] if n % 2 else (s[mid-1] + s[mid]) / 2\n"
+               "    return s[0], med, sum(1 for x in s if x > 1.5 * med)"),
+              ("counts slow samples against the mean, not the median",
+               "import statistics\n"
+               "def summarise(samples):\n"
+               "    if not samples:\n"
+               "        raise ValueError\n"
+               "    m = statistics.mean(samples)\n"
+               "    return min(samples), statistics.median(samples), sum(1 for x in samples if x > 1.5 * m)"),
+              ("selection-style sort, O(n^2)",
+               "def summarise(samples):\n"
+               "    if not samples:\n"
+               "        raise ValueError\n"
+               "    rest = list(samples); order = []\n"
+               "    while rest:\n"
+               "        m = min(rest); rest.remove(m); order.append(m)\n"
+               "    n = len(order); mid = n // 2\n"
+               "    med = order[mid] if n % 2 else (order[mid-1] + order[mid]) / 2\n"
+               "    return order[0], med, sum(1 for x in order if x > 1.5 * med)", "timeout"),
+              ("takes the upper middle as the median for even lengths",
+               "def summarise(samples):\n"
+               "    if not samples:\n"
+               "        raise ValueError\n"
+               "    s = sorted(samples); med = s[len(s) // 2]\n"
+               "    return s[0], med, sum(1 for x in s if x > 1.5 * med)")]),
     ch("dsa.bench.growth_exponent", "foundations.python_for_dsa.benchmarking", "Fit a growth exponent",
        "intermediate",
        "If a cost grows like \\( c \\cdot n^k \\), then \\( \\log(\\mathrm{cost}) = \\log c + k \\log n \\): a straight line "
@@ -1090,7 +1614,26 @@ CHALLENGES: list[dict] = [
                    "least-squares slope uses every measurement, so one noisy point moves the answer much less than in "
                    "a two-point estimate: on `[1.0, 2.2, 3.9, 8.4]` the endpoints alone give 1.023, while the fit gives "
                    "1.004. The fit does not care about the order of the points, and an exponent near 1 for `3n + 100` "
-                   "shows the constant term fading as n grows."),
+                   "shows the constant term fading as n grows.",
+       wrong=[("uses only the first and last points, not a least-squares fit",
+               "import math\n"
+               "def growth_exponent(sizes, values):\n"
+               "    if len(sizes) != len(values) or len(sizes) < 2 or min(sizes) <= 0 or min(values) <= 0 or len(set(sizes)) == 1:\n"
+               "        raise ValueError\n"
+               "    return math.log(values[-1] / values[0]) / math.log(sizes[-1] / sizes[0])"),
+              ("no input checks: never raises ValueError",
+               "import math\n"
+               "def growth_exponent(sizes, values):\n"
+               "    xs = [math.log(n) for n in sizes]; ys = [math.log(v) for v in values]\n"
+               "    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)\n"
+               "    return sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sum((x - mx) ** 2 for x in xs)"),
+              ("sorts, then uses only the end points",
+               "import math\n"
+               "def growth_exponent(sizes, values):\n"
+               "    if len(sizes) != len(values) or len(sizes) < 2 or min(sizes) <= 0 or min(values) <= 0 or len(set(sizes)) == 1:\n"
+               "        raise ValueError\n"
+               "    pts = sorted(zip(sizes, values))\n"
+               "    return math.log(pts[-1][1] / pts[0][1]) / math.log(pts[-1][0] / pts[0][0])")]),
     # ---- Recursion Basics ----
     ch("dsa.recb.power", "foundations.recursion.recursion_basics", "Fast power by halving",
        "beginner",
@@ -1144,14 +1687,38 @@ CHALLENGES: list[dict] = [
                    "does one squaring, plus one more multiplication when n is odd, so the total is at most "
                    "2 * bitlength(n). Reducing n by one per call needs n calls and fails at once with RecursionError. "
                    "Calling `power(x, n // 2) * power(x, n // 2)` is correct but doubles the calls at every level, "
-                   "between 2n and 4n calls in total, which loses the whole benefit."),
+                   "between 2n and 4n calls in total, which loses the whole benefit.",
+       wrong=[("multiplies n times, O(n) calls",
+               "def power(x, n):\n"
+               "    if n == 0:\n"
+               "        return 1\n"
+               "    return x * power(x, n - 1)"),
+              ("uses the built-in ** operator",
+               "def power(x, n):\n"
+               "    if n == 0:\n"
+               "        return 1\n"
+               "    half = power(x, n // 2)\n"
+               "    return half ** 2 * (x if n % 2 else 1)"),
+              ("calls itself twice for the half power",
+               "def power(x, n):\n"
+               "    if n == 0:\n"
+               "        return 1\n"
+               "    if n % 2:\n"
+               "        return x * power(x, n // 2) * power(x, n // 2)\n"
+               "    return power(x, n // 2) * power(x, n // 2)"),
+              ("no base case for n = 0",
+               "def power(x, n):\n"
+               "    if n == 1:\n"
+               "        return x\n"
+               "    half = power(x, n // 2)\n"
+               "    return half * half * x if n % 2 else half * half")]),
     ch("dsa.recb.flatten", "foundations.recursion.recursion_basics", "Flatten a nested list",
        "beginner",
        "Write `flatten(items)`, which takes a list whose items are values or further lists (nested to any depth) "
        "and returns one flat list of the values in order. Only lists are opened: strings, tuples and other values "
        "are kept as single items. For `[1, [2, [3, 4], []], 'ab', (5, 6)]` the answer is "
        "`[1, 2, 3, 4, 'ab', (5, 6)]`.\n\n"
-       "Make it O(total number of values): one test has 200,000 values, and one is nested 500 levels deep.",
+       "Make it O(total number of values): one test has 1,000,000 values, and one is nested 500 levels deep.",
        "def flatten(items):\n    pass",
        "def flatten(items):\n"
        "    out = []\n"
@@ -1167,7 +1734,7 @@ CHALLENGES: list[dict] = [
               ("flatten([[], [[]], [[[]]]])", []), ("flatten([[1], 2, [[3]]])", [1, 2, 3]),
               ("flatten(['xyz', ['', 'q']])", ["xyz", "", "q"]), ("unchanged()", [1, [2, [3]]]),
               ("deep_shape(500)", (501, [0, 1, 2], [499, 500])),
-              ("checksum(flatten(wide(200000)))", (200000, 647933338))],
+              ("checksum(flatten(wide(1000000)))", (1000000, 999666690))],
        setup="def unchanged():\n"
              "    data = [1, [2, [3]]]\n"
              "    flatten(data)\n"
@@ -1190,7 +1757,34 @@ CHALLENGES: list[dict] = [
                    "list is walked once, so the work is linear. Rebuilding the output with `+` copies everything "
                    "collected so far at every step and times out on 200,000 values. Checking `isinstance(item, "
                    "list)` rather than 'is it iterable' keeps strings whole; iterating a one-letter string gives the "
-                   "same string back and would recurse forever."),
+                   "same string back and would recurse forever.",
+       wrong=[("builds new lists with out + ..., O(n^2) copying",
+               "def flatten(items):\n"
+               "    out = []\n"
+               "    for item in items:\n"
+               "        if isinstance(item, list):\n"
+               "            out = out + flatten(item)\n"
+               "        else:\n"
+               "            out = out + [item]\n"
+               "    return out", "timeout"),
+              ("also flattens tuples and strings",
+               "def flatten(items):\n"
+               "    out = []\n"
+               "    for item in items:\n"
+               "        if isinstance(item, (list, tuple, str)) and not (isinstance(item, str) and len(item) <= 1):\n"
+               "            out.extend(flatten(list(item)))\n"
+               "        else:\n"
+               "            out.append(item)\n"
+               "    return out"),
+              ("flattens the caller's list in place",
+               "def flatten(items):\n"
+               "    i = 0\n"
+               "    while i < len(items):\n"
+               "        if isinstance(items[i], list):\n"
+               "            items[i:i+1] = items[i]\n"
+               "        else:\n"
+               "            i += 1\n"
+               "    return items")]),
     ch("dsa.recb.palindrome", "foundations.recursion.recursion_basics", "Palindrome without slicing",
        "intermediate",
        "Write `is_palindrome(s)`, which returns True if `s` reads the same forwards and backwards, **ignoring case "
@@ -1232,7 +1826,33 @@ CHALLENGES: list[dict] = [
                    "which is the recursive case; the base case is an empty or one-character middle. Passing indices "
                    "keeps one copy of the string, so the extra memory is just the n/2 stack frames. Recursing on "
                    "`s[1:-1]` builds a new string at every level: about n^2/4 characters in total, roughly 0.8 MB for "
-                   "1800 characters, against a few tens of kilobytes for the index version."),
+                   "1800 characters, against a few tens of kilobytes for the index version.",
+       wrong=[("slices the string at each step, O(n^2) memory",
+               "def is_palindrome(s):\n"
+               "    s = ''.join(c.lower() for c in s if c.isalnum())\n"
+               "    def go(t):\n"
+               "        if len(t) < 2:\n"
+               "            return True\n"
+               "        return t[0] == t[-1] and go(t[1:-1])\n"
+               "    return go(s)"),
+              ("compares letters without ignoring case",
+               "def is_palindrome(s, i=0, j=None):\n"
+               "    if j is None:\n"
+               "        j = len(s) - 1\n"
+               "    while i < j and not s[i].isalnum():\n"
+               "        i += 1\n"
+               "    while i < j and not s[j].isalnum():\n"
+               "        j -= 1\n"
+               "    if i >= j:\n"
+               "        return True\n"
+               "    return s[i] == s[j] and is_palindrome(s, i + 1, j - 1)"),
+              ("does not skip punctuation and spaces",
+               "def is_palindrome(s, i=0, j=None):\n"
+               "    if j is None:\n"
+               "        j = len(s) - 1\n"
+               "    if i >= j:\n"
+               "        return True\n"
+               "    return s[i].lower() == s[j].lower() and is_palindrome(s, i + 1, j - 1)")]),
     ch("dsa.recp.subsets", "foundations.recursion.recursion_patterns", "All subsets",
        "beginner",
        "Write a recursive function `subsets(items)` that returns a list of every subset of the list `items`, each "
@@ -1273,7 +1893,47 @@ CHALLENGES: list[dict] = [
        explanation="Each item doubles the number of subsets, so n items give 2^n of them; 17 items give 131,072. "
                    "The recursion goes n + 1 calls deep and does work proportional to the output, about n * 2^n "
                    "item copies. Returning `[]` for the base case loses every subset, and appending the first item "
-                   "to the shared lists of `rest` corrupts the subsets that leave it out."),
+                   "to the shared lists of `rest` corrupts the subsets that leave it out.",
+       wrong=[("returns [] for the empty list, so every result is empty",
+               "def subsets(items):\n"
+               "    if not items:\n"
+               "        return []\n"
+               "    rest = subsets(items[1:])\n"
+               "    return rest + [[items[0]] + s for s in rest]"),
+              ("inserts into shared lists, so subsets change each other",
+               "def subsets(items):\n"
+               "    if not items:\n"
+               "        return [[]]\n"
+               "    rest = subsets(items[1:])\n"
+               "    with_first = []\n"
+               "    for s in rest:\n"
+               "        s.insert(0, items[0])\n"
+               "        with_first.append(s)\n"
+               "    return rest + with_first"),
+              ("removes duplicate subsets when the input has repeated values",
+               "def subsets(items):\n"
+               "    if not items:\n"
+               "        return [[]]\n"
+               "    rest = subsets(items[1:])\n"
+               "    out = []\n"
+               "    for s in rest + [[items[0]] + s for s in rest]:\n"
+               "        if s not in out:\n"
+               "            out.append(s)\n"
+               "    return out"),
+              ("sorts the input, changing the required order",
+               "def subsets(items):\n"
+               "    items = sorted(items)\n"
+               "    if not items:\n"
+               "        return [[]]\n"
+               "    rest = subsets(items[1:])\n"
+               "    return rest + [[items[0]] + s for s in rest]"),
+              ("pops from the caller's list",
+               "def subsets(items):\n"
+               "    if not items:\n"
+               "        return [[]]\n"
+               "    first = items.pop(0)\n"
+               "    rest = subsets(items)\n"
+               "    return rest + [[first] + s for s in rest]")]),
     ch("dsa.recp.climb_ways", "foundations.recursion.recursion_patterns", "Ways to climb stairs",
        "intermediate",
        "You climb a staircase of `n` steps, taking 1, 2 or 3 steps at a time. Write `ways(n)` that returns the "
@@ -1302,7 +1962,32 @@ CHALLENGES: list[dict] = [
                    "ways(n - 3). Without memoisation the calls grow by about 1.84 per step and ways(60) never "
                    "finishes. With it, each value from 0 to n is computed once, so the cost is O(n) additions and "
                    "the recursion is about n calls deep. A memo created as a default argument (`memo={}`) also "
-                   "works here, because the answers never change, but it is shared between calls and kept forever."),
+                   "works here, because the answers never change, but it is shared between calls and kept forever.",
+       wrong=[("plain recursion without a memo, exponential time",
+               "def ways(n):\n"
+               "    if n < 0:\n"
+               "        return 0\n"
+               "    if n == 0:\n"
+               "        return 1\n"
+               "    return ways(n - 1) + ways(n - 2) + ways(n - 3)", "timeout"),
+              ("only steps of 1 and 2",
+               "from functools import lru_cache\n"
+               "@lru_cache(maxsize=None)\n"
+               "def ways(n):\n"
+               "    if n < 0:\n"
+               "        return 0\n"
+               "    if n == 0:\n"
+               "        return 1\n"
+               "    return ways(n - 1) + ways(n - 2)"),
+              ("returns 0 ways for n = 0",
+               "from functools import lru_cache\n"
+               "@lru_cache(maxsize=None)\n"
+               "def ways(n):\n"
+               "    if n < 0:\n"
+               "        return 0\n"
+               "    if n <= 1:\n"
+               "        return n\n"
+               "    return ways(n - 1) + ways(n - 2) + ways(n - 3)")]),
     ch("dsa.recp.evaluate", "foundations.recursion.recursion_patterns", "Evaluate an expression",
        "intermediate",
        "Write `evaluate(text)` for arithmetic expressions made of non-negative whole numbers, `+`, `-`, `*`, "
@@ -1372,7 +2057,85 @@ CHALLENGES: list[dict] = [
                    "term calls factor, and factor calls expr for a parenthesised part. Precedence comes from the "
                    "nesting: a `*` is handled deeper, inside term, so it is applied first. Left-to-right order "
                    "comes from the loops. Each token is read once, so the cost is O(length), and the recursion is "
-                   "as deep as the parentheses are nested."),
+                   "as deep as the parentheses are nested.",
+       wrong=[("calls eval",
+               "def evaluate(text):\n"
+               "    return eval(text)"),
+              ("treats - as right associative, so 8 - 3 - 2 = 7",
+               "def evaluate(text):\n"
+               '    for ch in "()+-*":\n'
+               '        text = text.replace(ch, f" {ch} ")\n'
+               "    tokens = text.split()\n"
+               "    pos = 0\n"
+               "    def expr():\n"
+               "        nonlocal pos\n"
+               "        value = term()\n"
+               '        if pos < len(tokens) and tokens[pos] in ("+", "-"):\n'
+               "            op = tokens[pos]; pos += 1\n"
+               "            right = expr()\n"
+               '            return value + right if op == "+" else value - right\n'
+               "        return value\n"
+               "    def term():\n"
+               "        nonlocal pos\n"
+               "        value = factor()\n"
+               '        while pos < len(tokens) and tokens[pos] == "*":\n'
+               "            pos += 1\n"
+               "            value *= factor()\n"
+               "        return value\n"
+               "    def factor():\n"
+               "        nonlocal pos\n"
+               "        t = tokens[pos]; pos += 1\n"
+               '        if t == "(":\n'
+               "            v = expr(); pos += 1; return v\n"
+               "        return int(t)\n"
+               "    return expr()"),
+              ("no precedence: evaluates * left to right with + and -",
+               "def evaluate(text):\n"
+               '    for ch in "()+-*":\n'
+               '        text = text.replace(ch, f" {ch} ")\n'
+               "    tokens = text.split()\n"
+               "    pos = 0\n"
+               "    def expr():\n"
+               "        nonlocal pos\n"
+               "        value = factor()\n"
+               '        while pos < len(tokens) and tokens[pos] in ("+", "-", "*"):\n'
+               "            op = tokens[pos]; pos += 1\n"
+               "            r = factor()\n"
+               '            value = value + r if op == "+" else value - r if op == "-" else value * r\n'
+               "        return value\n"
+               "    def factor():\n"
+               "        nonlocal pos\n"
+               "        t = tokens[pos]; pos += 1\n"
+               '        if t == "(":\n'
+               "            v = expr(); pos += 1; return v\n"
+               "        return int(t)\n"
+               "    return expr()"),
+              ("reads one character at a time, so multi-digit numbers break",
+               "def evaluate(text):\n"
+               "    tokens = [c for c in text if not c.isspace()]\n"
+               "    pos = 0\n"
+               "    def expr():\n"
+               "        nonlocal pos\n"
+               "        value = term()\n"
+               '        while pos < len(tokens) and tokens[pos] in ("+", "-"):\n'
+               "            op = tokens[pos]; pos += 1\n"
+               "            r = term()\n"
+               '            value = value + r if op == "+" else value - r\n'
+               "        return value\n"
+               "    def term():\n"
+               "        nonlocal pos\n"
+               "        value = factor()\n"
+               '        while pos < len(tokens) and tokens[pos] == "*":\n'
+               "            pos += 1\n"
+               "            value *= factor()\n"
+               "        return value\n"
+               "    def factor():\n"
+               "        nonlocal pos\n"
+               "        t = tokens[pos]; pos += 1\n"
+               '        if t == "(":\n'
+               "            v = expr(); pos += 1; return v\n"
+               "        return int(t)\n"
+               "    return expr()")]),
     ch("dsa.recl.flatten_deep", "foundations.recursion.recursion_limits", "Flatten without recursion",
        "intermediate",
        "Write `flatten(items)` that returns the values of a nested list in order, opening only lists (strings and "
@@ -1429,7 +2192,61 @@ CHALLENGES: list[dict] = [
                    "how far through its list we are, exactly what a stack frame remembered. Every value and every "
                    "list is pushed and popped once, so the time is O(total items) and the extra memory is "
                    "O(nesting depth). The recursive version fails at a few hundred levels, and pushing items "
-                   "without reversing them returns the values in the wrong order."),
+                   "without reversing them returns the values in the wrong order.",
+       wrong=[("recursive, fails at 100,000 levels",
+               "def flatten(items):\n"
+               "    out = []\n"
+               "    for x in items:\n"
+               "        if isinstance(x, list):\n"
+               "            out.extend(flatten(x))\n"
+               "        else:\n"
+               "            out.append(x)\n"
+               "    return out"),
+              ("raises the recursion limit inside the function",
+               "import sys\n"
+               "def flatten(items):\n"
+               "    sys.setrecursionlimit(10 ** 6)\n"
+               "    out = []\n"
+               "    for x in items:\n"
+               "        if isinstance(x, list):\n"
+               "            out.extend(flatten(x))\n"
+               "        else:\n"
+               "            out.append(x)\n"
+               "    return out"),
+              ("raises the recursion limit at import time",
+               "import sys\n"
+               "sys.setrecursionlimit(10 ** 6)\n"
+               "def flatten(items):\n"
+               "    out = []\n"
+               "    for x in items:\n"
+               "        if isinstance(x, list):\n"
+               "            out.extend(flatten(x))\n"
+               "        else:\n"
+               "            out.append(x)\n"
+               "    return out"),
+              ("stack without reversing, so the order comes out backwards",
+               "def flatten(items):\n"
+               "    out, stack = [], list(items)\n"
+               "    while stack:\n"
+               "        x = stack.pop()\n"
+               "        if isinstance(x, list):\n"
+               "            stack.extend(x)\n"
+               "        else:\n"
+               "            out.append(x)\n"
+               "    return out"),
+              ("pops from the front of the caller's lists, destroying the input",
+               "def flatten(items):\n"
+               "    out, stack = [], [items]\n"
+               "    while stack:\n"
+               "        x = stack[-1]\n"
+               "        if not x:\n"
+               "            stack.pop(); continue\n"
+               "        first = x.pop(0)\n"
+               "        if isinstance(first, list):\n"
+               "            stack.append(first)\n"
+               "        else:\n"
+               "            out.append(first)\n"
+               "    return out")]),
     ch("dsa.recl.height", "foundations.recursion.recursion_limits", "Height of a deep tree",
        "intermediate",
        "A binary tree is `None` (empty) or a tuple `(value, left, right)` whose `left` and `right` are trees. Write "
@@ -1477,7 +2294,30 @@ CHALLENGES: list[dict] = [
                    "100,000 nodes it needs 100,000 nested calls and raises RecursionError. Carrying the depth with "
                    "each node on an explicit stack visits every node once, O(n) time, and the stack holds at most "
                    "about one entry per level plus the waiting siblings. Counting edges instead of nodes gives an "
-                   "answer one too small."),
+                   "answer one too small.",
+       wrong=[("recursive, fails on a 50,000-node path",
+               "def height(tree):\n"
+               "    if tree is None:\n"
+               "        return 0\n"
+               "    return 1 + max(height(tree[1]), height(tree[2]))"),
+              ("counts edges instead of nodes",
+               "def height(tree):\n"
+               "    if tree is None:\n"
+               "        return 0\n"
+               "    best, stack = 0, [(tree, 0)]\n"
+               "    while stack:\n"
+               "        node, d = stack.pop()\n"
+               "        if node is not None:\n"
+               "            best = max(best, d)\n"
+               "            stack.append((node[1], d + 1)); stack.append((node[2], d + 1))\n"
+               "    return best"),
+              ("follows one child only",
+               "def height(tree):\n"
+               "    n = 0\n"
+               "    while tree is not None:\n"
+               "        n += 1\n"
+               "        tree = tree[1] if tree[1] is not None else tree[2]\n"
+               "    return n")]),
     ch("dsa.recl.postorder", "foundations.recursion.recursion_limits", "Post-order without recursion",
        "advanced",
        "Using the same trees (`None` or `(value, left, right)`), write `postorder(tree)` that returns the list of "
@@ -1542,7 +2382,32 @@ CHALLENGES: list[dict] = [
        explanation="A recursive call that has more work to do after its children return is simulated by pushing "
                    "the node back with a flag before pushing the children. Each node is pushed twice and popped "
                    "twice, so the time is O(n). Outputting a value the first time a node is popped gives pre-order "
-                   "instead, and pushing the left child before the right one swaps the subtrees."),
+                   "instead, and pushing the left child before the right one swaps the subtrees.",
+       wrong=[("returns preorder",
+               "def postorder(tree):\n"
+               "    out, stack = [], [tree]\n"
+               "    while stack:\n"
+               "        node = stack.pop()\n"
+               "        if node is not None:\n"
+               "            out.append(node[0]); stack.append(node[2]); stack.append(node[1])\n"
+               "    return out"),
+              ("pushes the children in the wrong order (right before left)",
+               "def postorder(tree):\n"
+               "    out, stack = [], [(tree, False)]\n"
+               "    while stack:\n"
+               "        node, done = stack.pop()\n"
+               "        if node is None:\n"
+               "            continue\n"
+               "        if done:\n"
+               "            out.append(node[0])\n"
+               "        else:\n"
+               "            stack.append((node, True)); stack.append((node[1], False)); stack.append((node[2], False))\n"
+               "    return out"),
+              ("recursive, fails on a 50,000-node path",
+               "def postorder(tree):\n"
+               "    if tree is None:\n"
+               "        return []\n"
+               "    return postorder(tree[1]) + postorder(tree[2]) + [tree[0]]")]),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}
@@ -1550,7 +2415,7 @@ CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}
 
 def build_harness(ch: dict) -> str:
     """Python source appended after the learner's code to check function-based tests."""
-    lines = ["import json as _academy_json, math as _academy_math", ch.get("setup", ""),
+    lines = ["import json as _academy_json, math as _academy_math, time as _academy_time", ch.get("setup", ""),
              "def _academy_cmp(got, exp, approx):",
              "    if approx:",
              "        if isinstance(exp, (list, tuple)):",
@@ -1562,14 +2427,17 @@ def build_harness(ch: dict) -> str:
     lines += [
         "for _expr, _exp_src, _approx in _academy_tests:",
         "    _exp = eval(_exp_src)",
+        "    _start = _academy_time.perf_counter()",
         "    try:",
         "        _got = eval(_expr)",
         "        _ok = bool(_academy_cmp(_got, _exp, _approx))",
         "        _shown = repr(_got)[:300]",
         "    except Exception as _e:",
         "        _ok, _shown = False, f'{type(_e).__name__}: {_e}'[:300]",
+        "    _ms = round((_academy_time.perf_counter() - _start) * 1000)",
+        # flush at once: after a timeout, the results that arrived show which test was running (feature 12)
         f"    print({RESULT_MARKER!r} + _academy_json.dumps({{'test': _expr, 'passed': _ok, 'got': _shown, "
-        "'expected': _exp_src}))",
+        "'expected': _exp_src, 'ms': _ms}), flush=True)",
     ]
     return "\n".join(lines) + "\n"
 

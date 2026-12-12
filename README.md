@@ -52,7 +52,7 @@ config/          paths, constants and user settings
 core/            start-up, navigation, sandbox, theme, workers, AI tutor, content index and sync
 database/        SQLite + SQLAlchemy models and repositories (progress, quizzes, notes, revision, history)
 curriculum/      catalog/ (domains → modules → topics), lesson loader; lessons live in <domain>/<module>/<topic>.md
-exercises/       python_challenges.py, question_bank/, interview_bank/, quiz_engine.py, python_samples.py
+exercises/       python_challenges.py, timeout_feedback.py, question_bank/, interview_bank/, quiz_engine.py, python_samples.py
 visualizations/  animation engine, registry and static figures
 ui/              pages and widgets
 tools/           update_status.py, build_tracker.py, next_tasks.py and dev/ helpers

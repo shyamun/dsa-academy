@@ -63,13 +63,23 @@ Things that may legitimately differ on Windows, and what to do:
   update the text that mentions 100000.
 - `benchmarking`: the three doubling lines must say `constant`, `linear` and `quadratic`. If one is misclassified,
   re-run with nothing else running. If it still fails, enlarge the sizes in the `for fn, sizes in (...)` loop.
+- `builtin_costs`: the two string lines now use a growth test (100,000 then 200,000 characters) instead of a fixed
+  "within 5 times of join" comparison, which was flaky on Windows (3.5× to 6.1×). They must say `roughly doubles
+  (linear)` for plain `s += 'x'` and `roughly quadruples (quadratic)` with the second reference. On Linux the ratios
+  were about 1.95 and 4.5 to 4.9, so the cut at 3 leaves a wide margin. If the plain line prints `quadruples` on
+  Windows, the C runtime's `realloc` may be copying the string on every step: report the measured ratio (print it
+  from `growth`) rather than changing the cut. The whole program took 4.3 s on Linux against the default 10 s limit;
+  if it times out in the Playground on Windows, set `runtime:` in the front matter to about 3 times the Windows time.
 - `recursion_limits`: written and checked on Python 3.13. Lines that depend on the interpreter, to look at first if
   anything differs on 3.15: "frames added per nesting level by nested_sum_recursive: 2" (the generator expression
   has its own frame), "nesting depth 300 ... 300" and "nesting depth 600 ... RecursionError", and "with the limit at
   6000: sum_to(5000) = 12502500". If 3.15 inlines generator expressions (the count becomes 1), the lesson text that
   explains two frames per level must change with the output: re-run `check_outputs.py`, then rewrite the
   "Hidden frames count too" paragraph, step 5 and step 6 of the code explanation, Common Mistake 3, the Summary line
-  and quiz `rl-07` together.
+  and quiz `rl-07` together. Windows has a smaller C stack than Linux. Pure Python calls do not use the C stack on
+  3.11+, so raising the limit to 6000 should still work, but if the lesson program crashes (exit code but no
+  traceback) instead of printing `sum_to(5000) = 12502500`, lower the raised limit and the depth together, and record
+  what worked here.
 
 - [ ] `check_outputs.py` reports MATCH for every lesson.
 
@@ -171,6 +181,25 @@ Open **Interactive Visualizations → Recursion: Call Stack and Tree**.
 - The three recursion lessons should show a button for this visualisation.
 
 - [ ] Recursion visualisation works in both themes, for all three functions.
+
+## 8. Timeout feedback and wrong-answer tests (added after the review)
+
+The full suite in step 1 now also runs `test_starter_code_does_not_already_pass` for every challenge and the slow
+`test_wrong_answers_are_rejected` (103 wrong answers; the 14 marked `"timeout"` must still time out at 5 s).
+
+- In the Playground, open `dsa.time.equal_pairs` and paste the "compares every pair" answer (the first wrong answer in
+  `exercises/python_challenges.py`). Run the tests. Expected: tests 1 to 7 pass with a time in ms, test 8 reads
+  TIMED OUT, test 9 reads "not run", the status starts "Ran out of time on test 8 of 9", and a note above the table
+  points at line 4 (the nested loop).
+- Do the same with the plain-recursion answer to `dsa.recp.climb_ways`: the note should mention a memo.
+- Counting tests (`dsa.builtin.range_sums`, `dsa.builtin.remove_value`, `dsa.coll.window_max`,
+  `dsa.coll.top_k_words`) count reads or comparisons, so they should give the same result on 3.15. If one fails for
+  the reference solution, report the count it printed.
+- Recursion depth: `dsa.recl.*` tests use 50,000 to 100,000 levels on purpose (an iterative answer is required). If
+  the Windows stack is smaller and a test crashes the child process instead of reporting RecursionError, record it.
+
+- [ ] Timeout note and rows look right in both themes.
+- [ ] Counting tests and recursion depth tests behave the same on Windows.
 
 ## Results
 

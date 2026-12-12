@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit
 from core.sandbox import normalise_output, run_python, run_tests
 from exercises.python_challenges import CHALLENGE_BY_ID, CHALLENGES, build_harness
 from exercises.python_samples import SAMPLES
+from exercises.timeout_feedback import timeout_report
 from ui.base_page import BasePage
 from ui.widgets.code_editor import CodeEditor
 from ui.widgets.common import Callout, button, clear_layout, label, pill, tool_button
@@ -159,7 +160,15 @@ class PythonPlaygroundPage(BasePage):
         self.tests_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self.tests_table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
         self.tests_table.verticalHeader().setVisible(False)
-        self.out_tabs.addTab(self.tests_table, "Tests")
+        tests_tab = QWidget()
+        tl = QVBoxLayout(tests_tab)
+        tl.setContentsMargins(0, 4, 0, 0)
+        self.timeout_note = Callout("", "warning")      # feature 12: explains a check that ran out of time
+        self.timeout_note.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.timeout_note.hide()
+        tl.addWidget(self.timeout_note)
+        tl.addWidget(self.tests_table, 1)
+        self.out_tabs.addTab(tests_tab, "Tests")
         self.diff_view = QTextEdit()
         self.diff_view.setReadOnly(True)
         self.out_tabs.addTab(self.diff_view, "Expected vs actual")
@@ -255,6 +264,8 @@ class PythonPlaygroundPage(BasePage):
         topic = self.ctx.curriculum.topic(c["topic"]).title if self.ctx.curriculum.has_topic(c["topic"]) else c["topic"]
         self.challenge_md.set_markdown(f"**{c['difficulty'].capitalize()} · {topic}**\n\n{c['prompt']}\n\n_{mode}_")
         clear_layout(self.hints_box)
+        self.timeout_note.hide()
+        self.tests_table.setRowCount(0)
         self.hint_btn.setEnabled(bool(c["hints"]))
         self.solution_btn.setEnabled(False)
         self.challenge_box.show()
@@ -383,10 +394,22 @@ class PythonPlaygroundPage(BasePage):
                 self.hints_box.addWidget(Callout(html.escape(c["explanation"]), "success"))
         self._fill_challenges()
 
+    def _show_timeout(self, code: str, r, results: list[dict]) -> str:
+        """Show or hide the timeout explanation. Returns the status line prefix for a timed-out check."""
+        if not r.timed_out:
+            self.timeout_note.hide()
+            return ""
+        report = timeout_report(self.challenge, results, code, self._limits()["timeout_s"])
+        self.timeout_note.setText(report.html)
+        self.timeout_note.show()
+        if report.slow_test is None:
+            return "Ran out of time · "
+        return f"Ran out of time on test {report.finished + 1} of {report.total} · "
+
     def _show_test_check(self, code: str, r, results: list[dict]) -> None:
         self._show_run(code, r, title=f"Check: {self.challenge['title']}")
-        t = self.ctx.theme.theme
-        total = len(self.challenge["tests"])
+        tests = [t[0] for t in self.challenge["tests"]]
+        total = len(tests)
         passed = sum(1 for x in results if x.get("passed"))
         self.tests_table.setRowCount(max(total, len(results)))
         for i, x in enumerate(results):
@@ -394,14 +417,24 @@ class PythonPlaygroundPage(BasePage):
             res = QTableWidgetItem("pass" if x["passed"] else "FAIL")
             res.setForeground(Qt.GlobalColor.green if x["passed"] else Qt.GlobalColor.red)
             self.tests_table.setItem(i, 1, res)
+            took = f"  ·  {x['ms']} ms" if "ms" in x else ""
             self.tests_table.setItem(i, 2, QTableWidgetItem(
-                x["got"] if x["passed"] else f"got {x['got']}  ·  expected {x['expected']}"))
-        if not results:
+                (x["got"] if x["passed"] else f"got {x['got']}  ·  expected {x['expected']}") + took))
+        prefix = self._show_timeout(code, r, results)
+        if r.timed_out:
+            for i in range(len(results), total):       # the running test, then the ones that never started
+                self.tests_table.setItem(i, 0, QTableWidgetItem(tests[i]))
+                res = QTableWidgetItem("TIMED OUT" if i == len(results) else "not run")
+                res.setForeground(Qt.GlobalColor.darkYellow if i == len(results) else Qt.GlobalColor.gray)
+                self.tests_table.setItem(i, 1, res)
+                self.tests_table.setItem(i, 2, QTableWidgetItem(
+                    "still running when the time limit was reached" if i == len(results) else ""))
+        elif not results:
             self.tests_table.setRowCount(1)
             self.tests_table.setItem(0, 0, QTableWidgetItem("Your code raised an error before the tests ran – see Console."))
         self.out_tabs.setCurrentIndex(2)
         score = passed / total if total else 0.0
-        self.status.setText(f"{passed}/{total} tests passed · {r.summary()}")
+        self.status.setText(f"{prefix}{passed}/{total} tests passed · {r.summary()}")
         self._record(code, passed == total and total > 0, score, r.stdout + r.stderr, r.duration_ms)
 
     def _show_output_check(self, code: str, r) -> None:
@@ -415,7 +448,11 @@ class PythonPlaygroundPage(BasePage):
         for line in diff:
             color = t.success if line.startswith("+") else t.danger if line.startswith("-") else t.text_muted
             rows.append(f"<span style='color:{color}'>{html.escape(line)}</span>")
+        note = ""
+        if r.timed_out:
+            note = timeout_report(self.challenge, [], code, self._limits()["timeout_s"]).html
         self.diff_view.setHtml(
+            (f"<p style='color:{t.warning}'>{note}</p>" if note else "") +
             f"<p><b>{'✓ Output matches exactly.' if ok else '✗ Output differs (- expected, + yours):'}</b></p>"
             f"<pre>{'<br/>'.join(rows) if rows else html.escape(got)}</pre>")
         self.out_tabs.setCurrentIndex(3)

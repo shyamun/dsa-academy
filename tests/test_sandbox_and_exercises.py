@@ -58,8 +58,56 @@ def test_harness_accepts_a_correct_solution():
     assert len(results) == 3 and all(x["passed"] for x in results), results
 
 
-def test_starter_code_does_not_already_pass():
+def _check(ch, code, timeout_s):
+    """Run `code` against the challenge. Returns (rejected, timed_out, failed_test, detail): failed_test is True when
+    a test that finished reported a failure (results are flushed one by one, so they survive a timeout)."""
+    if ch["expected_output"] is not None:
+        r = run_python(code, stdin=ch["stdin"], timeout_s=timeout_s)
+        ok = r.ok and normalise_output(r.stdout) == normalise_output(ch["expected_output"])
+        return not ok, r.timed_out, not ok and not r.timed_out, (r.stdout or r.stderr)[-200:]
+    r, results = run_tests(code, build_harness(ch), timeout_s=timeout_s)
+    fail = next((x for x in results if not x["passed"]), None)
+    detail = f"{fail['test']} -> {fail.get('got')}" if fail else (r.stderr or "")[-200:]
+    rejected = not (results and len(results) == len(ch["tests"]) and all(x["passed"] for x in results))
+    return rejected, r.timed_out, fail is not None or (not results and not r.timed_out), detail
+
+
+@pytest.mark.parametrize("ch", CHALLENGES or [_SAMPLE], ids=[c["id"] for c in CHALLENGES or [_SAMPLE]])
+def test_starter_code_does_not_already_pass(ch):
     """A challenge whose starter code passes teaches nothing."""
-    first = next((c for c in CHALLENGES if c["expected_output"] is None), _SAMPLE)
-    r, results = run_tests(first["starter"], build_harness(first), timeout_s=20)
-    assert not (results and all(x["passed"] for x in results))
+    rejected, _, _, _ = _check(ch, ch["starter"], 20)
+    assert rejected, f"the starter code already passes {ch['id']}"
+
+
+# Wrong answers that only the time limit rejects are marked "timeout". The default limit is 10 s and the owner can
+# raise it to 120 s, so each of them was also run once with a 125 s limit and still timed out (handoff.md, work log).
+# Here a short limit is enough to see that they still time out.
+_TIMEOUT_ONLY_LIMIT_S = 5
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("ch", CHALLENGES, ids=[c["id"] for c in CHALLENGES])
+def test_wrong_answers_are_rejected(ch):
+    """Every challenge keeps at least two typical wrong answers, and each must fail.
+
+    A wrong answer marked "timeout" must time out without failing any test first. Any other wrong answer must fail a
+    test on its own merits (a wrong value, a count, a memory check) before any timeout, so that it stays rejected
+    when the owner raises the time limit."""
+    from concurrent.futures import ThreadPoolExecutor
+    assert len(ch["wrong"]) >= 2, f"{ch['id']} needs at least two wrong answers"
+
+    def check(w):
+        return w, _check(ch, w["code"], _TIMEOUT_ONLY_LIMIT_S if w["timeout"] else 10)
+
+    with ThreadPoolExecutor(4) as pool:
+        outcomes = list(pool.map(check, ch["wrong"]))
+    problems = []
+    for w, (rejected, timed_out, failed_test, detail) in outcomes:
+        if not rejected:
+            problems.append(f"accepted: {w['label']}")
+        elif w["timeout"] and (failed_test or not timed_out):
+            problems.append(f"marked timeout, but a test rejects it ({detail}); remove the mark: {w['label']}")
+        elif not w["timeout"] and not failed_test:
+            problems.append(f"only the time limit rejects it; add a counting test or mark it \"timeout\": "
+                            f"{w['label']}")
+    assert not problems, problems

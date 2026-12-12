@@ -129,9 +129,10 @@ A `str` cannot be changed after it is created, so every operation that "changes"
 
 Building a string with `s += piece` in a loop is \( O(n^2) \) **by the language rules**, because each step may copy
 everything so far. CPython has an optimisation: when nothing else refers to `s`, it can grow the string in place.
-Our program shows both sides. Plain `s += 'x'` for 100,000 characters stays within 5 times of `join`. Keep one other
-reference to the old string inside the loop, and the optimisation is off: the same loop becomes more than 5 times
-slower than `join`. Other Python implementations do not promise the optimisation at all. Use `join` (or
+Our program shows both sides with a growth test: it builds 100,000 characters, then 200,000. With plain `s += 'x'`
+the time roughly doubles, so the loop is linear. Keep one other reference to the old string inside the loop, and the
+optimisation is off: the time roughly quadruples, so the same loop is quadratic. Other Python implementations do not
+promise the optimisation at all. Use `join` (or
 `io.StringIO`) when you build a long string piece by piece.
 
 ### Slices are copies
@@ -415,11 +416,14 @@ def concat_string_shared(k):
 def join_string(k):
     return "".join(["x" for _ in range(k)])
 
+def growth(fn, k, repeat):
+    ratio = seconds(lambda: fn(2 * k), repeat) / seconds(lambda: fn(k), repeat)
+    return "roughly doubles (linear)" if ratio < 3 else "roughly quadruples (quadratic)"
+
 k = 100_000
 assert concat_string(k) == concat_string_shared(k) == join_string(k)
-t_join = seconds(lambda: join_string(k))
-print(f"{k} characters: s += 'x' within 5 times of join: {seconds(lambda: concat_string(k)) < 5 * t_join}")
-print(f"{k} characters: s += 'x' with a second reference over 5 times slower than join: {seconds(lambda: concat_string_shared(k)) > 5 * t_join}")
+print(f"{k} -> {2 * k} characters, s += 'x': time {growth(concat_string, k, 7)}")
+print(f"{k} -> {2 * k} characters, s += 'x' with a second reference: time {growth(concat_string_shared, k, 3)}")
 ```
 
 Output of this program:
@@ -446,8 +450,8 @@ sum(big[1:]) peak memory over 100 times sum(islice(big, 1, None)): True
 build 20000 items: insert(0, x) over 10 times slower than append: True
 build 20000 items: out = out + [x] over 10 times slower than append: True
 empty 20000 items: pop(0) over 3 times slower than pop(): True
-100000 characters: s += 'x' within 5 times of join: True
-100000 characters: s += 'x' with a second reference over 5 times slower than join: True
+100000 -> 200000 characters, s += 'x': time roughly doubles (linear)
+100000 -> 200000 characters, s += 'x' with a second reference: time roughly quadruples (quadratic)
 ```
 
 ## Step-by-Step Code Explanation
@@ -472,6 +476,10 @@ empty 20000 items: pop(0) over 3 times slower than pop(): True
    `build_by_insert_front` reverses its result at the end so that all three return `0, 1, 2, ...`.
 7. **Strings.** `concat_string` uses `+=`, which CPython can grow in place. `concat_string_shared` keeps `previous`
    pointing at the old string, so CPython must copy it on every step. `join_string` is the reliable linear way.
+   **`growth`** times a builder at \( k \) and \( 2k \) characters and divides. A linear loop gives a ratio near 2 and a
+   quadratic one near 4, so 3 separates them. Comparing a function with itself at two sizes is steadier than
+   comparing two different functions against a fixed factor, because the machine's speed cancels out. The fast
+   builder takes a few milliseconds, so it is timed 7 times to steady the minimum.
 
 ## Practical Examples
 

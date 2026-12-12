@@ -198,7 +198,7 @@ to C. So \( T(n) = 2T(n-1) + 1 \) with \( T(0) = 0 \). Adding 1 to both sides gi
 $$T(n) + 1 = 2^n \Rightarrow T(n) = 2^n - 1$$
 
 For \( n = 3 \): 7 moves, which the program lists as AC AB CB AC BA BC AC. For 64 discs (the legend), \( 2^{64} - 1 \)
-moves at one per second would take about 585 billion years.
+moves at one per second would take about 585 billion years (the program prints this, counting a year as 365.25 days).
 
 **Karatsuba.** \( a = 3 \), \( b = 2 \), \( d = 1 \), so \( c = \log_2 3 \approx 1.585 > 1 \): case 1,
 \( \Theta(n^{1.585}) \). With four products, \( a = 4 \), \( c = 2 > 1 \): case 1 again, \( \Theta(n^2) \), the same as
@@ -326,6 +326,8 @@ for n in (3, 10, 20):
 moves = []
 hanoi(3, "A", "C", "B", moves)
 print("hanoi(3) moves:", " ".join(a + b for a, b in moves))
+seconds_per_year = 365.25 * 24 * 3600
+print(f"hanoi(64) at one move per second: {(2 ** 64 - 1) / seconds_per_year / 1e9:.0f} billion years")
 
 print(f"{'digits':>6} {'karatsuba':>10} {'ratio':>6} {'4 products':>11} {'ratio':>6}")
 previous = None
@@ -413,6 +415,7 @@ hanoi(3): 7 moves, 2^n - 1 = 7
 hanoi(10): 1023 moves, 2^n - 1 = 1023
 hanoi(20): 1048575 moves, 2^n - 1 = 1048575
 hanoi(3) moves: AC AB CB AC BA BC AC
+hanoi(64) at one move per second: 585 billion years
 digits  karatsuba  ratio  4 products  ratio
      2          5      -           4      -
      4         17   3.40          16   4.00
@@ -446,7 +449,8 @@ level sums for 2T(n/2) + n^2  at n = 64: [4096, 2048, 1024, 512, 256]
 2. **`merge_sort`** sorts a descending list and counts every element written by a merge. The count equals
    \( n \log_2 n \) at powers of two. The slices `nums[:mid]` add another \( n \) copies per level, which does not change
    the class.
-3. **`hanoi`** records each move. The counts match \( 2^n - 1 \), and the 7 moves for 3 discs are printed in order.
+3. **`hanoi`** records each move. The counts match \( 2^n - 1 \), and the 7 moves for 3 discs are printed in order. The last
+   `hanoi` line converts \( 2^{64} - 1 \) seconds to years without running the 64-disc case.
 4. **`karatsuba`** splits each number into high and low halves with `divmod` by a power of 10, and computes the middle
    term with one product, \( (a + b)(c + d) - ac - bd \). **`schoolbook`** uses the same split with four products. Both
    are checked against Python's own `x * y`. The ratio columns are the doubling experiment.

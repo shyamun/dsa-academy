@@ -17,10 +17,11 @@ Read these first:
 - The curriculum in `curriculum/catalog/` is a **draft outline** of 8 domains, 27 modules and 96 topics. The owner has
   not reviewed it yet, so ask before you restructure it. Adding lessons for the listed topics is the normal work.
 - Modules `foundations.complexity` (6 lessons), `foundations.python_for_dsa` (4 lessons) and `foundations.recursion`
-  (3 lessons) are complete: 37 coding challenges, 156 quiz questions and 28 interview questions in all, and 4
+  (3 lessons) are complete: 37 coding challenges (each with at least 2 saved wrong answers), 156 quiz questions and 28 interview questions in all, and 4
   visualisations. `handoff.md` ("Curriculum
   work log") lists the standard new lessons should keep.
-- `APP_FEATURES.md` is the **agreed** feature list for the app percentage (77% when agreed on 2026-12-12).
+- `APP_FEATURES.md` is the **agreed** feature list for the app percentage (77% when agreed on 2026-12-12; 86% after feature 12, timeout
+  feedback, was built).
   `desktop_pending.md` lists checks that need the owner's Windows desktop: add to it when you change
   something you cannot check in the cloud.
 - Code runs in Python only (the sandbox runs Python). C++/Java is an open decision; do not add it unasked.
@@ -128,7 +129,10 @@ Formatting rules:
   max(120, `runtime`)). Every `python` block gets an *Open in Python Playground* link; `python-norun` blocks are only
   shown. A line inside code must not start with ` ``` ` or `## `, because that ends the block. Print only output
   that does not depend on the Python version or machine: no timings in asserted text, no `id()` values, and no set
-  order you rely on.
+  order you rely on. When a lesson must show a speed difference, prefer counting operations; if it times code, use a
+  growth test (the same function at n and 2n, classified with a wide margin) rather than a fixed factor between two
+  functions. The owner's laptop (Windows 11, Python 3.15.2) is the target: list machine-sensitive lines in
+  `desktop_pending.md`.
 - **Maths.** Write display maths as `$$ … $$` on one line and inline maths as `\( … \)`, never `$ … $`.
   Matplotlib mathtext has no `\text` (use `\mathrm`), no `pmatrix` and no `\underbrace`. Check formulas with
   `tools/dev/mathcheck.py <topic prefix>`.
@@ -177,8 +181,12 @@ ch("dsa.search.lower_bound", "searching_sorting.searching.binary_search", "Lower
 - For a program that prints its answer, give `expected_output="..."` (and `stdin="..."`) instead of `tests`.
 - `setup="..."` defines helpers the tests need, such as a `ListNode` class.
 - Compute the expected values by running the reference solution, never by hand.
-- The solution must pass every test and the starter must fail them. Also run the typical wrong answers (an off-by-one
-  error, a missed empty input) and make sure a test catches each one.
+- The solution must pass every test and the starter must fail them (`test_starter_code_does_not_already_pass`).
+- Save at least two typical wrong answers (an off-by-one error, a missed empty input, the slow method) as
+  `wrong=[("label", "code"), ...]`. `test_wrong_answers_are_rejected` runs each one and checks that a test catches
+  it. Prefer checks that count (calls, comparisons, memory) over the time limit. When only the time limit can catch
+  an answer, mark it `("label", "code", "timeout")` and make the input large enough that it still times out at the
+  highest limit the owner can set (120 s).
 - The slow test `test_python_challenge_solution_passes` runs every solution.
 - Link a challenge from a lesson with `exercises:` in its front matter; challenges also appear under their `topic`.
 

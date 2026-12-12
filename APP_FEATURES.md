@@ -30,9 +30,9 @@ in this round; see `desktop_pending.md`.
 | 9 | **Settings**: themes, font size, reduced motion, optional AI tutor | Works | 1 |
 | 10 | **Algorithm visualisations**: step-through animations for the core topics (target list below) | 4 of 12 built | 0.333 |
 | 11 | **Complexity lab**: run your own function at doubling sizes from the Playground and see the times, the doubling ratios and the fitted growth exponent on a chart | Not started | 0 |
-| 12 | **Timeout feedback on challenges**: when a solution passes the small tests but times out on the large one, say so plainly and suggest which part is likely too slow | Not started | 0 |
+| 12 | **Timeout feedback on challenges**: when a solution passes the small tests but times out on the large one, say so plainly and suggest which part is likely too slow | Works: names the test that ran out of time and points at likely slow lines | 1 |
 
-**Score: (9 + 0.333) / 12 = 77.8%, shown as 77%** (rounded down). This is `APP_PCT`.
+**Score: (10 + 0.333) / 12 = 86.1%, shown as 86%** (rounded down). This is `APP_PCT`.
 
 ## Visualisation target list (feature 10)
 

@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-APP_PCT: int | None = 77
+APP_PCT: int | None = 86
 
 
 def main() -> None:

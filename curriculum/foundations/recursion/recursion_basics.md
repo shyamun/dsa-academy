@@ -171,7 +171,7 @@ The number of calls follows a **recurrence**. Let \( C(n) \) be the calls made b
 
 $$ C(0) = 1, \qquad C(n) = C(n-1) + 1 $$
 
-which gives \( C(n) = n + 1 \). The [Recurrence Relations](topic:foundations.complexity.recurrences) lesson solves
+which gives \( C(n) = n + 1 \). The [Recurrences and the Master Theorem](topic:foundations.complexity.recurrences) lesson solves
 recurrences of this kind in general.
 
 ## Mathematical Derivation
