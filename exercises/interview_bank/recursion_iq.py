@@ -3,6 +3,8 @@ from exercises.interview_bank import maker
 
 BT = maker("backtracking")
 BASICS = "foundations.recursion.recursion_basics"
+PATTERNS = "foundations.recursion.recursion_patterns"
+DP = maker("dp")
 
 QUESTIONS = [
     BT("recursion_cost", "analysis", "beginner",
@@ -71,4 +73,95 @@ multiplications. Python's built-in `pow(x, n, m)` does the same repeated squarin
        followups=["Write the same algorithm with a loop over the binary digits of n.",
                   "How would you use it to compute the nth Fibonacci number in O(log n) steps?"],
        practice={"python": "dsa.recb.power"}),
+    DP("memoise_fibonacci", "analysis", "beginner",
+       "What is the time complexity of `def fib(n): return n if n < 2 else fib(n - 1) + fib(n - 2)`? How would you "
+       "make it fast, and what does your fix cost?",
+       """
+**Exponential.** Each call makes two calls, and they recompute the same values. The exact count is
+C(n) = C(n - 1) + C(n - 2) + 1 with C(0) = C(1) = 1, which solves to C(n) = 2F(n + 1) - 1: 177 calls for n = 10,
+21,891 for n = 20, and about 1.618 times more for every step after that. Inside fib(20), fib(1) alone is computed
+6765 times.
+
+**Fix with memoisation:** store each answer the first time it is computed.
+
+```python
+from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def fib(n):
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+```
+
+Each value from 0 to n is now computed once, so the time is O(n) (2n - 1 calls with a hand-written memo) and the
+cache uses O(n) memory. The recursion is still about n calls deep, so a very large n can hit Python's recursion limit.
+
+**Fix bottom-up:** the loop `a, b = b, a + b` repeated n times gives O(n) time and O(1) space, with no recursion.
+For huge n, raising the matrix [[1, 1], [1, 0]] to the nth power by repeated squaring takes O(log n)
+multiplications.
+""",
+       topics=[PATTERNS],
+       followups=["When is memoisation not safe to use?",
+                  "How would you count the ways to climb n stairs taking 1, 2 or 3 steps at a time?"],
+       practice={"python": "dsa.recp.climb_ways"}),
+    BT("recursive_descent", "coding", "intermediate",
+       "Evaluate an arithmetic expression string containing non-negative integers, `+`, `-`, `*` and parentheses, "
+       "without using `eval`. `*` binds tighter, and `2 - 3 - 4` must give -5.",
+       """
+Write a small **recursive descent parser**: one function per grammar rule, with the functions calling each other.
+
+```text
+expr   := term ( ("+" | "-") term )*
+term   := factor ( "*" factor )*
+factor := number | "(" expr ")"
+```
+
+```python
+def evaluate(text):
+    for ch in "()+-*":
+        text = text.replace(ch, f" {ch} ")
+    tokens, pos = text.split(), 0
+
+    def expr():
+        nonlocal pos
+        value = term()
+        while pos < len(tokens) and tokens[pos] in ("+", "-"):
+            op = tokens[pos]
+            pos += 1
+            right = term()
+            value = value + right if op == "+" else value - right
+        return value
+
+    def term():
+        nonlocal pos
+        value = factor()
+        while pos < len(tokens) and tokens[pos] == "*":
+            pos += 1
+            value *= factor()
+        return value
+
+    def factor():
+        nonlocal pos
+        token = tokens[pos]
+        pos += 1
+        if token == "(":
+            value = expr()
+            pos += 1          # skip ")"
+            return value
+        return int(token)
+
+    return expr()
+```
+
+- **Precedence** comes from the nesting: `*` is handled in `term`, below `expr`, so it is applied first.
+- **Left to right:** the loops apply each operator to the running value. Recursing on the right side instead
+  (`term() - expr()`) computes 2 - (3 - 4) = 3.
+- **Cost:** every token is read once, so O(length) time. The recursion depth grows with the nesting of
+  parentheses, so 200 nested pairs need a few hundred frames.
+
+The alternative is the two-stack (shunting-yard) algorithm, which avoids recursion and suits very deep nesting.
+""",
+       topics=[PATTERNS],
+       followups=["How would you add unary minus, as in `-(2 + 3)`?",
+                  "How would you report a helpful error for `2 + * 3`?"],
+       practice={"python": "dsa.recp.evaluate"}),
 ]

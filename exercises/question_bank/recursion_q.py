@@ -2,6 +2,7 @@
 from exercises.question_bank import mcq, multi, numeric, output, tf
 
 BASICS = "foundations.recursion.recursion_basics"
+PATTERNS = "foundations.recursion.recursion_patterns"
 
 QUESTIONS = [
     # ---- Recursion Basics ----
@@ -119,4 +120,114 @@ QUESTIONS = [
            "The default list is created once, when the function is defined, and shared by every top-level call. "
            "collect(2) appends 2 and 1 to it, collect(1) appends another 1, and both calls return the same list, "
            "so print shows it twice in its final state. Use `out=None` and create the list inside the function."),
+    # ---- Recursion Patterns ----
+    mcq("rp-01", PATTERNS, "beginner",
+        "Which of these is **branching** recursion?",
+        ["`def f(n): return 0 if n == 0 else 1 + f(n - 1)`",
+         "`def f(n): return 1 if n < 2 else f(n - 1) + f(n - 2)`",
+         "`def f(n): return n if n < 10 else f(n // 10)`",
+         "`def f(nums, i): return 0 if i == len(nums) else nums[i] + f(nums, i + 1)`"],
+        1,
+        "Only the second makes two recursive calls in one call, so its calls form a tree. The others make one "
+        "call per level, so their calls form a chain (linear recursion)."),
+    output("rp-02", PATTERNS, "beginner",
+           "calls = 0\n"
+           "def fib(n):\n"
+           "    global calls\n"
+           "    calls += 1\n"
+           "    return n if n < 2 else fib(n - 1) + fib(n - 2)\n"
+           "fib(6)\n"
+           "print(calls)",
+           "25",
+           "Plain Fibonacci makes 2F(n + 1) - 1 calls. F(7) = 13, so fib(6) makes 2 * 13 - 1 = 25 calls, even though "
+           "only 7 different arguments (0 to 6) ever appear."),
+    numeric("rp-03", PATTERNS, "intermediate",
+            "How many calls does plain recursive `fib(30)` make (no memoisation)?",
+            2692537,
+            "C(n) = 2F(n + 1) - 1, and F(31) = 1,346,269, so fib(30) makes 2,692,537 calls. With memoisation it makes "
+            "2 * 30 - 1 = 59.",
+            verify="def f(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n"
+                   "print(2 * f(31) - 1)"),
+    tf("rp-04", PATTERNS, "beginner",
+       "With memoisation, recursive Fibonacci computes each value from 0 to n once, so it makes O(n) calls.",
+       True,
+       "Each value from 2 to n is computed once and makes two calls; every other call is a base case or a memo "
+       "lookup. The total is exactly 2n - 1 calls."),
+    mcq("rp-05", PATTERNS, "intermediate",
+        "A function on n items does n units of work and then calls itself on each half. Reading its recursion tree, "
+        "what is its total work?",
+        ["O(n)", "O(n log n)", "O(n^2)", "O(2^n)"],
+        1,
+        "Level k has 2^k calls on n / 2^k items each, so every level does n work in total. Halving reaches size 1 "
+        "after about log2 n levels, so the total is about n(log2 n + 1): 80 for n = 16. This is merge sort's cost."),
+    output("rp-06", PATTERNS, "beginner",
+           "def is_even(n):\n"
+           "    return True if n == 0 else is_odd(n - 1)\n"
+           "def is_odd(n):\n"
+           "    return False if n == 0 else is_even(n - 1)\n"
+           "print(is_even(7), is_odd(7))",
+           "False True",
+           "The two functions call each other (mutual recursion), handing n down by one each time. is_even(7) passes "
+           "through is_odd(6), is_even(5), ... and reaches is_odd(0), which is False. is_odd(7) ends at is_even(0), "
+           "which is True."),
+    output("rp-07", PATTERNS, "beginner",
+           "def subsets(items):\n"
+           "    if not items:\n"
+           "        return [[]]\n"
+           "    rest = subsets(items[1:])\n"
+           "    return rest + [[items[0]] + s for s in rest]\n"
+           "print(subsets(['a', 'b']))",
+           "[[], ['b'], ['a'], ['a', 'b']]",
+           "subsets(['b']) is [[], ['b']]: the subsets of [] without 'b', then the same with 'b'. subsets(['a', 'b']) "
+           "is those two, then the same two with 'a' in front."),
+    numeric("rp-08", PATTERNS, "intermediate",
+            "`max_of(nums, lo, hi)` returns `nums[lo]` when the range has one item, and otherwise the larger of "
+            "`max_of` on the two halves of the range. Counting the first call as depth 1, how deep does the "
+            "recursion go for a list of 1000 items?",
+            11,
+            "Each level halves the range, rounding up in the worst case: 1000, 500, 250, 125, 63, 32, 16, 8, 4, 2, 1. "
+            "That is 11 levels, which is ceil(log2 1000) + 1. The function still makes 2n - 1 = 1999 calls in total.",
+            verify="import math\nprint(math.ceil(math.log2(1000)) + 1)"),
+    multi("rp-09", PATTERNS, "intermediate",
+          "Which of these take O(n) time? Assume each call does constant work apart from its recursive calls.",
+          ["`digit_sum` on an n-digit number, one call per digit", "Plain recursive `fib(n)`",
+           "Memoised recursive `fib(n)`", "Divide-and-conquer `max_of` on n items",
+           "Generating every subset of n items"],
+          [0, 2, 3],
+          "digit_sum makes n calls, memoised fib makes 2n - 1 and max_of makes 2n - 1. Plain fib makes about "
+          "1.618^n calls, and listing every subset builds 2^n lists, so both are exponential."),
+    output("rp-10", PATTERNS, "intermediate",
+           "from functools import lru_cache\n"
+           "@lru_cache(maxsize=None)\n"
+           "def fib(n):\n"
+           "    return n if n < 2 else fib(n - 1) + fib(n - 2)\n"
+           "fib(10)\n"
+           "info = fib.cache_info()\n"
+           "print(info.misses, info.hits)",
+           "11 8",
+           "A miss means the value had to be computed: once for each n from 0 to 10, so 11 misses. A hit means the "
+           "answer came from the cache. For k from 3 to 10, fib(k) calls fib(k - 1) first, which has already "
+           "computed fib(k - 2), so the second call is a hit: 8 hits. In fib(2), the second call fib(0) is the "
+           "first time 0 is seen, so it is a miss."),
+    mcq("rp-11", PATTERNS, "advanced",
+        "A parser computes `a - b` as `term() - expr()`, recursing on the right-hand side. What does it return for "
+        "`2 - 3 - 4`?",
+        ["-5", "3", "-1", "It raises an error"],
+        1,
+        "Recursing on the right groups the expression as 2 - (3 - 4) = 2 - (-1) = 3. Subtraction must work from "
+        "left to right, so the parser should loop: read a term, then repeatedly apply the next operator to the "
+        "running value."),
+    output("rp-12", PATTERNS, "intermediate",
+           "calls = 0\n"
+           "def t(n):\n"
+           "    global calls\n"
+           "    calls += 1\n"
+           "    if n <= 0:\n"
+           "        return 1\n"
+           "    return t(n - 1) + t(n - 2) + t(n - 3)\n"
+           "print(t(3), calls)",
+           "9 13",
+           "t(0) = 1. t(1) = t(0) + t(-1) + t(-2) = 3 with 4 calls, t(2) = t(1) + t(0) + t(-1) = 5 with 1 + 4 + 1 + 1 = "
+           "7 calls, and t(3) = t(2) + t(1) + t(0) = 9 with 1 + 7 + 4 + 1 = 13 calls. Three branches per call make "
+           "the calls grow even faster than Fibonacci."),
 ]

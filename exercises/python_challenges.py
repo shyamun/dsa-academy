@@ -1233,6 +1233,146 @@ CHALLENGES: list[dict] = [
                    "keeps one copy of the string, so the extra memory is just the n/2 stack frames. Recursing on "
                    "`s[1:-1]` builds a new string at every level: about n^2/4 characters in total, roughly 0.8 MB for "
                    "1800 characters, against a few tens of kilobytes for the index version."),
+    ch("dsa.recp.subsets", "foundations.recursion.recursion_patterns", "All subsets",
+       "beginner",
+       "Write a recursive function `subsets(items)` that returns a list of every subset of the list `items`, each "
+       "subset as a list. Keep the items of each subset in their original order; the subsets themselves may come in "
+       "any order. Treat items at different positions as different, even if they are equal, so `[1, 1]` has 4 "
+       "subsets. Do not change `items`.",
+       "def subsets(items):\n    pass",
+       "def subsets(items):\n"
+       "    if not items:\n"
+       "        return [[]]                      # the empty list has one subset: itself\n"
+       "    rest = subsets(items[1:])            # subsets without the first item\n"
+       "    return rest + [[items[0]] + s for s in rest]   # ... and the same with it",
+       tests=[("canon(subsets([1, 2, 3]))",
+               [(), (1,), (1, 2), (1, 2, 3), (1, 3), (2,), (2, 3), (3,)]),
+              ("canon(subsets([]))", [()]),
+              ("canon(subsets(['a']))", [(), ('a',)]),
+              ("canon(subsets([1, 1]))", [(), (1,), (1,), (1, 1)]),
+              ("in_order(subsets([3, 1, 2]))", True),
+              ("unchanged()", [4, 5, 6]),
+              ("all_distinct(subsets(list(range(12))))", (4096, 4096)),
+              ("len(subsets(list(range(17))))", 131072)],
+       setup="def canon(result):\n"
+             "    return sorted(tuple(s) for s in result)\n"
+             "def in_order(result):\n"
+             "    pos = {3: 0, 1: 1, 2: 2}\n"
+             "    return all([pos[x] for x in s] == sorted(pos[x] for x in s) for s in result) and len(result) == 8\n"
+             "def unchanged():\n"
+             "    data = [4, 5, 6]\n"
+             "    subsets(data)\n"
+             "    return data\n"
+             "def all_distinct(result):\n"
+             "    return len(result), len({tuple(s) for s in result})\n",
+       hints=["The only subset of an empty list is the empty list, so return `[[]]`, not `[]`.",
+              "Every subset either leaves out the first item or includes it. Both kinds come from the subsets of "
+              "the rest of the list.",
+              "Build a new list for each subset (`[items[0]] + s`); appending to `s` would change a list that "
+              "another subset is using."],
+       explanation="Each item doubles the number of subsets, so n items give 2^n of them; 17 items give 131,072. "
+                   "The recursion goes n + 1 calls deep and does work proportional to the output, about n * 2^n "
+                   "item copies. Returning `[]` for the base case loses every subset, and appending the first item "
+                   "to the shared lists of `rest` corrupts the subsets that leave it out."),
+    ch("dsa.recp.climb_ways", "foundations.recursion.recursion_patterns", "Ways to climb stairs",
+       "intermediate",
+       "You climb a staircase of `n` steps, taking 1, 2 or 3 steps at a time. Write `ways(n)` that returns the "
+       "number of different sequences of moves that reach exactly step n. `ways(0)` is 1 (the empty sequence).\n\n"
+       "The plain recursion `ways(n - 1) + ways(n - 2) + ways(n - 3)` is correct but makes an exponential number "
+       "of calls. Remember each answer so that `ways(400)` returns quickly.",
+       "def ways(n):\n    pass",
+       "def ways(n, memo=None):\n"
+       "    if memo is None:\n"
+       "        memo = {}\n"
+       "    if n < 0:\n"
+       "        return 0                         # overshot the top: not a valid sequence\n"
+       "    if n == 0:\n"
+       "        return 1                         # reached the top exactly\n"
+       "    if n not in memo:\n"
+       "        memo[n] = ways(n - 1, memo) + ways(n - 2, memo) + ways(n - 3, memo)\n"
+       "    return memo[n]",
+       tests=[("ways(0)", 1), ("ways(1)", 1), ("ways(2)", 2), ("ways(3)", 4), ("ways(4)", 7),
+              ("ways(10)", 274), ("ways(30)", 53798080), ("ways(60)", 4680045560037375),
+              ("ways(400) % 1_000_000_007", 905963329),
+              ("[ways(5), ways(5)]", [13, 13])],
+       hints=["Look at the last move: it was 1, 2 or 3 steps, from step n - 1, n - 2 or n - 3.",
+              "Return 0 for a negative n and 1 for n == 0.",
+              "Store each result in a dictionary passed down the calls, or use `functools.lru_cache`."],
+       explanation="The last move splits the sequences into three groups, so ways(n) = ways(n - 1) + ways(n - 2) + "
+                   "ways(n - 3). Without memoisation the calls grow by about 1.84 per step and ways(60) never "
+                   "finishes. With it, each value from 0 to n is computed once, so the cost is O(n) additions and "
+                   "the recursion is about n calls deep. A memo created as a default argument (`memo={}`) also "
+                   "works here, because the answers never change, but it is shared between calls and kept forever."),
+    ch("dsa.recp.evaluate", "foundations.recursion.recursion_patterns", "Evaluate an expression",
+       "intermediate",
+       "Write `evaluate(text)` for arithmetic expressions made of non-negative whole numbers, `+`, `-`, `*`, "
+       "parentheses and spaces. `*` binds tighter than `+` and `-`, and operators of the same level work from left "
+       "to right, so `2 - 3 - 4` is -5. Do not use `eval`.\n\n"
+       "Use **mutual recursion** that follows the grammar: an expression is terms joined by `+` or `-`, a term is "
+       "factors joined by `*`, and a factor is a number or an expression in parentheses.",
+       "def evaluate(text):\n    pass",
+       "def evaluate(text):\n"
+       "    for ch in \"()+-*\":\n"
+       "        text = text.replace(ch, f\" {ch} \")\n"
+       "    tokens = text.split()\n"
+       "    pos = 0\n"
+       "\n"
+       "    def expr():\n"
+       "        nonlocal pos\n"
+       "        value = term()\n"
+       "        while pos < len(tokens) and tokens[pos] in (\"+\", \"-\"):\n"
+       "            op = tokens[pos]\n"
+       "            pos += 1\n"
+       "            right = term()\n"
+       "            value = value + right if op == \"+\" else value - right\n"
+       "        return value\n"
+       "\n"
+       "    def term():\n"
+       "        nonlocal pos\n"
+       "        value = factor()\n"
+       "        while pos < len(tokens) and tokens[pos] == \"*\":\n"
+       "            pos += 1\n"
+       "            value *= factor()\n"
+       "        return value\n"
+       "\n"
+       "    def factor():\n"
+       "        nonlocal pos\n"
+       "        token = tokens[pos]\n"
+       "        pos += 1\n"
+       "        if token == \"(\":\n"
+       "            value = expr()\n"
+       "            pos += 1                     # skip the closing parenthesis\n"
+       "            return value\n"
+       "        return int(token)\n"
+       "\n"
+       "    return expr()",
+       tests=[("evaluate('2 * (3 + 4) + 5')", 19), ("evaluate('2 - 3 - 4')", -5),
+              ("evaluate('2*3+4*5')", 26), ("evaluate('10 - (2 - 3)')", 11), ("evaluate('((7))')", 7),
+              ("evaluate('  42 ')", 42), ("evaluate('0')", 0), ("evaluate('100-20-30-40')", 10),
+              ("evaluate('2 * 3 * 4 - 5 * 2')", 14), ("evaluate('(1+2)*(3+4)*(5-6)')", -21),
+              ("evaluate('(' * 200 + '1' + ')' * 200)", 1),
+              ("evaluate(' + '.join(['3 * 2'] * 2000))", 12000)],
+       setup="import builtins as _builtins\n"
+             "_user_evaluate = evaluate\n"
+             "def _no_eval(*args, **kwargs):\n"
+             "    raise RuntimeError('eval is not allowed in this exercise')\n"
+             "def evaluate(text):\n"
+             "    real = _builtins.eval\n"
+             "    _builtins.eval = _no_eval\n"
+             "    try:\n"
+             "        return _user_evaluate(text)\n"
+             "    finally:\n"
+             "        _builtins.eval = real\n",
+       hints=["Split the text into tokens first: numbers, operators and parentheses.",
+              "Write three functions, expr, term and factor, that share a position in the token list. factor calls "
+              "expr when it sees '('.",
+              "Use a loop inside expr and term for repeated operators. Recursing on the right-hand side "
+              "(`term() - expr()`) makes subtraction work from right to left."],
+       explanation="Each grammar rule becomes one function, and the functions call each other: expr calls term, "
+                   "term calls factor, and factor calls expr for a parenthesised part. Precedence comes from the "
+                   "nesting: a `*` is handled deeper, inside term, so it is applied first. Left-to-right order "
+                   "comes from the loops. Each token is read once, so the cost is O(length), and the recursion is "
+                   "as deep as the parentheses are nested."),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}
