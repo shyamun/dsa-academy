@@ -20,24 +20,24 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 
 | Status | Topics | Share |
 |---|---|---|
-| Verified | 7 | 7.3 % |
+| Verified | 8 | 8.3 % |
 | Tested | 13 | 13.5 % |
 | Implemented | 0 | 0.0 % |
-| In Progress | 3 | 3.1 % |
+| In Progress | 2 | 2.1 % |
 | Not Started | 73 | 76.0 % |
 
-* Authored lessons: 20 / 96
-* Topics with ≥ 10 quiz questions: 20 / 96 (total questions: 240)
+* Authored lessons: 21 / 96
+* Topics with ≥ 10 quiz questions: 21 / 96 (total questions: 252)
 * Topics with an interactive visualisation: 10
-* Topics with auto-checked Python exercises: 20
-* Topics with interview questions: 28
+* Topics with auto-checked Python exercises: 21
+* Topics with interview questions: 29
 
 ## By domain
 
 | Domain | Topics | Lessons | In progress | Not started | Viz | Exercises | Quiz ≥ 10 |
 |---|---|---|---|---|---|---|---|
 | Foundations | 17 | 17 | 0 | 0 | 6 | 17 | 17 |
-| Linear Data Structures | 17 | 3 | 1 | 13 | 2 | 3 | 3 |
+| Linear Data Structures | 17 | 4 | 0 | 13 | 2 | 4 | 4 |
 | Searching and Sorting | 11 | 0 | 1 | 10 | 1 | 0 | 0 |
 | Trees | 10 | 0 | 1 | 9 | 1 | 0 | 0 |
 | Graphs | 16 | 0 | 0 | 16 | 0 | 0 | 0 |
@@ -95,8 +95,8 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Arrays and Dynamic Arrays | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | Strings | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | Two Pointers | Verified | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 12 |
-| Sliding Window | In Progress | ◐ | — | — | ✅ | — | ✅ | 0 |
-| Prefix Sums and Difference Arrays | Not Started | — | — | — | — | — | — | 0 |
+| Sliding Window | Verified | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 12 |
+| Prefix Sums and Difference Arrays | Not Started | ◐ | — | — | — | — | — | 0 |
 | 2-D Arrays and Matrices | Not Started | — | — | — | — | — | — | 0 |
 
 #### Hashing

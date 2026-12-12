@@ -4475,6 +4475,390 @@ CHALLENGES: list[dict] = [
                "                out.append([a[i], a[lo], a[hi]])\n"
                "                break\n"
                "    return out")]),
+    # ---- Sliding Window ----
+    ch("dsa.sw.shortest_at_least", "linear_structures.arrays_strings.sliding_window", "Shortest run reaching a sum", "intermediate",
+       "All values in `nums` are positive. Return the length of the shortest run of consecutive values "
+       "whose sum is at least `target`, or 0 if no run reaches it.\n\n"
+       "For `nums = [2, 3, 1, 2, 4, 3]` and `target = 7` the answer is 2 (the run `[4, 3]`).\n\n"
+       "One test counts the values your code reads from `nums` and allows at most 3 per value.",
+       "def shortest_at_least(nums, target):\n"
+       "    pass",
+       "def shortest_at_least(nums, target):\n"
+       "    left, s, best = 0, 0, 0\n"
+       "    for right in range(len(nums)):\n"
+       "        s += nums[right]\n"
+       "        while s >= target:                       # the window is valid: record it, then shrink\n"
+       "            if best == 0 or right - left + 1 < best:\n"
+       "                best = right - left + 1\n"
+       "            s -= nums[left]\n"
+       "            left += 1\n"
+       "    return best",
+       tests=[("shortest_at_least([2, 3, 1, 2, 4, 3], 7)", 2),
+              ("shortest_at_least([1, 4, 4], 4)", 1),
+              ("shortest_at_least([1, 1, 1, 1, 1], 11)", 0),
+              ("shortest_at_least([], 3)", 0),
+              ("shortest_at_least([5], 5)", 1),
+              ("shortest_at_least([1, 2, 3, 4, 5], 15)", 5),
+              ("shortest_at_least([1, 2, 3, 4, 5], 11)", 3),
+              ("shortest_at_least([10, 1, 1, 1, 10], 12)", 3),
+              ("shortest_at_least([3, 1, 1, 1, 1, 9], 10)", 2),
+              ("few_reads(5000)", True),
+              ("shortest_at_least(ramp(300000), 2000000)", 285715)],
+       setup="class _Watched(list):\n"
+             '    """A list that counts the values your code reads, so a test can check how much work it did."""\n'
+             "    reads = 0\n"
+             "    def __getitem__(self, i):\n"
+             "        _Watched.reads += 1 if isinstance(i, int) else len(range(*i.indices(len(self))))\n"
+             "        return list.__getitem__(self, i)\n"
+             "    def __iter__(self):\n"
+             "        for i in range(len(self)):\n"
+             "            yield self[i]\n"
+             "\n"
+             "def ramp(n):\n"
+             "    return [1 + (i * 7) % 13 for i in range(n)]\n"
+             "def few_reads(n):\n"
+             "    nums = ramp(n)\n"
+             "    _Watched.reads = 0\n"
+             "    got = shortest_at_least(_Watched(nums), 400)\n"
+             "    best, left, s = 0, 0, 0                         # the expected answer, by the same method on a plain list\n"
+             "    for right in range(n):\n"
+             "        s += nums[right]\n"
+             "        while s >= 400:\n"
+             "            best = right - left + 1 if best == 0 else min(best, right - left + 1)\n"
+             "            s -= nums[left]\n"
+             "            left += 1\n"
+             "    return got == best and _Watched.reads <= 3 * n",
+       hints=["Trying every start and end is O(n^2). Keep a window [left, right] and its sum instead.",
+              "Grow the window on the right. While its sum is at least the target, record its length and "
+              "drop the leftmost value.",
+              "Shrink with `while`, not `if`: one new value can let several old ones go."],
+       explanation="Because every value is positive, adding a value on the right only increases the sum and "
+                   "removing one on the left only decreases it. So once a window reaches the target, the "
+                   "only way to find a shorter valid window ending at the same place is to drop values from "
+                   "the left, and a left value dropped once is never needed again for a later `right`. Each "
+                   "index enters and leaves the window at most once: O(n) time and O(1) memory.",
+       wrong=[("tries every start, O(n^2)",
+               "def shortest_at_least(nums, target):\n"
+               "    best = 0\n"
+               "    for i in range(len(nums)):\n"
+               "        s = 0\n"
+               "        for j in range(i, len(nums)):\n"
+               "            s += nums[j]\n"
+               "            if s >= target:\n"
+               "                if best == 0 or j - i + 1 < best:\n"
+               "                    best = j - i + 1\n"
+               "                break\n"
+               "    return best"),
+              ("shrinks with if instead of while, dropping at most one value per step",
+               "def shortest_at_least(nums, target):\n"
+               "    left, s, best = 0, 0, 0\n"
+               "    for right in range(len(nums)):\n"
+               "        s += nums[right]\n"
+               "        if s >= target:\n"
+               "            if best == 0 or right - left + 1 < best:\n"
+               "                best = right - left + 1\n"
+               "            s -= nums[left]\n"
+               "            left += 1\n"
+               "    return best"),
+              ("returns infinity when no run reaches the target",
+               "def shortest_at_least(nums, target):\n"
+               '    left, s, best = 0, 0, float("inf")\n'
+               "    for right in range(len(nums)):\n"
+               "        s += nums[right]\n"
+               "        while s >= target:\n"
+               "            best = min(best, right - left + 1)\n"
+               "            s -= nums[left]\n"
+               "            left += 1\n"
+               "    return best"),
+              ("measures the window one too short, right - left",
+               "def shortest_at_least(nums, target):\n"
+               "    left, s, best = 0, 0, 0\n"
+               "    for right in range(len(nums)):\n"
+               "        s += nums[right]\n"
+               "        while s >= target:\n"
+               "            if best == 0 or right - left < best:\n"
+               "                best = right - left\n"
+               "            s -= nums[left]\n"
+               "            left += 1\n"
+               "    return best")]),
+    ch("dsa.sw.longest_unique", "linear_structures.arrays_strings.sliding_window", "Longest run without a repeat", "intermediate",
+       "Return the length of the longest run of consecutive characters in `s` in which no character appears "
+       'twice. For `"abcabcbb"` the answer is 3 (`"abc"`), and for `"pwwkew"` it is 3 (`"wke"`).\n\n'
+       "`s` can contain any characters, not only letters. One test counts the characters your code reads "
+       "(by index, slicing, `in`, `find`, `index` or `count` on the string) and allows at most 3 per "
+       "character.",
+       "def longest_unique(s):\n"
+       "    pass",
+       "def longest_unique(s):\n"
+       "    last, left, best = {}, 0, 0\n"
+       "    for right in range(len(s)):\n"
+       "        ch = s[right]\n"
+       "        if ch in last and last[ch] >= left:\n"
+       "            left = last[ch] + 1                  # jump past the earlier copy of ch\n"
+       "        last[ch] = right\n"
+       "        best = max(best, right - left + 1)\n"
+       "    return best",
+       tests=[('longest_unique("abcabcbb")', 3),
+              ('longest_unique("bbbbb")', 1),
+              ('longest_unique("pwwkew")', 3),
+              ('longest_unique("")', 0),
+              ('longest_unique("abba")', 2),
+              ('longest_unique("dvdf")', 3),
+              ('longest_unique(" ")', 1),
+              ('longest_unique("tmmzuxt")', 5),
+              ('longest_unique("a1!a1!b")', 4),
+              ("few_reads(4000)", True),
+              ("longest_unique(wide(300000))", 3000)],
+       setup="class _WStr(str):\n"
+             '    """A string that counts the characters your code reads, so a test can check how much work it did."""\n'
+             "    reads = 0\n"
+             "    def __getitem__(self, k):\n"
+             "        _WStr.reads += len(range(*k.indices(len(self)))) if isinstance(k, slice) else 1\n"
+             "        return str.__getitem__(self, k)\n"
+             "    def __iter__(self):\n"
+             "        for i in range(len(self)):\n"
+             "            yield self[i]\n"
+             "    def _scan(self, name, *a):\n"
+             "        _WStr.reads += len(self)\n"
+             "        return getattr(str, name)(self, *a)\n"
+             "    def __contains__(self, x):\n"
+             '        return self._scan("__contains__", x)\n'
+             "    def find(self, *a):\n"
+             '        return self._scan("find", *a)\n'
+             "    def index(self, *a):\n"
+             '        return self._scan("index", *a)\n'
+             "    def count(self, *a):\n"
+             '        return self._scan("count", *a)\n'
+             "\n"
+             "def wide(n, k=3000):\n"
+             '    """n characters drawn from k different ones, so the windows get long."""\n'
+             '    return "".join(chr(0x4E00 + (i * 7919) % k) for i in range(n))\n'
+             "def few_reads(n):\n"
+             "    s = wide(n, 500)\n"
+             "    last, left, best = {}, 0, 0                     # the expected answer, by the same method on a plain string\n"
+             "    for right, ch in enumerate(s):\n"
+             "        if ch in last and last[ch] >= left:\n"
+             "            left = last[ch] + 1\n"
+             "        last[ch] = right\n"
+             "        best = max(best, right - left + 1)\n"
+             "    _WStr.reads = 0\n"
+             "    got = longest_unique(_WStr(s))\n"
+             "    return got == best and _WStr.reads <= 3 * n",
+       hints=["Checking every start and extending until a repeat can be O(n * w) for windows of length w.",
+              "Keep a window with no repeats. When the new character is already inside it, move the left "
+              "edge past the earlier copy.",
+              "Remember where each character was last seen. Only a copy at or after `left` is inside the "
+              "window."],
+       explanation="The window `s[left:right + 1]` never holds a repeat. When `s[right]` was last seen at "
+                   "an index inside the window, every window that contains both copies is invalid, so "
+                   "`left` jumps to one past that index. The check `last[ch] >= left` matters: a copy seen "
+                   "before `left` is already outside, and jumping to it would move `left` backwards (try "
+                   '`"abba"`). Each character is read once: O(n) time, O(k) memory for k distinct '
+                   "characters.",
+       wrong=[("checks every start and extends until a repeat",
+               "def longest_unique(s):\n"
+               "    best = 0\n"
+               "    for i in range(len(s)):\n"
+               "        seen = set()\n"
+               "        for j in range(i, len(s)):\n"
+               "            if s[j] in seen:\n"
+               "                break\n"
+               "            seen.add(s[j])\n"
+               "        best = max(best, len(seen))\n"
+               "    return best"),
+              ("jumps to the last copy even when it is already outside the window",
+               "def longest_unique(s):\n"
+               "    last, left, best = {}, 0, 0\n"
+               "    for right in range(len(s)):\n"
+               "        ch = s[right]\n"
+               "        if ch in last:\n"
+               "            left = last[ch] + 1\n"
+               "        last[ch] = right\n"
+               "        best = max(best, right - left + 1)\n"
+               "    return best"),
+              ("restarts the window at the repeated character",
+               "def longest_unique(s):\n"
+               "    seen, left, best = set(), 0, 0\n"
+               "    for right in range(len(s)):\n"
+               "        ch = s[right]\n"
+               "        if ch in seen:\n"
+               "            seen = set()\n"
+               "            left = right\n"
+               "        seen.add(ch)\n"
+               "        best = max(best, right - left + 1)\n"
+               "    return best"),
+              ("tests the new character against a slice of the window",
+               "def longest_unique(s):\n"
+               "    left, best = 0, 0\n"
+               "    for right in range(len(s)):\n"
+               "        k = s[left:right].find(s[right])\n"
+               "        if k >= 0:\n"
+               "            left += k + 1\n"
+               "        best = max(best, right - left + 1)\n"
+               "    return best")]),
+    ch("dsa.sw.min_window", "linear_structures.arrays_strings.sliding_window", "Smallest window covering a pattern", "advanced",
+       "Return the shortest run of consecutive characters of `s` that contains every character of `t`, "
+       "counting repeats: if `t` has two `a`s, the run needs at least two. If several runs are equally "
+       'short, return the leftmost. Return `""` if there is none, or if `t` is empty.\n\n'
+       'For `s = "ADOBECODEBANC"` and `t = "ABC"` the answer is `"BANC"`.\n\n'
+       "One test counts the characters of `s` your code reads (by index, slicing, `in`, `find`, `index` or "
+       "`count`) and allows at most 4 per character.",
+       "def min_window(s, t):\n"
+       "    pass",
+       "from collections import Counter\n"
+       "\n"
+       "def min_window(s, t):\n"
+       "    if not t:\n"
+       '        return ""\n'
+       "    need, missing = Counter(t), len(t)          # need[c] > 0: still missing; < 0: spare copies in the window\n"
+       "    left, best_len, best_left = 0, 0, 0\n"
+       "    for right in range(len(s)):\n"
+       "        ch = s[right]\n"
+       "        if need[ch] > 0:\n"
+       "            missing -= 1\n"
+       "        need[ch] -= 1\n"
+       "        while missing == 0:                      # the window covers t: record it, then shrink\n"
+       "            if best_len == 0 or right - left + 1 < best_len:\n"
+       "                best_len, best_left = right - left + 1, left\n"
+       "            gone = s[left]\n"
+       "            need[gone] += 1\n"
+       "            if need[gone] > 0:\n"
+       "                missing += 1\n"
+       "            left += 1\n"
+       "    return s[best_left:best_left + best_len]",
+       tests=[('min_window("ADOBECODEBANC", "ABC")', 'BANC'),
+              ('min_window("a", "a")', 'a'),
+              ('min_window("a", "aa")', ''),
+              ('min_window("aa", "aa")', 'aa'),
+              ('min_window("abc", "")', ''),
+              ('min_window("", "a")', ''),
+              ('min_window("ab", "b")', 'b'),
+              ('min_window("bba", "ab")', 'ba'),
+              ('min_window("cabwefgewcwaefgcf", "cae")', 'cwae'),
+              ('min_window("abcab", "ab")', 'ab'),
+              ('min_window("abcba", "ab")', 'ab'),
+              ('min_window("aaflslflsldkalskaaa", "aaa")', 'aaa'),
+              ("few_reads(300)", True),
+              ("few_reads(20000)", True),
+              ('len(min_window(long_text(300000), "zyx"))', 90001)],
+       setup="class _WStr(str):\n"
+             '    """A string that counts the characters your code reads, so a test can check how much work it did."""\n'
+             "    reads = 0\n"
+             "    def __getitem__(self, k):\n"
+             "        _WStr.reads += len(range(*k.indices(len(self)))) if isinstance(k, slice) else 1\n"
+             "        return str.__getitem__(self, k)\n"
+             "    def __iter__(self):\n"
+             "        for i in range(len(self)):\n"
+             "            yield self[i]\n"
+             "    def _scan(self, name, *a):\n"
+             "        _WStr.reads += len(self)\n"
+             "        return getattr(str, name)(self, *a)\n"
+             "    def __contains__(self, x):\n"
+             '        return self._scan("__contains__", x)\n'
+             "    def find(self, *a):\n"
+             '        return self._scan("find", *a)\n'
+             "    def index(self, *a):\n"
+             '        return self._scan("index", *a)\n'
+             "    def count(self, *a):\n"
+             '        return self._scan("count", *a)\n'
+             "\n"
+             "def long_text(n):\n"
+             '    """Mostly the letters a to w, with x, y and z scattered far apart."""\n'
+             "    body = [chr(97 + (i * 7) % 23) for i in range(n)]\n"
+             '    for k, ch in ((n // 5, "x"), (n // 2, "y"), (n - n // 7, "z"), (n // 3, "z"), (2 * n // 3, "x")):\n'
+             "        body[k] = ch\n"
+             '    return "".join(body)\n'
+             "def few_reads(n):\n"
+             "    s = long_text(n)                                # the shortest cover runs from the x at n // 5 to the y at n // 2\n"
+             "    _WStr.reads = 0\n"
+             '    got = min_window(_WStr(s), "xyz")\n'
+             "    return got == s[n // 5:n // 2 + 1] and _WStr.reads <= 4 * n",
+       hints=["Checking every substring is O(n^2) substrings, each needing a check.",
+              "Grow the window on the right until it covers t, then shrink it from the left while it still "
+              "covers t.",
+              "Keep counts of what t still needs and one number for how many characters are missing, so "
+              "checking coverage is O(1)."],
+       explanation="`need[c]` starts as the count of `c` in `t`. Adding a character lowers its count; when "
+                   "the count was positive, one missing character was found. When `missing` reaches 0 the "
+                   "window covers `t`, so it is recorded and shrunk from the left until removing a "
+                   "character makes some count positive again. Both pointers only move forward, so each "
+                   "character is added and removed at most once: O(n + m) time. Recording only strictly "
+                   "shorter windows keeps the leftmost of equal length.",
+       wrong=[("ignores repeats in t, needing each character only once",
+               "from collections import Counter\n"
+               "\n"
+               "def min_window(s, t):\n"
+               "    if not t:\n"
+               '        return ""\n'
+               "    need, missing = Counter(set(t)), len(set(t))\n"
+               "    left, best_len, best_left = 0, 0, 0\n"
+               "    for right in range(len(s)):\n"
+               "        ch = s[right]\n"
+               "        if need[ch] > 0:\n"
+               "            missing -= 1\n"
+               "        need[ch] -= 1\n"
+               "        while missing == 0:\n"
+               "            if best_len == 0 or right - left + 1 < best_len:\n"
+               "                best_len, best_left = right - left + 1, left\n"
+               "            need[s[left]] += 1\n"
+               "            if need[s[left]] > 0:\n"
+               "                missing += 1\n"
+               "            left += 1\n"
+               "    return s[best_left:best_left + best_len]"),
+              ("checks every substring with a counter",
+               "from collections import Counter\n"
+               "\n"
+               "def min_window(s, t):\n"
+               "    if not t:\n"
+               '        return ""\n'
+               "    want = Counter(t)\n"
+               '    best = ""\n'
+               "    for i in range(len(s)):\n"
+               "        for j in range(i + 1, len(s) + 1):\n"
+               "            if (not best or j - i < len(best)) and not (want - Counter(s[i:j])):\n"
+               "                best = s[i:j]\n"
+               "                break\n"
+               "    return best"),
+              ("keeps the last of several equally short windows instead of the leftmost",
+               "from collections import Counter\n"
+               "\n"
+               "def min_window(s, t):\n"
+               "    if not t:\n"
+               '        return ""\n'
+               "    need, missing = Counter(t), len(t)\n"
+               "    left, best_len, best_left = 0, 0, 0\n"
+               "    for right in range(len(s)):\n"
+               "        ch = s[right]\n"
+               "        if need[ch] > 0:\n"
+               "            missing -= 1\n"
+               "        need[ch] -= 1\n"
+               "        while missing == 0:\n"
+               "            if best_len == 0 or right - left + 1 <= best_len:\n"
+               "                best_len, best_left = right - left + 1, left\n"
+               "            need[s[left]] += 1\n"
+               "            if need[s[left]] > 0:\n"
+               "                missing += 1\n"
+               "            left += 1\n"
+               "    return s[best_left:best_left + best_len]"),
+              ("treats an empty t like any other pattern",
+               "from collections import Counter\n"
+               "\n"
+               "def min_window(s, t):\n"
+               "    need, missing = Counter(t), len(t)\n"
+               "    left, best_len, best_left = 0, 0, 0\n"
+               "    for right in range(len(s)):\n"
+               "        ch = s[right]\n"
+               "        if need[ch] > 0:\n"
+               "            missing -= 1\n"
+               "        need[ch] -= 1\n"
+               "        while missing == 0 and left <= right:\n"
+               "            if best_len == 0 or right - left + 1 < best_len:\n"
+               "                best_len, best_left = right - left + 1, left\n"
+               "            need[s[left]] += 1\n"
+               "            if need[s[left]] > 0:\n"
+               "                missing += 1\n"
+               "            left += 1\n"
+               "    return s[best_left:best_left + best_len]")]),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}

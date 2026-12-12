@@ -191,3 +191,67 @@ whose sum or contents you maintain.
       followups=["How would you find a pair with a given sum in an unsorted array?",
                  "Why does three sum become O(n^2) and not O(n)?"]),
 ]
+
+SW = "linear_structures.arrays_strings.sliding_window"
+
+QUESTIONS += [
+    A("longest_unique_substring", "coding", "intermediate",
+      "Find the length of the longest substring without repeating characters. Explain why your method is O(n).",
+      """
+Keep a window `s[left..right]` with no repeats and a dictionary `last` from each character to its last index.
+
+```python-norun
+def longest_unique(s):
+    last = {}
+    left = best = 0
+    for right, ch in enumerate(s):
+        if ch in last and last[ch] >= left:
+            left = last[ch] + 1      # jump past the earlier copy
+        last[ch] = right
+        best = max(best, right - left + 1)
+    return best
+```
+
+**Why O(n):** `right` visits each index once, and `left` only ever moves forward, so the pointers move at most 2n
+times. Each step does O(1) dictionary work on average.
+
+**Key detail:** the check `last[ch] >= left`. A copy seen before `left` is already outside the window; jumping to it
+would move `left` backwards. On `"abba"` that bug returns 3 instead of 2.
+
+**Memory:** O(min(n, alphabet size)) for `last`.
+
+**Typical mistakes:** restarting the window from the repeat's position (wrong on `"dvdf"`, where the answer is
+`"vdf"`), and comparing window lengths with `right - left` instead of `right - left + 1`.
+""",
+      topics=[SW],
+      followups=["How would you return the substring itself, not just its length?",
+                 "How does the method change for at most k distinct characters?"],
+      practice={"python": "dsa.sw.longest_unique"}),
+    A("window_monotone_rule", "conceptual", "advanced",
+      "The shortest subarray with sum at least T can be found with a sliding window when all numbers are positive. "
+      "Why does it fail with negative numbers, and what would you use instead?",
+      """
+The variable window relies on a **monotone rule**: adding an element on the right can only move the measure one way,
+and removing one on the left can only move it the other. With positive numbers, growing raises the sum and shrinking
+lowers it, so once a window reaches T, a shorter one ending at the same place can only be found by shrinking.
+
+With negatives that breaks in two ways:
+
+- Dropping a negative number on the left **raises** the sum, so "shrink while the sum is at least T" can stop too
+  early or never start.
+- A prefix that drags the sum below T is never dropped, because the window only shrinks when the sum is already big
+  enough. For `[-5, 1, 6]` and T = 6 the sum never reaches 6 with `-5` inside, so the window answers 0 although
+  `[6]` works.
+
+**Instead:** use prefix sums. A subarray `i..j-1` has sum `P[j] - P[i]`, so for each `j` you want the latest `i`
+with `P[i] <= P[j] - T`. A monotonic deque of increasing prefix sums finds it in O(n) overall; a sorted list with
+binary search gives O(n log n).
+
+**General test:** before using a variable window, check that every sub-window of a valid window is valid (for
+"longest" problems) or every super-window is valid (for "shortest" problems).
+""",
+      topics=[SW, "linear_structures.arrays_strings.prefix_sums"],
+      followups=["Which other window problems have a monotone rule?",
+                 "How do you count subarrays with sum exactly T when negatives are allowed?"],
+      practice={"python": "dsa.sw.shortest_at_least"}),
+]

@@ -4,6 +4,7 @@ from exercises.question_bank import mcq, multi, numeric, output, tf
 ARR = "linear_structures.arrays_strings.arrays"
 STR = "linear_structures.arrays_strings.strings"
 TP = "linear_structures.arrays_strings.two_pointers"
+SW = "linear_structures.arrays_strings.sliding_window"
 
 QUESTIONS = [
     # ---- Arrays and Dynamic Arrays ----
@@ -340,4 +341,132 @@ QUESTIONS = [
         1,
         "Two pointers need sorted data, and sorting costs O(n log n) and loses positions unless you carry them. A "
         "dictionary of seen values finds the complement in O(1) on average per element."),
+
+    # ---- Sliding Window ----
+    mcq("sw-01", SW, "beginner",
+        "You need the largest sum of any 4 consecutive values in a list of n numbers. What does the sliding window "
+        "do at each step after the first window?",
+        ["Re-sum the 4 values in the new window",
+         "Add the value that enters and subtract the value that leaves",
+         "Sort the window and take the largest values",
+         "Add the value that enters only"],
+        1,
+        "Consecutive windows share all but one value at each end, so one addition and one subtraction update the "
+        "sum. The whole scan costs about 2n updates instead of 4(n - 3) additions."),
+    output("sw-02", SW, "beginner",
+           "a = [4, 2, -1, 5, 3, 1]\n"
+           "k = 3\n"
+           "s = sum(a[:k])\n"
+           "best = s\n"
+           "for right in range(k, len(a)):\n"
+           "    s += a[right] - a[right - k]\n"
+           "    best = max(best, s)\n"
+           "print(best)",
+           "9",
+           "The window sums are 5, 6, 7 and 9, so the best is the last window [5, 3, 1]."),
+    numeric("sw-03", SW, "intermediate",
+            "How many additions does summing every window of length k = 10 from scratch cost for n = 100 values? "
+            "(Count k additions per window.)",
+            910, "There are n - k + 1 = 91 windows and each costs 10 additions: 910. The sliding version needs "
+            "k + 2(n - k) = 190 updates.", tol=0),
+    mcq("sw-04", SW, "intermediate",
+        "In the shortest-run-with-sum-at-least-T loop, why must the shrinking step be a `while` and not an `if`?",
+        ["`if` would never shrink the window",
+         "One new value can make several values on the left unnecessary",
+         "`while` is faster than `if` in Python",
+         "`if` would move the left edge backwards"],
+        1,
+        "A large value entering on the right can let several small values on the left go. With `if`, only one "
+        "leaves per step, so the recorded length can be too long."),
+    output("sw-05", SW, "intermediate",
+           "def shortest(nums, target):\n"
+           "    best = len(nums) + 1\n"
+           "    left = 0\n"
+           "    s = 0\n"
+           "    for right, x in enumerate(nums):\n"
+           "        s += x\n"
+           "        while s >= target:\n"
+           "            best = min(best, right - left + 1)\n"
+           "            s -= nums[left]\n"
+           "            left += 1\n"
+           "    return 0 if best > len(nums) else best\n"
+           "print(shortest([2, 3, 1, 2, 4, 3], 7), shortest([1, 1, 1], 5))",
+           "2 0",
+           "[4, 3] is the shortest run reaching 7. No run of [1, 1, 1] reaches 5, so the answer is 0."),
+    tf("sw-06", SW, "intermediate",
+       "The shortest-run-with-sum-at-least-T window also works when the list contains negative numbers.",
+       False,
+       "Removing a negative number raises the sum, so the window is no longer monotone. For [-5, 1, 6] with target "
+       "6 the window never drops -5 and answers 0, although [6] works. Use prefix sums instead."),
+    output("sw-07", SW, "intermediate",
+           "def longest_unique(s):\n"
+           "    last = {}\n"
+           "    left = best = 0\n"
+           "    for right, ch in enumerate(s):\n"
+           "        if ch in last and last[ch] >= left:\n"
+           "            left = last[ch] + 1\n"
+           "        last[ch] = right\n"
+           "        best = max(best, right - left + 1)\n"
+           "    return best\n"
+           "print(longest_unique('abba'), longest_unique('dvdf'), longest_unique('pwwkew'))",
+           "2 3 3",
+           "In 'abba' the second 'a' was last seen before left, so left stays and the window is 'ba'. 'dvdf' gives "
+           "'vdf' and 'pwwkew' gives 'wke'."),
+    mcq("sw-08", SW, "advanced",
+        "In longest_unique, what goes wrong if the check `last[ch] >= left` is removed and the code always sets "
+        "`left = last[ch] + 1` when ch was seen before?",
+        ["Nothing; the result is the same",
+         "left can move backwards and reopen a window with a repeat",
+         "The loop never ends",
+         "It raises KeyError"],
+        1,
+        "A copy seen before left is already outside the window. Jumping to it moves left backwards, as in 'abba', "
+        "where the answer becomes 3 instead of 2."),
+    multi("sw-09", SW, "intermediate",
+          "Which of these can a variable sliding window solve in O(n)? Select all that apply.",
+          ["Longest substring with at most k distinct characters",
+           "Shortest run of positive numbers with sum at least T",
+           "Shortest run of any integers (negatives allowed) with sum at least T",
+           "Smallest window of s containing every character of t"],
+          [0, 1, 3],
+          "Each of the three has a monotone rule: growing the window only adds distinct characters, sum or "
+          "coverage, and shrinking only removes them. With negative numbers, shrinking can raise the sum, so the "
+          "rule breaks."),
+    output("sw-10", SW, "advanced",
+           "def count_at_most(a, k):\n"
+           "    counts = {}\n"
+           "    left = total = 0\n"
+           "    for right, x in enumerate(a):\n"
+           "        counts[x] = counts.get(x, 0) + 1\n"
+           "        while len(counts) > k:\n"
+           "            y = a[left]\n"
+           "            counts[y] -= 1\n"
+           "            if counts[y] == 0:\n"
+           "                del counts[y]\n"
+           "            left += 1\n"
+           "        total += right - left + 1\n"
+           "    return total\n"
+           "a = [1, 2, 1, 3, 4]\n"
+           "print(count_at_most(a, 2), count_at_most(a, 1), count_at_most(a, 2) - count_at_most(a, 1))",
+           "10 5 5",
+           "At most 2 distinct gives 10 subarrays and at most 1 gives 5 (the single values). The difference, 5, "
+           "counts the subarrays with exactly 2 distinct: [1, 2], [2, 1], [1, 2, 1], [1, 3] and [3, 4]."),
+    mcq("sw-11", SW, "advanced",
+        "In the minimum window substring method, what does the single number `missing` save?",
+        ["It saves sorting t",
+         "It replaces comparing two whole counters at every step with an O(1) check",
+         "It stores the best window found so far",
+         "It removes the need for a dictionary"],
+        1,
+        "`missing` counts how many characters of t the window still lacks. Adding or removing a character changes "
+        "it by at most 1, and the window covers t exactly when it is 0."),
+    mcq("sw-12", SW, "beginner",
+        "You need the maximum of every window of length k. Why is a running sum-style update not enough?",
+        ["The maximum cannot be updated when the largest value leaves without looking at the rest of the window",
+         "Python has no max function for lists",
+         "Windows of maximums overlap",
+         "The maximum is always the last value added"],
+        0,
+        "Adding and subtracting work for sums. When the current maximum leaves, the new maximum could be anywhere "
+        "in the window. A monotonic deque keeps it in O(1) amortised time per step."),
 ]
