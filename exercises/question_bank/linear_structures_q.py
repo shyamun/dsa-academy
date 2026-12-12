@@ -7,6 +7,7 @@ TP = "linear_structures.arrays_strings.two_pointers"
 SW = "linear_structures.arrays_strings.sliding_window"
 PS = "linear_structures.arrays_strings.prefix_sums"
 MAT = "linear_structures.arrays_strings.matrices"
+HT = "linear_structures.hashing.hash_tables"
 
 QUESTIONS = [
     # ---- Arrays and Dynamic Arrays ----
@@ -683,4 +684,88 @@ QUESTIONS = [
           [0, 2],
           "A list comprehension evaluates the inner list once per row, giving separate lists. Multiplying the outer "
           "list, even around list(...), repeats one reference."),
+
+    # ---- How Hash Tables Work ----
+    numeric("ht-01", HT, "beginner",
+            "A hash table has 8 slots and puts key k in slot hash(k) % 8. In which slot does the integer key 23 go "
+            "(hash of a small int is the int itself)?",
+            7,
+            "23 = 2 * 8 + 7, so 23 % 8 = 7.",
+            verify="print(hash(23) % 8)"),
+    tf("ht-02", HT, "beginner",
+       "If a == b, then hash(a) must equal hash(b) for a and b to work correctly as dictionary keys.",
+       True,
+       "A dict finds the slot from the hash first. If equal keys had different hashes, an equal key would be looked "
+       "for in the wrong place and never found."),
+    tf("ht-03", HT, "beginner",
+       "If hash(a) == hash(b), then a == b.",
+       False,
+       "Different keys may share a hash: that is a collision, and the table settles it by comparing keys with ==. "
+       "For example hash(-1) and hash(-2) are both -2 in CPython."),
+    output("ht-04", HT, "intermediate",
+           'print(hash(1) == hash(1.0), {1: "a", 1.0: "b", True: "c"})',
+           "True {1: 'c'}",
+           "1, 1.0 and True compare equal and hash the same, so they are one key. The dict keeps the first key "
+           "object (1) and the last value ('c')."),
+    mcq("ht-05", HT, "intermediate",
+        "In a table with open addressing and linear probing, why does removing a key leave a tombstone instead of an "
+        "empty slot?",
+        ["To make the table smaller after many removals",
+         "An empty slot would end the probe path early, so keys stored after it could no longer be found",
+         "Tombstones make the hash function faster",
+         "Python requires every slot to hold a value"],
+        1,
+        "A lookup stops at the first empty slot. A key that was pushed past the removed one would sit beyond a gap "
+        "and become unreachable. A tombstone tells searches to keep going, and inserts may reuse it."),
+    numeric("ht-06", HT, "intermediate",
+            "A linear-probing table has 8 slots and uses slot = key % 8. You insert 10, 18, 26 and 34 into the empty "
+            "table in that order. Which slot does 34 end up in?",
+            5,
+            "All four keys start at slot 2. 10 takes slot 2, 18 slot 3, 26 slot 4, and 34 probes 2, 3, 4 and takes "
+            "slot 5.",
+            verify="slots = [None] * 8\nfor k in (10, 18, 26, 34):\n    i = k % 8\n    while slots[i] is not None:\n"
+                   "        i = (i + 1) % 8\n    slots[i] = k\nprint(slots.index(34))"),
+    numeric("ht-07", HT, "intermediate",
+            "Knuth's estimate for the expected probes of a successful search with linear probing is "
+            "(1 + 1 / (1 - a)) / 2, where a is the load factor. What is it at a = 0.75?",
+            2.5,
+            "1 / (1 - 0.75) = 4, so (1 + 4) / 2 = 2.5. The lesson's program measured 2.52.",
+            tol=0.01,
+            verify="a = 0.75\nprint((1 + 1 / (1 - a)) / 2)"),
+    multi("ht-08", HT, "beginner",
+          "Which of these can be used as a dictionary key?",
+          ["(1, 2)", "[1, 2]", "frozenset({1})", "(1, [2])", '"ab"'],
+          [0, 2, 4],
+          "Keys must be hashable. Tuples of hashable values, frozensets and strings are; a list is not, and a tuple "
+          "that holds a list is not either, because hashing it would hash the list."),
+    output("ht-09", HT, "intermediate",
+           "class P:\n    def __init__(self, x):\n        self.x = x\n    def __eq__(self, other):\n"
+           "        return self.x == other.x\nprint(P.__hash__ is None)",
+           "True",
+           "Defining __eq__ without __hash__ makes Python set __hash__ to None, so instances are unhashable. "
+           "Otherwise equal objects could get different hashes from the default identity hash."),
+    numeric("ht-10", HT, "beginner",
+            "A separate-chaining map has 4 buckets and puts key k in bucket k % 4, appending new keys to the end of "
+            "the bucket. You insert 3, 7, 11, 15 and 2. How many keys does get(15) compare with?",
+            4,
+            "3, 7, 11 and 15 all go to bucket 3, in that order, so the search checks 3, 7, 11 and then 15. Key 2 is "
+            "in bucket 2 and is not checked.",
+            verify="buckets = [[] for _ in range(4)]\nfor k in (3, 7, 11, 15, 2):\n    buckets[k % 4].append(k)\n"
+                   "print(buckets[15 % 4].index(15) + 1)"),
+    mcq("ht-11", HT, "intermediate",
+        "Every key you insert into a dict has the same hash value but the keys are all different. What is the total "
+        "cost of inserting n keys?",
+        ["O(n), as usual", "O(n log n)", "O(n^2), because each insert compares with the keys already there",
+         "It raises an error after the first collision"],
+        2,
+        "All keys follow the same probe path, so the k-th insert compares with about k earlier keys: about n^2 / 2 "
+        "comparisons in total. The lesson's program counts at least 39,900 for 400 keys."),
+    numeric("ht-12", HT, "intermediate",
+            "A hash map starts with 4 buckets and doubles the number of buckets whenever size / buckets goes above "
+            "0.75 after an insert. How many buckets does it have after 1000 inserts?",
+            2048,
+            "1024 buckets would give a load of 1000 / 1024, about 0.98, which is above 0.75, so the map doubles "
+            "once more to 2048 (load 0.488).",
+            verify="cap, n = 4, 0\nfor _ in range(1000):\n    n += 1\n    if n / cap > 0.75:\n        cap *= 2\n"
+                   "print(cap)"),
 ]

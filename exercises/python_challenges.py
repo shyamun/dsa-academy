@@ -5477,6 +5477,558 @@ CHALLENGES: list[dict] = [
                "        else:\n"
                "            r += 1\n"
                "    return False")]),
+    # ---- Hash Tables ----
+    ch("dsa.hash.chained_map", "linear_structures.hashing.hash_tables", "Build a hash map", "intermediate",
+       "Write a class `HashMap` that stores key-value pairs using separate chaining, **without using `dict` "
+       "or `set`**:\n\n"
+       "- `put(key, value)` adds the pair, or replaces the value if the key is already there. - `get(key, "
+       "default=None)` returns the value for `key`, or `default`. - `remove(key)` deletes the key and "
+       "returns `True`, or returns `False` if it was not there. - `len(m)` returns the number of keys.\n\n"
+       "Use `hash(key)` to choose a bucket. Keep the table large enough that buckets stay short: one test "
+       "inserts 3,000 keys and allows at most 3 key comparisons per lookup on average.",
+       "class HashMap:\n"
+       "    def put(self, key, value):\n"
+       "        pass\n"
+       "\n"
+       "    def get(self, key, default=None):\n"
+       "        pass\n"
+       "\n"
+       "    def remove(self, key):\n"
+       "        pass\n"
+       "\n"
+       "    def __len__(self):\n"
+       "        return 0",
+       "class HashMap:\n"
+       "    def __init__(self):\n"
+       "        self.buckets = [[] for _ in range(8)]\n"
+       "        self.size = 0\n"
+       "\n"
+       "    def _bucket(self, key):\n"
+       "        return self.buckets[hash(key) % len(self.buckets)]\n"
+       "\n"
+       "    def put(self, key, value):\n"
+       "        bucket = self._bucket(key)\n"
+       "        for i, (k, _) in enumerate(bucket):\n"
+       "            if k == key:\n"
+       "                bucket[i] = (key, value)        # replace, do not add a second copy\n"
+       "                return\n"
+       "        bucket.append((key, value))\n"
+       "        self.size += 1\n"
+       "        if self.size > 0.75 * len(self.buckets):\n"
+       "            self._grow()\n"
+       "\n"
+       "    def get(self, key, default=None):\n"
+       "        for k, v in self._bucket(key):\n"
+       "            if k == key:\n"
+       "                return v\n"
+       "        return default\n"
+       "\n"
+       "    def remove(self, key):\n"
+       "        bucket = self._bucket(key)\n"
+       "        for i, (k, _) in enumerate(bucket):\n"
+       "            if k == key:\n"
+       "                bucket.pop(i)\n"
+       "                self.size -= 1\n"
+       "                return True\n"
+       "        return False\n"
+       "\n"
+       "    def __len__(self):\n"
+       "        return self.size\n"
+       "\n"
+       "    def _grow(self):\n"
+       "        old = self.buckets\n"
+       "        self.buckets = [[] for _ in range(2 * len(old))]\n"
+       "        for bucket in old:                       # every key moves, because the bucket count changed\n"
+       "            for k, v in bucket:\n"
+       "                self.buckets[hash(k) % len(self.buckets)].append((k, v))",
+       tests=[("basic()", [50, 130, 210, 20, None, 4]),
+              ("replace()", (2, 2)),
+              ("removing()", ([True, False, True, False], None, None, -4, 18)),
+              ("mixed_keys()", ('tuple', 'text', 'int', 'negative', 4)),
+              ("missing_default()", (None, 0, False, 0)),
+              ("no_builtin_maps()", True),
+              ("few_checks(3000)", True),
+              ("big(100000)", (50000, 9999800001, None, 166666500))],
+       setup="def _uses_builtin_map(obj, depth=0):\n"
+             '    """True if obj holds a dict or set in its attributes, or in lists and tuples inside them."""\n'
+             "    if depth > 3:\n"
+             "        return False\n"
+             "    if isinstance(obj, (dict, set, frozenset)):\n"
+             "        return True\n"
+             "    if isinstance(obj, (list, tuple)):\n"
+             "        return any(_uses_builtin_map(x, depth + 1) for x in obj[:64])\n"
+             '    if depth == 0 and hasattr(obj, "__dict__"):\n'
+             "        return any(_uses_builtin_map(v, depth + 1) for v in vars(obj).values())\n"
+             "    return False\n"
+             "class _Key:\n"
+             '    """A key that counts how often it is compared with ==."""\n'
+             "    checks = 0\n"
+             "    def __init__(self, v):\n"
+             "        self.v = v\n"
+             "    def __hash__(self):\n"
+             "        return hash(self.v)\n"
+             "    def __eq__(self, other):\n"
+             "        _Key.checks += 1\n"
+             "        return isinstance(other, _Key) and self.v == other.v\n"
+             "\n"
+             "def basic():\n"
+             "    m = HashMap()\n"
+             "    for k in [5, 13, 21, 2]:\n"
+             "        m.put(k, k * 10)\n"
+             "    return [m.get(5), m.get(13), m.get(21), m.get(2), m.get(7), len(m)]\n"
+             "def replace():\n"
+             "    m = HashMap()\n"
+             '    m.put("a", 1)\n'
+             '    m.put("a", 2)\n'
+             '    m.put("b", 3)\n'
+             '    return m.get("a"), len(m)\n'
+             "def removing():\n"
+             "    m = HashMap()\n"
+             "    for k in range(20):\n"
+             "        m.put(k, -k)\n"
+             "    gone = [m.remove(k) for k in (3, 3, 19, 50)]\n"
+             "    return gone, m.get(3), m.get(19), m.get(4), len(m)\n"
+             "def mixed_keys():\n"
+             "    m = HashMap()\n"
+             '    m.put((1, 2), "tuple")\n'
+             '    m.put("12", "text")\n'
+             '    m.put(12, "int")\n'
+             '    m.put(-12, "negative")\n'
+             '    return m.get((1, 2)), m.get("12"), m.get(12), m.get(-12), len(m)\n'
+             "def missing_default():\n"
+             "    m = HashMap()\n"
+             '    return m.get("x"), m.get("x", 0), m.remove("x"), len(m)\n'
+             "def no_builtin_maps():\n"
+             "    m = HashMap()\n"
+             "    for k in range(100):\n"
+             "        m.put(k, k)\n"
+             "    return not _uses_builtin_map(m)\n"
+             "def few_checks(n):\n"
+             "    m = HashMap()\n"
+             "    keys = [_Key(i * 7919) for i in range(n)]\n"
+             "    for k in keys:\n"
+             "        m.put(k, k.v)\n"
+             "    _Key.checks = 0\n"
+             "    ok = all(m.get(k) == k.v for k in keys)\n"
+             "    return ok and _Key.checks <= 3 * n\n"
+             "def big(n):\n"
+             "    m = HashMap()\n"
+             "    for i in range(n):\n"
+             "        m.put(i, i * i)\n"
+             "    for i in range(0, n, 2):\n"
+             "        m.remove(i)\n"
+             "    return len(m), m.get(n - 1), m.get(n - 2), sum(m.get(i, 0) for i in range(0, 1000))",
+       hints=["Start with a list of empty lists, the buckets. A key goes in bucket `hash(key) % "
+              "len(buckets)`.",
+              "In `put`, look through the key's bucket first, so an existing key has its value replaced.",
+              "When the number of keys passes about 0.75 times the number of buckets, double the buckets "
+              "and put every pair into its new bucket."],
+       explanation="Each key lives in the bucket chosen by its hash, so a lookup only compares it with the "
+                   "keys in that one bucket. Doubling the bucket list whenever the load factor passes 0.75 "
+                   "keeps the average bucket length below 1, so `put`, `get` and `remove` cost O(1) on "
+                   "average. Resizing touches every pair, but because the table doubles, the total work "
+                   "over n inserts is O(n), O(1) amortised per insert. Every pair must be moved on a "
+                   "resize, because `hash(key) % capacity` changes when the capacity does.",
+       wrong=[("never grows, so 8 buckets hold 3,000 keys",
+               "class HashMap:\n"
+               "    def __init__(self):\n"
+               "        self.buckets = [[] for _ in range(8)]\n"
+               "        self.size = 0\n"
+               "    def _bucket(self, key):\n"
+               "        return self.buckets[hash(key) % len(self.buckets)]\n"
+               "    def put(self, key, value):\n"
+               "        bucket = self._bucket(key)\n"
+               "        for i, (k, _) in enumerate(bucket):\n"
+               "            if k == key:\n"
+               "                bucket[i] = (key, value)\n"
+               "                return\n"
+               "        bucket.append((key, value))\n"
+               "        self.size += 1\n"
+               "    def get(self, key, default=None):\n"
+               "        for k, v in self._bucket(key):\n"
+               "            if k == key:\n"
+               "                return v\n"
+               "        return default\n"
+               "    def remove(self, key):\n"
+               "        bucket = self._bucket(key)\n"
+               "        for i, (k, _) in enumerate(bucket):\n"
+               "            if k == key:\n"
+               "                bucket.pop(i)\n"
+               "                self.size -= 1\n"
+               "                return True\n"
+               "        return False\n"
+               "    def __len__(self):\n"
+               "        return self.size"),
+              ("appends without checking for the key, so put adds duplicates",
+               "class HashMap:\n"
+               "    def __init__(self):\n"
+               "        self.buckets = [[] for _ in range(1024)]\n"
+               "        self.size = 0\n"
+               "    def put(self, key, value):\n"
+               "        self.buckets[hash(key) % 1024].append((key, value))\n"
+               "        self.size += 1\n"
+               "    def get(self, key, default=None):\n"
+               "        for k, v in self.buckets[hash(key) % 1024]:\n"
+               "            if k == key:\n"
+               "                return v\n"
+               "        return default\n"
+               "    def remove(self, key):\n"
+               "        bucket = self.buckets[hash(key) % 1024]\n"
+               "        for i, (k, _) in enumerate(bucket):\n"
+               "            if k == key:\n"
+               "                bucket.pop(i)\n"
+               "                self.size -= 1\n"
+               "                return True\n"
+               "        return False\n"
+               "    def __len__(self):\n"
+               "        return self.size"),
+              ("grows the bucket list but leaves the pairs in their old buckets",
+               "class HashMap:\n"
+               "    def __init__(self):\n"
+               "        self.buckets = [[] for _ in range(8)]\n"
+               "        self.size = 0\n"
+               "    def _bucket(self, key):\n"
+               "        return self.buckets[hash(key) % len(self.buckets)]\n"
+               "    def put(self, key, value):\n"
+               "        bucket = self._bucket(key)\n"
+               "        for i, (k, _) in enumerate(bucket):\n"
+               "            if k == key:\n"
+               "                bucket[i] = (key, value)\n"
+               "                return\n"
+               "        bucket.append((key, value))\n"
+               "        self.size += 1\n"
+               "        if self.size > 0.75 * len(self.buckets):\n"
+               "            self.buckets += [[] for _ in range(len(self.buckets))]\n"
+               "    def get(self, key, default=None):\n"
+               "        for k, v in self._bucket(key):\n"
+               "            if k == key:\n"
+               "                return v\n"
+               "        return default\n"
+               "    def remove(self, key):\n"
+               "        bucket = self._bucket(key)\n"
+               "        for i, (k, _) in enumerate(bucket):\n"
+               "            if k == key:\n"
+               "                bucket.pop(i)\n"
+               "                self.size -= 1\n"
+               "                return True\n"
+               "        return False\n"
+               "    def __len__(self):\n"
+               "        return self.size"),
+              ("uses a dict inside",
+               "class HashMap:\n"
+               "    def __init__(self):\n"
+               "        self.data = {}\n"
+               "    def put(self, key, value):\n"
+               "        self.data[key] = value\n"
+               "    def get(self, key, default=None):\n"
+               "        return self.data.get(key, default)\n"
+               "    def remove(self, key):\n"
+               "        return self.data.pop(key, None) is not None or False\n"
+               "    def __len__(self):\n"
+               "        return len(self.data)"),
+              ("keeps one list of pairs and searches it",
+               "class HashMap:\n"
+               "    def __init__(self):\n"
+               "        self.pairs = []\n"
+               "    def put(self, key, value):\n"
+               "        for i, (k, _) in enumerate(self.pairs):\n"
+               "            if k == key:\n"
+               "                self.pairs[i] = (key, value)\n"
+               "                return\n"
+               "        self.pairs.append((key, value))\n"
+               "    def get(self, key, default=None):\n"
+               "        for k, v in self.pairs:\n"
+               "            if k == key:\n"
+               "                return v\n"
+               "        return default\n"
+               "    def remove(self, key):\n"
+               "        for i, (k, _) in enumerate(self.pairs):\n"
+               "            if k == key:\n"
+               "                self.pairs.pop(i)\n"
+               "                return True\n"
+               "        return False\n"
+               "    def __len__(self):\n"
+               "        return len(self.pairs)")]),
+    ch("dsa.hash.probe_ops", "linear_structures.hashing.hash_tables", "Linear probing with deletions", "intermediate",
+       "Simulate an open-addressing hash table of integer keys with `capacity` slots and **linear "
+       "probing**: key `k` starts at slot `k % capacity` and, if that slot is taken by another key, tries "
+       "the next slot, wrapping round to slot 0 after the last. The table never holds more than `capacity - "
+       "1` keys.\n\n"
+       '`ops` is a list of `("put", k)`, `("remove", k)` and `("get", k)`. A put of a key already in the '
+       'table changes nothing. Return a list with one `True` or `False` for each `"get"`: whether the key '
+       "is in the table at that moment.\n\n"
+       "Removing a key must not hide the keys that probed past its slot. For example, with capacity 8, "
+       'after putting 10, 18 and 26 (all start at slot 2) and removing 18, `("get", 26)` is still `True`.',
+       "def probe_ops(capacity, ops):\n"
+       "    pass",
+       "def probe_ops(capacity, ops):\n"
+       '    EMPTY, DELETED = None, "deleted"           # a deleted slot keeps a tombstone\n'
+       "    slots = [EMPTY] * capacity\n"
+       "\n"
+       "    def find(k):\n"
+       '        """Slot holding k, or -1. Skips tombstones, stops at an empty slot."""\n'
+       "        i = k % capacity\n"
+       "        for _ in range(capacity):\n"
+       "            if slots[i] is EMPTY:\n"
+       "                return -1\n"
+       "            if slots[i] == k:\n"
+       "                return i\n"
+       "            i = (i + 1) % capacity\n"
+       "        return -1\n"
+       "\n"
+       "    out = []\n"
+       "    for op, k in ops:\n"
+       '        if op == "get":\n'
+       "            out.append(find(k) != -1)\n"
+       '        elif op == "remove":\n'
+       "            i = find(k)\n"
+       "            if i != -1:\n"
+       "                slots[i] = DELETED\n"
+       "        elif find(k) == -1:                    # put a new key in the first free or deleted slot\n"
+       "            i = k % capacity\n"
+       "            while slots[i] is not EMPTY and slots[i] != DELETED:\n"
+       "                i = (i + 1) % capacity\n"
+       "            slots[i] = k\n"
+       "    return out",
+       tests=[("probe_ops(8, [('put', 10), ('put', 18), ('put', 26), ('remove', 18), ('get', 26), ('get', 18)])", [True, False]),
+              ("probe_ops(8, [('put', 7), ('put', 15), ('get', 15), ('get', 23)])", [True, False]),
+              ("probe_ops(5, [('put', 1), ('put', 6), ('remove', 1), ('put', 6), ('remove', 6), ('get', 6)])", [False]),
+              ("probe_ops(5, [('get', 3), ('put', 3), ('get', 3), ('remove', 3), ('get', 3), ('put', 3), ('get', 3)])", [False, True, False, True]),
+              ("probe_ops(4, [('put', 0), ('put', 4), ('put', 8), ('remove', 4), ('put', 12), ('get', 8), ('get', 12), ('get', 4)])", [True, True, False]),
+              ("probe_ops(7, [('put', 6), ('put', 13), ('put', 20), ('remove', 6), ('remove', 13), ('get', 20)])", [True]),
+              ("probe_ops(3, [('remove', 9), ('get', 9)])", [False]),
+              ("churn(101, 3000)", (1722, 1278))],
+       setup="def churn(capacity, steps):\n"
+             "    ops, x, live = [], 7, []\n"
+             "    for _ in range(steps):\n"
+             "        x = (x * 1103515245 + 12345) % 2 ** 31\n"
+             "        k = x % (5 * capacity)\n"
+             "        if len(live) < capacity // 2 and x % 3:\n"
+             '            ops.append(("put", k))\n'
+             "            if k not in live:\n"
+             "                live.append(k)\n"
+             "        elif live:\n"
+             "            gone = live.pop(x % len(live))\n"
+             '            ops.append(("remove", gone))\n'
+             '        ops.append(("get", k))\n'
+             "    got = probe_ops(capacity, ops)\n"
+             "    return got.count(True), got.count(False)",
+       hints=["Use a list of slots. A key starts at `k % capacity` and moves one slot to the right, "
+              "wrapping round, until it finds itself or an empty slot.",
+              "Do not empty a slot on removal: mark it as deleted. A search keeps going past deleted slots "
+              "but stops at an empty one.",
+              "Before a put, search for the key all the way to an empty slot, so a key past a tombstone is "
+              "not added twice. Then store it in the first deleted or empty slot."],
+       explanation="With linear probing, a key may sit several slots after its home slot because others got "
+                   "there first. Emptying a removed slot would make a search stop early and miss those "
+                   "later keys, so removal leaves a tombstone: searches step over it, and puts may reuse "
+                   "it. A put must still search to the first empty slot before reusing a tombstone, or a "
+                   "key that already lives further along gets a second copy, and removing one copy would "
+                   "leave the other visible. Each operation costs O(1) on average while the table stays "
+                   "well under full; tombstones count towards how full it is, which is why real tables "
+                   "rebuild when there are many.",
+       wrong=[("empties the slot on removal",
+               "def probe_ops(capacity, ops):\n"
+               "    slots = [None] * capacity\n"
+               "    def find(k):\n"
+               "        i = k % capacity\n"
+               "        for _ in range(capacity):\n"
+               "            if slots[i] is None:\n"
+               "                return -1\n"
+               "            if slots[i] == k:\n"
+               "                return i\n"
+               "            i = (i + 1) % capacity\n"
+               "        return -1\n"
+               "    out = []\n"
+               "    for op, k in ops:\n"
+               '        if op == "get":\n'
+               "            out.append(find(k) != -1)\n"
+               '        elif op == "remove":\n'
+               "            i = find(k)\n"
+               "            if i != -1:\n"
+               "                slots[i] = None\n"
+               "        elif find(k) == -1:\n"
+               "            i = k % capacity\n"
+               "            while slots[i] is not None:\n"
+               "                i = (i + 1) % capacity\n"
+               "            slots[i] = k\n"
+               "    return out"),
+              ("reuses the first tombstone without checking further along, so keys are stored twice",
+               "def probe_ops(capacity, ops):\n"
+               "    slots = [None] * capacity\n"
+               "    def find(k):\n"
+               "        i = k % capacity\n"
+               "        for _ in range(capacity):\n"
+               "            if slots[i] is None:\n"
+               "                return -1\n"
+               "            if slots[i] == k:\n"
+               "                return i\n"
+               "            i = (i + 1) % capacity\n"
+               "        return -1\n"
+               "    out = []\n"
+               "    for op, k in ops:\n"
+               '        if op == "get":\n'
+               "            out.append(find(k) != -1)\n"
+               '        elif op == "remove":\n'
+               "            i = find(k)\n"
+               "            if i != -1:\n"
+               '                slots[i] = "deleted"\n'
+               "        else:\n"
+               "            i = k % capacity\n"
+               '            while slots[i] is not None and slots[i] != "deleted" and slots[i] != k:\n'
+               "                i = (i + 1) % capacity\n"
+               "            slots[i] = k\n"
+               "    return out"),
+              ("does not wrap round past the last slot",
+               "def probe_ops(capacity, ops):\n"
+               "    slots = [None] * capacity\n"
+               "    def find(k):\n"
+               "        i = k % capacity\n"
+               "        while i < capacity:\n"
+               "            if slots[i] is None:\n"
+               "                return -1\n"
+               "            if slots[i] == k:\n"
+               "                return i\n"
+               "            i += 1\n"
+               "        return -1\n"
+               "    out = []\n"
+               "    for op, k in ops:\n"
+               '        if op == "get":\n'
+               "            out.append(find(k) != -1)\n"
+               '        elif op == "remove":\n'
+               "            i = find(k)\n"
+               "            if i != -1:\n"
+               '                slots[i] = "deleted"\n'
+               "        elif find(k) == -1:\n"
+               "            i = k % capacity\n"
+               '            while i < capacity and slots[i] is not None and slots[i] != "deleted":\n'
+               "                i += 1\n"
+               "            if i < capacity:\n"
+               "                slots[i] = k\n"
+               "    return out"),
+              ("stops searching at a tombstone",
+               "def probe_ops(capacity, ops):\n"
+               "    slots = [None] * capacity\n"
+               "    def find(k):\n"
+               "        i = k % capacity\n"
+               "        for _ in range(capacity):\n"
+               '            if slots[i] is None or slots[i] == "deleted":\n'
+               "                return -1\n"
+               "            if slots[i] == k:\n"
+               "                return i\n"
+               "            i = (i + 1) % capacity\n"
+               "        return -1\n"
+               "    out = []\n"
+               "    for op, k in ops:\n"
+               '        if op == "get":\n'
+               "            out.append(find(k) != -1)\n"
+               '        elif op == "remove":\n'
+               "            i = find(k)\n"
+               "            if i != -1:\n"
+               '                slots[i] = "deleted"\n'
+               "        elif find(k) == -1:\n"
+               "            i = k % capacity\n"
+               '            while slots[i] is not None and slots[i] != "deleted":\n'
+               "                i = (i + 1) % capacity\n"
+               "            slots[i] = k\n"
+               "    return out")]),
+    ch("dsa.hash.make_hashable", "linear_structures.hashing.hash_tables", "Make a value usable as a key", "intermediate",
+       "Lists, dicts and sets cannot be dictionary keys because they can change. Write "
+       "`make_hashable(value)` that turns a value built from ints, strings, lists, tuples, dicts and sets "
+       "(nested to any depth) into a hashable value, so that:\n\n"
+       "- two values that are equal (`==`) give equal results, and - two values that are not equal give "
+       "results that are not equal.\n\n"
+       "Turn lists and tuples into tuples, sets into frozensets and dicts into frozensets of `(key, value)` "
+       "pairs, converting the insides too. Ints and strings stay as they are. Dict keys are already "
+       "hashable.\n\n"
+       'So `make_hashable([1, [2, 3]])` is `(1, (2, 3))`, and `{"a": 1, "b": 2}` and `{"b": 2, "a": 1}` '
+       "give equal results.",
+       "def make_hashable(value):\n"
+       "    pass",
+       "def make_hashable(value):\n"
+       "    if isinstance(value, (list, tuple)):\n"
+       "        return tuple(make_hashable(v) for v in value)\n"
+       "    if isinstance(value, (set, frozenset)):\n"
+       "        return frozenset(make_hashable(v) for v in value)\n"
+       "    if isinstance(value, dict):                 # order must not matter, so use a frozenset of pairs\n"
+       "        return frozenset((k, make_hashable(v)) for k, v in value.items())\n"
+       "    return value",
+       tests=[("make_hashable([1, [2, 3]])", (1, (2, 3))),
+              ("make_hashable((4, [5]))", (4, (5,))),
+              ("make_hashable('text')", 'text'),
+              ("make_hashable(7)", 7),
+              ("same({'a': 1, 'b': 2}, {'b': 2, 'a': 1})", True),
+              ("same({1, 9, 17}, {17, 9, 1})", True),
+              ("same([1, 2], [2, 1])", False),
+              ("same({'k': [1, {2, 10}]}, {'k': [1, {10, 2}]})", True),
+              ("same({'k': [1, 2]}, {'k': [1, 3]})", False),
+              ("same([[], [[]]], [[[]], []])", False),
+              ("usable([{'x': [1, 2]}, {3, 4}, ('a', ['b'])])", [0, 1, 2]),
+              ("count_distinct([[1, 2], [1, 2], {'a': 1}, {'a': 1}, {'a': 2}, [2, 1], set(), []])", 6),
+              ("deep(100)", True)],
+       setup="def same(a, b):\n"
+             "    ha, hb = make_hashable(a), make_hashable(b)\n"
+             "    hash(ha), hash(hb)\n"
+             "    return ha == hb\n"
+             "def usable(values):\n"
+             "    d = {make_hashable(v): i for i, v in enumerate(values)}\n"
+             "    return [d[make_hashable(v)] for v in values]\n"
+             "def count_distinct(values):\n"
+             "    return len({make_hashable(v) for v in values})\n"
+             "def deep(n):\n"
+             "    v = 0\n"
+             "    for i in range(n):\n"
+             '        v = [i, v] if i % 2 else {"level": v}\n'
+             "    h = make_hashable(v)\n"
+             "    return isinstance(hash(h), int) and h == make_hashable(v)",
+       hints=["Write it recursively: convert each item inside a list, set or dict, then build the immutable "
+              "version.",
+              "A dict's insertion order must not change the result, so a tuple of its items is not enough.",
+              "Use `frozenset((k, make_hashable(v)) for k, v in d.items())` for a dict."],
+       explanation="A hash table needs a key's hash to stay the same while the key is stored, so mutable "
+                   "containers are refused. Converting each container to its immutable counterpart, inside "
+                   "out, gives a value that hashes and compares by content. Order is kept for lists and "
+                   "tuples, where it matters to equality, and dropped for sets and dicts, where it does "
+                   "not: a frozenset compares by members, whatever order they were added in. The work is "
+                   "O(size of the value). The recursion depth equals the nesting depth, so a value nested "
+                   "deeper than the recursion limit would need an explicit stack.",
+       wrong=[("converts only the outer level",
+               "def make_hashable(value):\n"
+               "    if isinstance(value, (list, tuple)):\n"
+               "        return tuple(value)\n"
+               "    if isinstance(value, (set, frozenset)):\n"
+               "        return frozenset(value)\n"
+               "    if isinstance(value, dict):\n"
+               "        return frozenset(value.items())\n"
+               "    return value"),
+              ("turns dicts into tuples of items, so insertion order matters",
+               "def make_hashable(value):\n"
+               "    if isinstance(value, (list, tuple)):\n"
+               "        return tuple(make_hashable(v) for v in value)\n"
+               "    if isinstance(value, (set, frozenset)):\n"
+               "        return frozenset(make_hashable(v) for v in value)\n"
+               "    if isinstance(value, dict):\n"
+               "        return tuple((k, make_hashable(v)) for k, v in value.items())\n"
+               "    return value"),
+              ("sorts lists, so [1, 2] and [2, 1] look the same",
+               "def make_hashable(value):\n"
+               "    if isinstance(value, (list, tuple)):\n"
+               "        return tuple(sorted(make_hashable(v) for v in value))\n"
+               "    if isinstance(value, (set, frozenset)):\n"
+               "        return frozenset(make_hashable(v) for v in value)\n"
+               "    if isinstance(value, dict):\n"
+               "        return frozenset((k, make_hashable(v)) for k, v in value.items())\n"
+               "    return value"),
+              ("uses repr, so equal sets can give different strings",
+               "def make_hashable(value):\n"
+               "    return repr(value)"),
+              ("turns sets into tuples in iteration order",
+               "def make_hashable(value):\n"
+               "    if isinstance(value, (list, tuple, set, frozenset)):\n"
+               "        return tuple(make_hashable(v) for v in value)\n"
+               "    if isinstance(value, dict):\n"
+               "        return frozenset((k, make_hashable(v)) for k, v in value.items())\n"
+               "    return value")]),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}
