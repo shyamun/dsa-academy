@@ -21,22 +21,22 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Status | Topics | Share |
 |---|---|---|
 | Verified | 0 | 0.0 % |
-| Tested | 9 | 9.4 % |
+| Tested | 10 | 10.4 % |
 | Implemented | 0 | 0.0 % |
 | In Progress | 0 | 0.0 % |
-| Not Started | 87 | 90.6 % |
+| Not Started | 86 | 89.6 % |
 
-* Authored lessons: 9 / 96
-* Topics with ≥ 10 quiz questions: 9 / 96 (total questions: 108)
+* Authored lessons: 10 / 96
+* Topics with ≥ 10 quiz questions: 10 / 96 (total questions: 120)
 * Topics with an interactive visualisation: 0
-* Topics with auto-checked Python exercises: 9
+* Topics with auto-checked Python exercises: 10
 * Topics with interview questions: 19
 
 ## By domain
 
 | Domain | Topics | Lessons | In progress | Not started | Viz | Exercises | Quiz ≥ 10 |
 |---|---|---|---|---|---|---|---|
-| Foundations | 17 | 9 | 0 | 8 | 0 | 9 | 9 |
+| Foundations | 17 | 10 | 0 | 7 | 0 | 10 | 10 |
 | Linear Data Structures | 17 | 0 | 0 | 17 | 0 | 0 | 0 |
 | Searching and Sorting | 11 | 0 | 0 | 11 | 0 | 0 | 0 |
 | Trees | 10 | 0 | 0 | 10 | 0 | 0 | 0 |
@@ -67,7 +67,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Time Cost of Python Built-ins | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | deque, Counter and defaultdict | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | heapq and bisect | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
-| Measuring Performance | Not Started | ◐ | — | — | — | — | — | 0 |
+| Measuring Performance | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 
 #### Recursion
 

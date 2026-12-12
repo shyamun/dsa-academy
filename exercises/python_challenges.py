@@ -931,6 +931,166 @@ CHALLENGES: list[dict] = [
                    "finds where the block starts (the first value at least lo) and `bisect_right` where it ends "
                    "(just after the last value at most hi), each in O(log n). Their difference is the count. Using "
                    "`bisect_left` for hi would miss values equal to hi."),
+    # ---- Measuring Performance ----
+    ch("dsa.bench.measure", "foundations.python_for_dsa.benchmarking", "A fair timing harness",
+       "beginner",
+       "Write `measure(fn, make_input, repeat, clock)`, which returns the **shortest** time `fn` took over `repeat` "
+       "runs. `clock()` returns the current time, like `time.perf_counter`. Each run must:\n\n"
+       "1. build a fresh input with `data = make_input()` **before** starting the clock (so building the input is not "
+       "timed, and an `fn` that changes its input, such as an in-place sort, gets unsorted data every time);\n"
+       "2. read `clock()`, call `fn(data)`, then read `clock()` again.\n\n"
+       "Do not call `clock()` at any other time. The tests use a fake clock, so the answers are exact.",
+       "def measure(fn, make_input, repeat, clock):\n    pass",
+       "def measure(fn, make_input, repeat, clock):\n"
+       "    best = float('inf')\n"
+       "    for _ in range(repeat):\n"
+       "        data = make_input()          # not timed, and fresh for every run\n"
+       "        start = clock()\n"
+       "        fn(data)\n"
+       "        best = min(best, clock() - start)\n"
+       "    return best",
+       tests=[("run_noisy()", 5), ("run_sorter(3)", 10), ("run_sorter(1)", 10), ("counts(4)", (4, 8, 4)),
+              ("counts(1)", (4, 2, 1))],
+       setup="class _Clock:\n"
+             "    def __init__(self):\n"
+             "        self.now, self.calls = 0, 0\n"
+             "    def __call__(self):\n"
+             "        self.calls += 1\n"
+             "        return self.now\n"
+             "def run_noisy():\n"
+             "    clk, costs = _Clock(), iter([7, 5, 9])\n"
+             "    def fn(data):\n"
+             "        clk.now += next(costs)\n"
+             "    def make():\n"
+             "        clk.now += 1000\n"
+             "        return [1]\n"
+             "    return measure(fn, make, 3, clk)\n"
+             "def run_sorter(repeat):\n"
+             "    clk = _Clock()\n"
+             "    def fn(data):\n"
+             "        clk.now += 1 if data == sorted(data) else 10\n"
+             "        data.sort()\n"
+             "    def make():\n"
+             "        clk.now += 1000\n"
+             "        return [3, 1, 2]\n"
+             "    return measure(fn, make, repeat, clk)\n"
+             "def counts(repeat):\n"
+             "    clk, made = _Clock(), []\n"
+             "    def fn(data):\n"
+             "        clk.now += 4\n"
+             "    def make():\n"
+             "        made.append(1)\n"
+             "        return []\n"
+             "    best = measure(fn, make, repeat, clk)\n"
+             "    return best, clk.calls, len(made)\n",
+       hints=["Keep the best time so far, starting from `float('inf')`, and update it with `min` after each run.",
+              "Call `make_input()` inside the loop, before the first `clock()` of that run.",
+              "Report the minimum, not the mean: noise only ever makes a run slower."],
+       explanation="Each run builds its input first, outside the timed region, so the input's cost never leaks into "
+                   "the result, and an `fn` that sorts in place sees unsorted data every time. Building the input "
+                   "once outside the loop would let later runs sort an already-sorted list and report 1 instead of "
+                   "10. The minimum is the right summary because interruptions and cache misses only add time: the "
+                   "fastest run is the one closest to the code's true cost."),
+    ch("dsa.bench.summary", "foundations.python_for_dsa.benchmarking", "Summarise timing samples",
+       "beginner",
+       "`samples` is a non-empty list of timings. Return a tuple `(best, median, slow)`:\n\n"
+       "- `best` is the smallest sample;\n"
+       "- `median` is the middle sample after sorting, or the mean of the two middle samples when the count is even;\n"
+       "- `slow` is how many samples are **more than** 1.5 times the median (likely interrupted runs).\n\n"
+       "Raise `ValueError` for an empty list, and do not change the caller's list. For `[4, 1, 3, 2]` the answer is "
+       "`(1, 2.5, 1)`. One test has 300,000 samples, so aim for O(n log n).",
+       "def summarise(samples):\n    pass",
+       "def summarise(samples):\n"
+       "    if not samples:\n"
+       "        raise ValueError('no samples')\n"
+       "    s = sorted(samples)                  # a sorted copy: the caller's list is untouched\n"
+       "    n, mid = len(s), len(s) // 2\n"
+       "    median = s[mid] if n % 2 else (s[mid - 1] + s[mid]) / 2\n"
+       "    limit = 1.5 * median\n"
+       "    return s[0], median, sum(1 for x in s if x > limit)",
+       tests=[("summarise([5])", (5, 5, 0)), ("summarise([3, 1, 2])", (1, 2, 0)), ("summarise([4, 1, 3, 2])", (1, 2.5, 1)),
+              ("summarise([10, 10, 10, 40])", (10, 10.0, 1)), ("summarise([2, 2, 3, 100, 101])", (2, 3, 2)), ("summarise([10, 20, 10, 100, 10])", (10, 10, 2)),
+              ("unchanged()", [3, 1, 2]), ("raises_on_empty()", "ValueError"),
+              ("summarise(big_samples(300000))", (1000, 1101.0, 5921)),
+              ("summarise(big_samples(300001))", (1000, 1101, 5921))],
+       setup="def unchanged():\n"
+             "    data = [3, 1, 2]\n"
+             "    summarise(data)\n"
+             "    return data\n"
+             "def raises_on_empty():\n"
+             "    try:\n"
+             "        summarise([])\n"
+             "    except ValueError:\n"
+             "        return 'ValueError'\n"
+             "    return 'no error'\n"
+             "def _lcg(n, mod, seed):\n"
+             "    out, s = [], seed\n"
+             "    for _ in range(n):\n"
+             "        s = (s * 1103515245 + 12345) % 2**31\n"
+             "        out.append(s % mod)\n"
+             "    return out\n"
+             "def big_samples(n):\n"
+             "    base, spikes = _lcg(n, 200, 11), _lcg(n, 50, 12)\n"
+             "    return [1000 + b + (4000 if k == 0 else 0) for b, k in zip(base, spikes)]\n",
+       hints=["`sorted(samples)` returns a new list; `samples.sort()` changes the caller's list.",
+              "With n items sorted, the middle index is `n // 2`. For even n, average items `n // 2 - 1` and `n // 2`.",
+              "Compute `1.5 * median` once, then count in one pass."],
+       explanation="Sorting a copy costs O(n log n) and gives the best (first item) and the median (middle item, or "
+                   "the mean of the two middle items) directly. One more pass counts the slow samples. The median is "
+                   "used as the yardstick because, unlike the mean, a few huge interrupted runs barely move it. "
+                   "Finding the median by repeatedly removing the smallest item is O(n^2) and times out on 300,000 "
+                   "samples."),
+    ch("dsa.bench.growth_exponent", "foundations.python_for_dsa.benchmarking", "Fit a growth exponent",
+       "intermediate",
+       "If a cost grows like \\( c \\cdot n^k \\), then \\( \\log(\\mathrm{cost}) = \\log c + k \\log n \\): a straight line "
+       "with slope \\( k \\) on a log-log plot. Write `growth_exponent(sizes, values)`, which returns the **least-squares "
+       "slope** of `log(value)` against `log(size)` over all the points:\n\n"
+       "$$k = \\frac{\\sum (x_i - \\bar{x})(y_i - \\bar{y})}{\\sum (x_i - \\bar{x})^2}, \\quad x_i = \\log n_i, \\; y_i = \\log v_i$$\n\n"
+       "Use every point, not just the first and last. Raise `ValueError` if the lists differ in length, hold fewer "
+       "than two points, contain a size or value that is not positive, or if all sizes are equal. The points may come "
+       "in any order.",
+       "def growth_exponent(sizes, values):\n    pass",
+       "import math\n"
+       "\n"
+       "def growth_exponent(sizes, values):\n"
+       "    if len(sizes) != len(values) or len(sizes) < 2:\n"
+       "        raise ValueError('need at least two (size, value) pairs')\n"
+       "    if min(sizes) <= 0 or min(values) <= 0:\n"
+       "        raise ValueError('sizes and values must be positive')\n"
+       "    xs = [math.log(n) for n in sizes]\n"
+       "    ys = [math.log(v) for v in values]\n"
+       "    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)\n"
+       "    sxx = sum((x - mx) ** 2 for x in xs)\n"
+       "    if sxx == 0:\n"
+       "        raise ValueError('sizes must not all be equal')\n"
+       "    return sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx",
+       tests=[("growth_exponent([1000, 2000, 4000, 8000, 16000], [n * n for n in [1000, 2000, 4000, 8000, 16000]])",
+               2.0, "approx"),
+              ("growth_exponent([1000, 2000, 4000, 8000, 16000], [3 * n + 100 for n in [1000, 2000, 4000, 8000, 16000]])",
+               0.9893545545433408, "approx"),
+              ("growth_exponent([1000, 2000, 4000, 8000], [1.0, 2.2, 3.9, 8.4])", 1.0037138583899146, "approx"),
+              ("growth_exponent([8000, 1000, 4000, 2000], [8.4, 1.0, 3.9, 2.2])", 1.0037138583899146, "approx"),
+              ("growth_exponent([100, 200, 400, 800, 1600], [0.011, 0.043, 0.18, 0.69, 2.9])", 2.0088998929493433,
+               "approx"),
+              ("growth_exponent([10, 100], [5, 5])", 0.0, "approx"),
+              ("error_for([5], [1])", "ValueError"), ("error_for([1, 2], [1])", "ValueError"),
+              ("error_for([1, 2], [0, 3])", "ValueError"), ("error_for([4, 4, 4], [1, 2, 3])", "ValueError")],
+       setup="def error_for(sizes, values):\n"
+             "    try:\n"
+             "        growth_exponent(sizes, values)\n"
+             "    except ValueError:\n"
+             "        return 'ValueError'\n"
+             "    except Exception as e:\n"
+             "        return type(e).__name__\n"
+             "    return 'no error'\n",
+       hints=["Convert both lists with `math.log` first; then it is an ordinary straight-line fit.",
+              "Subtract the means: slope = sum of (x - mean_x)(y - mean_y) divided by sum of (x - mean_x) squared.",
+              "If every size is the same, that denominator is 0: check for it and raise `ValueError`."],
+       explanation="Taking logarithms turns a power law into a straight line whose slope is the exponent. The "
+                   "least-squares slope uses every measurement, so one noisy point moves the answer much less than in "
+                   "a two-point estimate: on `[1.0, 2.2, 3.9, 8.4]` the endpoints alone give 1.023, while the fit gives "
+                   "1.004. The fit does not care about the order of the points, and an exponent near 1 for `3n + 100` "
+                   "shows the constant term fading as n grows."),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}

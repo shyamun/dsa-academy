@@ -9,6 +9,7 @@ SEARCH = maker("searching_sorting")
 COSTS = "foundations.python_for_dsa.builtin_costs"
 COLL = "foundations.python_for_dsa.collections_module"
 HEAP = "foundations.python_for_dsa.heapq_bisect"
+BENCH = "foundations.python_for_dsa.benchmarking"
 
 QUESTIONS = [
     CX("hidden_linear_builtins", "analysis", "beginner",
@@ -224,4 +225,53 @@ million items.
            followups=["How would you find the first index whose value is at least x without the library?",
                       "Why is `bisect.insort` O(n) even though it uses binary search?"],
            practice={"python": "dsa.bisect.count_in_range"}),
+    CX("check_complexity_empirically", "scenario", "intermediate",
+       "You believe your solution is O(n log n), but a reviewer suspects it is O(n^2). How would you check with "
+       "measurements, and what would convince you either way?",
+       """
+**Run a doubling experiment, and back it with an operation count if the answer is close.**
+
+1. **Pick sizes large enough to time.** Each run should take at least a few milliseconds, for example 100,000,
+   200,000, 400,000 and 800,000 items. On tiny inputs noise is bigger than the effect.
+2. **Time fairly.** Use `time.perf_counter` or `timeit.repeat`, run each size several times, and keep the minimum.
+   Build each input outside the timed region, and give every run a fresh copy if the code changes its input.
+3. **Read the ratios.** If T(n) = c n^k, then T(2n) / T(n) = 2^k. O(n log n) gives ratios a little above 2
+   (2(1 + 1/log2 n), about 2.1 at these sizes); O(n^2) gives about 4. Over several sizes, the least-squares slope of
+   log T against log n estimates k: about 1.1 versus about 2.
+4. **Use the worst inputs, not just random ones.** A quadratic worst case may only appear on sorted, reversed or
+   all-equal data. Measure those too.
+5. **Count when in doubt.** Wrap the compared objects in a class that counts comparisons, or count loop iterations.
+   Counts are exact and the same on every machine, so a ratio of 4.00 is unambiguous.
+
+Measurements support the analysis but cannot prove a bound for every input. The last step is to find the line that
+would be quadratic (a hidden `in` on a list, `pop(0)`, slicing in a loop) and reason about it directly.
+""",
+       topics=[BENCH, "foundations.complexity.time_complexity"],
+       followups=["Why can an n log n algorithm look like O(n) in a doubling experiment?",
+                  "What input would you use to expose a quadratic worst case in quicksort?"],
+       practice={"python": "dsa.bench.growth_exponent"}),
+    CX("benchmark_pitfalls", "conceptual", "beginner",
+       "What are the most common mistakes when timing Python code, and how do you avoid them?",
+       """
+- **Timing once.** A single run mixes the code's cost with whatever else the machine was doing. Repeat it.
+- **Reporting the mean.** Noise only adds time, so one interrupted run drags the mean up. Report the **minimum**,
+  and the median for a typical run.
+- **Using the wrong clock.** `time.time()` follows the system clock, which can jump. Use `time.perf_counter()`,
+  which is monotonic and high resolution, or `timeit`, which uses it.
+- **Timing set-up.** Building test data inside the timed code measures the building. Put it in `timeit`'s `setup`,
+  or before the first clock reading.
+- **Reusing an input the code changes.** `data.sort()` timed repeatedly sorts random data once and sorted data
+  afterwards. Give each run a fresh copy, made outside the timed region.
+- **Inputs that are too small.** Grow the input until one run takes milliseconds, or let `timeit`'s `autorange`
+  pick the loop count.
+- **Comparing across machines or times.** Run the candidates on the same machine, one after the other, with the
+  same inputs.
+
+`timeit` also switches off the garbage collector while it measures, which removes random pauses but can make code
+that creates many cyclic objects look faster than it will be in production.
+""",
+       topics=[BENCH],
+       followups=["When would you prefer counting operations to timing?",
+                  "What does `timeit.Timer.autorange` do?"],
+       practice={"python": "dsa.bench.measure"}),
 ]

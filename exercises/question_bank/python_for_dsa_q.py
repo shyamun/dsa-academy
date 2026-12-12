@@ -4,6 +4,7 @@ from exercises.question_bank import mcq, multi, numeric, output, tf
 COSTS = "foundations.python_for_dsa.builtin_costs"
 COLL = "foundations.python_for_dsa.collections_module"
 HEAP = "foundations.python_for_dsa.heapq_bisect"
+BENCH = "foundations.python_for_dsa.benchmarking"
 
 QUESTIONS = [
     # ---- Time Cost of Python Built-ins ----
@@ -309,4 +310,97 @@ QUESTIONS = [
           [0, 1, 4],
           "Push, pop and replace move one item along one root-to-leaf path. Reading `h[0]` is O(1), not O(log n). "
           "Removing an arbitrary value needs an O(n) search, and `heapify` afterwards is O(n) too."),
+    # ---- Measuring Performance ----
+    mcq("bench-01", BENCH, "beginner",
+        "Which clock should you use to time a piece of Python code?",
+        ["`time.time()`", "`time.perf_counter()`", "`datetime.now()`", "`time.process_time()` in every case"],
+        1,
+        "`perf_counter` is monotonic (it never goes backwards) and has the finest resolution available. `time.time` "
+        "follows the system clock, which can jump when the clock is corrected. `process_time` counts only CPU time, "
+        "so it ignores time spent waiting."),
+    mcq("bench-02", BENCH, "beginner",
+        "You time a function five times and get 0.81, 0.80, 1.95, 0.82 and 0.80 seconds. Which number best describes "
+        "the function's own cost?",
+        ["0.80, the minimum", "1.036, the mean", "1.95, the maximum", "0.82, the last run"],
+        0,
+        "Noise from other programs, interrupts and caches can only add time, never remove it. The 1.95 s run was "
+        "almost certainly interrupted, and it pulls the mean up to 1.036. The minimum is closest to the true cost; "
+        "the median (0.81) is a good second number for a typical run."),
+    numeric("bench-03", BENCH, "beginner",
+            "A function's running time grows like n^2. It takes 0.5 seconds for n = 10,000. About how many seconds "
+            "should it take for n = 40,000?",
+            8.0,
+            "Doubling n multiplies an n^2 cost by 4. Going from 10,000 to 40,000 doubles twice, so the time grows by "
+            "4 * 4 = 16: 0.5 * 16 = 8 seconds.",
+            verify="0.5 * (40000 / 10000) ** 2"),
+    numeric("bench-04", BENCH, "intermediate",
+            "A doubling experiment gives T(n) = 0.25 s and T(2n) = 2.0 s. Assuming T(n) = c * n^k, what is k?",
+            3.0,
+            "The ratio is 2.0 / 0.25 = 8 = 2^k, so k = log2(8) = 3: the cost looks cubic.",
+            verify="__import__('math').log2(2.0 / 0.25)"),
+    tf("bench-05", BENCH, "beginner",
+       "`timeit.timeit(stmt, number=1000)` returns the average time of one run of `stmt`.",
+       False,
+       "It returns the **total** time of all 1000 runs. Divide by `number` to get the time per run. `timeit.repeat` "
+       "returns a list of such totals, one per repeat, and you report the smallest."),
+    output("bench-06", BENCH, "beginner",
+           "import math\n"
+           "def classify(t1, t2):\n"
+           "    k = math.log2(t2 / t1)\n"
+           "    if k < 0.5:\n"
+           "        return 'constant'\n"
+           "    if k < 1.5:\n"
+           "        return 'linear'\n"
+           "    return 'quadratic'\n"
+           "print(classify(0.020, 0.021), classify(0.10, 0.19), classify(0.10, 0.41))",
+           "constant linear quadratic",
+           "The ratios are 1.05, 1.9 and 4.1, so the exponents log2(ratio) are about 0.07, 0.93 and 2.04. The "
+           "thresholds 0.5 and 1.5 sit halfway between 0, 1 and 2, which tolerates a lot of noise."),
+    mcq("bench-07", BENCH, "intermediate",
+        "What is wrong with `timeit.repeat('data.sort()', setup='data = make_random_list()', repeat=5, number=100)`?",
+        ["Nothing: it measures sorting random data 500 times",
+         "Only the first run sorts random data; the other runs sort a list that is already sorted",
+         "`sort` cannot be timed with `timeit`",
+         "`setup` runs before every single call, so the list building is timed"],
+        1,
+        "`setup` runs once per repeat, before the 100 calls. The first call sorts the list in place, so the next 99 "
+        "sort an already-sorted list, which Timsort finishes in O(n). Time `sorted(data)`, or build a fresh copy for "
+        "every run outside the timed region."),
+    multi("bench-08", BENCH, "intermediate",
+          "Which of these make a benchmark **less** trustworthy?",
+          ["Building the test data inside the timed statement", "Taking the minimum of several repeats",
+           "Using inputs so small that each run takes a few microseconds", "Comparing two solutions on the same "
+           "machine at the same time", "Timing each solution only once", "Using `time.perf_counter`"],
+          [0, 2, 4],
+          "Building data in the timed code measures the building too, tiny inputs let noise dominate, and a single "
+          "run mixes the code's cost with whatever else was happening. The other three are good practice."),
+    output("bench-09", BENCH, "intermediate",
+           "def pairs(n):\n"
+           "    return n * (n - 1) // 2\n"
+           "print(pairs(2000) / pairs(1000))",
+           "4.002002002002002",
+           "pairs(2000) = 1,999,000 and pairs(1000) = 499,500, so the ratio is 2 * 1999 / 999 = 4 + 2 / 999. Counting "
+           "operations gives an exact ratio; timing would only give 'about 4'."),
+    numeric("bench-10", BENCH, "intermediate",
+            "You measure a cost of 100 at n = 1000 and 800 at n = 8000. Fitting a straight line to log(cost) against "
+            "log(n) through these two points, what slope (growth exponent) do you get?",
+            1.0,
+            "The slope is log(800 / 100) / log(8000 / 1000) = log 8 / log 8 = 1: the cost grows linearly. The base "
+            "of the logarithm does not matter, because it cancels.",
+            verify="__import__('math').log(800 / 100) / __import__('math').log(8000 / 1000)"),
+    tf("bench-11", BENCH, "intermediate",
+       "If a doubling experiment on sizes 1000, 2000 and 4000 gives ratios near 2, the function is proved to be O(n) "
+       "for every input.",
+       False,
+       "Measurements show how the function behaved on the inputs you tried. A different input, such as a sorted list "
+       "for a naive quicksort, may trigger a slower worst case. Measurements support an analysis; they cannot "
+       "replace it."),
+    mcq("bench-12", BENCH, "intermediate",
+        "`f(n) = n * log2(n)`. In a doubling experiment from n = 1024 to n = 2048, what ratio f(2n) / f(n) do you "
+        "expect?",
+        ["Exactly 2", "2.2", "4", "11"],
+        1,
+        "f(2048) / f(1024) = (2048 * 11) / (1024 * 10) = 2 * 11 / 10 = 2.2. In general the ratio is "
+        "2(1 + 1/log2 n), a little above 2 and falling towards 2 as n grows, so n log n is easy to mistake for a "
+        "slightly noisy O(n)."),
 ]
