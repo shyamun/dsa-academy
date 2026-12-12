@@ -5,6 +5,7 @@ INTRO = "foundations.complexity.algorithms_intro"
 ASYM = "foundations.complexity.asymptotic_notation"
 TIME = "foundations.complexity.time_complexity"
 SPACE = "foundations.complexity.space_complexity"
+AMORT = "foundations.complexity.amortized_analysis"
 
 QUESTIONS = [
     # ---- What Is an Algorithm? ----
@@ -401,4 +402,122 @@ QUESTIONS = [
           "There are 2^n subsets with n/2 items on average, so the output is Θ(n · 2^n). Excluding the output, "
           "backtracking keeps one current subset and a recursion n deep. Space is always at most proportional to "
           "time, not the other way round, because writing a cell takes a step."),
+    # ---- Amortized Analysis ----
+    mcq("am-01", AMORT, "beginner",
+        "A Python list sometimes copies all its elements during `append`. Why is `append` still called O(1)?",
+        ["The copies are done in a background thread",
+         "Capacity grows by a constant factor, so the copies over n appends total O(n), which is O(1) per append "
+         "amortised",
+         "Python lists are linked lists, so appending never copies",
+         "Copying is free because it is done in C"],
+        1,
+        "Geometric growth makes resizes rare: with doubling, n appends copy fewer than 2n elements in total. Each "
+        "append is O(1) amortised, although a single append that triggers a resize costs O(n)."),
+    tf("am-02", AMORT, "beginner",
+       "Amortised O(1) means that every single operation finishes in constant time.",
+       False,
+       "Amortised bounds limit the total cost of a sequence. An individual operation can still be expensive: an "
+       "append that resizes a list of a million elements copies a million references."),
+    numeric("am-03", AMORT, "beginner",
+            "A dynamic array starts with capacity 1 and doubles when full. How many element copies happen in total "
+            "during 1000 appends?",
+            1023,
+            "Resizes happen when the size reaches 1, 2, 4, ..., 512, copying that many elements each time: "
+            "1 + 2 + ... + 512 = 1023, which is less than 2 * 1000.",
+            tol=0, verify="sum(2**j for j in range(10))"),
+    mcq("am-04", AMORT, "intermediate",
+        "A dynamic array grows by 100 slots each time it is full, instead of doubling. What is the amortised cost of "
+        "an append over n appends?",
+        ["O(1)", "O(log n)", "Θ(n)", "Θ(n^2)"],
+        2,
+        "A resize every 100 appends copies the whole array, so the copies sum to about n^2 / 200: Θ(n^2) in total "
+        "and Θ(n) per append. 10,000 appends copy 495,100 elements, against 16,383 with doubling."),
+    output("am-05", AMORT, "intermediate",
+           "flips, bits = 0, []\n"
+           "for _ in range(8):\n"
+           "    i = 0\n"
+           "    while i < len(bits) and bits[i] == 1:\n"
+           "        bits[i] = 0\n"
+           "        flips += 1\n"
+           "        i += 1\n"
+           "    if i == len(bits):\n"
+           "        bits.append(1)\n"
+           "    else:\n"
+           "        bits[i] = 1\n"
+           "    flips += 1\n"
+           "print(flips)",
+           "15",
+           "Bit 0 flips 8 times, bit 1 four times, bit 2 twice and bit 3 once: 15 = 2 * 8 - 1. The total is always "
+           "2n - popcount(n), under 2 flips per increment, even though one increment (7 -> 8) flips 4 bits."),
+    multi("am-06", AMORT, "intermediate",
+          "Which statements about the accounting method for a doubling array are true? Select all that apply.",
+          ["Charging 3 per append is enough: the bank never goes negative",
+           "Charging 2 per append is enough",
+           "The charge pays for the element's own write and saves for future copies",
+           "The charges must equal the actual costs operation by operation"],
+          [0, 2],
+          "Each append pays 1 for its write and saves 2. When an array of capacity c fills, the c/2 elements added "
+          "since the last resize have saved c coins, enough to copy c elements. A charge of 2 goes into debt at the "
+          "fifth append. Charges only need to cover the total, not each operation."),
+    numeric("am-07", AMORT, "intermediate",
+            "Using the potential Φ = 2·size − capacity for a doubling array, what is the amortised cost of an append "
+            "that resizes an array from capacity 16 (size 16) to capacity 32?",
+            3,
+            "Actual cost: 16 copies + 1 write = 17. Φ changes from 2·16 − 16 = 16 to 2·17 − 32 = 2, a change of −14. "
+            "Amortised cost 17 − 14 = 3, the same as a cheap append (1 + 2).",
+            tol=0, verify="(16 + 1) + (2 * 17 - 32) - (2 * 16 - 16)"),
+    mcq("am-08", AMORT, "intermediate",
+        "How does amortised analysis differ from average-case analysis?",
+        ["They are the same thing",
+         "Amortised analysis bounds the total of every sequence of operations; average-case analysis takes an "
+         "expectation over random inputs",
+         "Amortised analysis only applies to randomised algorithms",
+         "Average-case analysis is always the stronger guarantee"],
+        1,
+        "Amortised bounds are worst-case bounds on sequences: no assumption about the input is needed. Average-case "
+        "bounds can fail badly on unlucky or adversarial inputs, such as an already sorted list for a naive quick "
+        "sort."),
+    tf("am-09", AMORT, "advanced",
+       "A dynamic array that halves its capacity as soon as it is half empty keeps O(1) amortised push and pop.",
+       False,
+       "Alternating push and pop at the boundary resizes on every operation: the push doubles the array and the "
+       "next pop halves it, copying about n elements each time. Halving at a quarter full leaves room on both "
+       "sides and restores O(1) amortised cost."),
+    output("am-10", AMORT, "intermediate",
+           "inbox, outbox, moves = [], [], 0\n"
+           "def pop():\n"
+           "    global moves\n"
+           "    if not outbox:\n"
+           "        while inbox:\n"
+           "            outbox.append(inbox.pop())\n"
+           "            moves += 1\n"
+           "    return outbox.pop()\n"
+           "for x in [1, 2, 3]:\n"
+           "    inbox.append(x)\n"
+           "a = pop()\n"
+           "inbox.append(4)\n"
+           "b, c, d = pop(), pop(), pop()\n"
+           "print(a, b, c, d, moves)",
+           "1 2 3 4 4",
+           "The first pop moves 1, 2, 3 to outbox (3 moves) and returns 1. 4 waits in inbox until outbox is empty, "
+           "then moves (1 more). Each item moves once, so n operations cost O(n): O(1) amortised."),
+    mcq("am-11", AMORT, "advanced",
+        "For the potential method to give a valid upper bound on the total actual cost, what must hold for the "
+        "potential Φ?",
+        ["Φ must be constant",
+         "Φ after the last operation must be at least Φ before the first",
+         "Φ must decrease with every operation",
+         "Φ must equal the number of elements"],
+        1,
+        "The amortised costs sum to the actual total plus Φn − Φ0 (the sum telescopes). If Φn ≥ Φ0, the amortised "
+        "total is an upper bound. Usually Φ0 = 0 and Φ ≥ 0 throughout."),
+    multi("am-12", AMORT, "advanced",
+          "Which of these operations are O(1) amortised but not O(1) in the worst case? Select all that apply.",
+          ["`list.append(x)`", "`list.pop()` from the end, ignoring any shrinking",
+           "Adding a new key to a `dict`", "`collections.deque.appendleft(x)`",
+           "Popping from a queue built from two stacks"],
+          [0, 2, 4],
+          "Appends and dict insertions occasionally resize and copy everything; a two-stack queue occasionally moves "
+          "a whole stack. `list.pop()` from the end never needs to copy, and `deque.appendleft` is worst-case O(1) "
+          "because a deque is a linked list of fixed-size blocks."),
 ]

@@ -21,22 +21,22 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Status | Topics | Share |
 |---|---|---|
 | Verified | 0 | 0.0 % |
-| Tested | 4 | 4.2 % |
+| Tested | 5 | 5.2 % |
 | Implemented | 0 | 0.0 % |
 | In Progress | 0 | 0.0 % |
-| Not Started | 92 | 95.8 % |
+| Not Started | 91 | 94.8 % |
 
-* Authored lessons: 4 / 96
-* Topics with ≥ 10 quiz questions: 4 / 96 (total questions: 48)
+* Authored lessons: 5 / 96
+* Topics with ≥ 10 quiz questions: 5 / 96 (total questions: 60)
 * Topics with an interactive visualisation: 0
-* Topics with auto-checked Python exercises: 4
-* Topics with interview questions: 7
+* Topics with auto-checked Python exercises: 5
+* Topics with interview questions: 10
 
 ## By domain
 
 | Domain | Topics | Lessons | In progress | Not started | Viz | Exercises | Quiz ≥ 10 |
 |---|---|---|---|---|---|---|---|
-| Foundations | 17 | 4 | 0 | 13 | 0 | 4 | 4 |
+| Foundations | 17 | 5 | 0 | 12 | 0 | 5 | 5 |
 | Linear Data Structures | 17 | 0 | 0 | 17 | 0 | 0 | 0 |
 | Searching and Sorting | 11 | 0 | 0 | 11 | 0 | 0 | 0 |
 | Trees | 10 | 0 | 0 | 10 | 0 | 0 | 0 |
@@ -57,7 +57,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Big-O, Big-Ω and Big-Θ | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | Analysing Running Time | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | Space Complexity | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
-| Amortized Analysis | Not Started | — | — | — | — | — | — | 0 |
+| Amortized Analysis | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | Recurrences and the Master Theorem | Not Started | — | — | — | — | — | — | 0 |
 
 #### Python for DSA
@@ -92,7 +92,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 
 | Topic | Status | Content | Math | Code | Viz | Exercises | Tests | Quiz Qs |
 |---|---|---|---|---|---|---|---|---|
-| Arrays and Dynamic Arrays | Not Started | — | — | — | — | — | — | 0 |
+| Arrays and Dynamic Arrays | Not Started | ◐ | — | — | — | — | — | 0 |
 | Strings | Not Started | — | — | — | — | — | — | 0 |
 | Two Pointers | Not Started | — | — | — | — | — | — | 0 |
 | Sliding Window | Not Started | — | — | — | — | — | — | 0 |
@@ -121,7 +121,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Topic | Status | Content | Math | Code | Viz | Exercises | Tests | Quiz Qs |
 |---|---|---|---|---|---|---|---|---|
 | Stacks | Not Started | — | — | — | — | — | — | 0 |
-| Queues and Deques | Not Started | — | — | — | — | — | — | 0 |
+| Queues and Deques | Not Started | ◐ | — | — | — | — | — | 0 |
 | Monotonic Stacks | Not Started | — | — | — | — | — | — | 0 |
 | Monotonic Queues | Not Started | — | — | — | — | — | — | 0 |
 

@@ -6,6 +6,7 @@ INTRO = "foundations.complexity.algorithms_intro"
 ASYM = "foundations.complexity.asymptotic_notation"
 TIME = "foundations.complexity.time_complexity"
 SPACE = "foundations.complexity.space_complexity"
+AMORT = "foundations.complexity.amortized_analysis"
 
 QUESTIONS = [
     C("algorithm_correctness", "conceptual", "beginner",
@@ -219,4 +220,67 @@ time.
       followups=["Can you do it with one row instead of two?",
                  "Which DPs cannot be reduced this way?"],
       practice={"python": "dsa.space.min_path_two_rows"}),
+    C("append_amortised", "conceptual", "intermediate",
+      "Explain why appending to a dynamic array is O(1) amortised. What would change if the array grew by a fixed "
+      "number of slots instead?",
+      """
+A dynamic array keeps a **capacity** larger than its **size**. Most appends write into a free slot: cost 1. When the
+array is full, it allocates a bigger block and copies every element: cost proportional to the size.
+
+**Aggregate argument (doubling).** Resizes happen at sizes 1, 2, 4, ..., so n appends copy 1 + 2 + 4 + ... + 2^(k-1)
+= 2^k − 1 < 2n elements. Total cost < 3n, so **O(1) amortised** per append. For 10,000 appends that is 16,383 copies.
+
+**Accounting argument.** Charge each append 3: 1 pays for the write and 2 are saved. When a block of capacity c fills,
+the c/2 newest elements have saved c coins, exactly enough to copy all c elements.
+
+**Fixed growth.** Growing by d slots means a resize every d appends, each copying everything: about n^2 / (2d) copies,
+so **Θ(n) amortised**. With d = 100 and n = 10,000 that is 495,100 copies, about 30 times more than doubling, and the
+gap grows with n.
+
+Any growth **factor** above 1 works (CPython uses about 1.125, others 1.5 or 2). A smaller factor wastes less memory
+but copies more often. Amortised O(1) is still not worst-case O(1): one append can take O(n).
+""",
+      topics=[AMORT, "linear_structures.arrays_strings.arrays"],
+      followups=["How should the array shrink when elements are removed?",
+                 "What would you do in a real-time system that cannot tolerate one slow append?"],
+      practice={"python": "dsa.amort.resize_copies"}),
+    C("two_stack_queue", "coding", "intermediate",
+      "Implement a queue using two stacks and analyse its operations.",
+      """
+Keep an `inbox` stack for pushes and an `outbox` stack for pops.
+
+```python
+class MyQueue:
+    def __init__(self):
+        self.inbox, self.outbox = [], []
+    def push(self, x):
+        self.inbox.append(x)
+    def _refill(self):
+        if not self.outbox:                 # only when empty
+            while self.inbox:
+                self.outbox.append(self.inbox.pop())
+    def pop(self):
+        self._refill()
+        return self.outbox.pop()
+    def peek(self):
+        self._refill()
+        return self.outbox[-1]
+    def empty(self):
+        return not self.inbox and not self.outbox
+```
+
+Moving the inbox onto the outbox reverses it, so the oldest item ends up on top.
+
+**Costs.** `push`: O(1). `pop`/`peek`: O(n) in the worst case (one refill moves everything), but **O(1) amortised**:
+each item is pushed once, moved at most once and popped once, so n operations do O(n) work. A potential argument:
+Φ = 2·|inbox| makes push cost 3 and a pop that moves m items cost at most 1.
+
+The key detail is refilling **only when the outbox is empty**. Moving items back after each pop breaks the
+amortisation and makes pops Θ(n) each. In Python itself you would just use `collections.deque`, which is worst-case
+O(1) at both ends.
+""",
+      topics=[AMORT, "linear_structures.stacks_queues.queues"],
+      followups=["Can you implement a stack with two queues? What does it cost?",
+                 "How would you make every operation worst-case O(1)?"],
+      practice={"python": "dsa.amort.two_stack_queue"}),
 ]

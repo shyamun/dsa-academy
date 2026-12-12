@@ -329,6 +329,133 @@ CHALLENGES: list[dict] = [
                    "updated to the cell on the left. Time stays Θ(rows × cols); auxiliary space drops to Θ(cols). "
                    "Do not overwrite `grid` itself to save memory unless the caller allows it: that changes the "
                    "input."),
+    # ---- foundations.complexity.amortized_analysis ----
+    ch("dsa.amort.resize_copies", "foundations.complexity.amortized_analysis", "Copies made by a growing array",
+       "beginner",
+       "A dynamic array starts with capacity `start`. Appending to a full array (size == capacity) allocates "
+       "`capacity * factor` slots and copies every existing element before writing the new one. Return the total "
+       "number of elements copied during `n` appends to an empty array.\n\n"
+       "`start` and `factor` are positive integers with `factor >= 2`. The tests include `n = 10**15`, so do not "
+       "simulate the appends one by one.",
+       "def resize_copies(n, start=1, factor=2):\n    pass",
+       "def resize_copies(n, start=1, factor=2):\n"
+       "    total = 0\n"
+       "    capacity = start\n"
+       "    while capacity < n:          # a resize happens when appending item capacity + 1\n"
+       "        total += capacity        # every element is copied\n"
+       "        capacity *= factor\n"
+       "    return total",
+       tests=[("resize_copies(0)", 0), ("resize_copies(1)", 0), ("resize_copies(2)", 1), ("resize_copies(17)", 31),
+              ("resize_copies(16)", 15), ("resize_copies(1000)", 1023), ("resize_copies(10000)", 16383),
+              ("resize_copies(100, start=8)", 120), ("resize_copies(100, factor=3)", 121),
+              ("resize_copies(10, start=10)", 0), ("resize_copies(11, start=10)", 10),
+              ("resize_copies(10**15)", 1125899906842623)],
+       hints=["With start 1 and factor 2, the resizes copy 1, 2, 4, 8, ... elements. Which of those happen for n "
+              "appends?",
+              "A resize from capacity c happens only if there is an append number c + 1, that is, if c < n.",
+              "Loop over the capacities, not over the appends: there are only about log n of them."],
+       explanation="The copies are start + start·f + start·f^2 + ... over every capacity below n: a geometric sum "
+                   "that is less than n · f / (f - 1), so at most 2n for doubling. That is why each append costs O(1) "
+                   "amortised. The function itself runs in Θ(log n) steps."),
+    ch("dsa.amort.counter_flips", "foundations.complexity.amortized_analysis", "Total flips of a binary counter",
+       "intermediate",
+       "A binary counter starts at 0 and is incremented `n` times. Each increment flips every trailing 1 to 0 and "
+       "then one 0 to 1 (for example 0111 -> 1000 flips 4 bits). Return the total number of bit flips over all `n` "
+       "increments. The tests include `n = 10**18`.",
+       "def counter_flips(n):\n    pass",
+       "def counter_flips(n):\n"
+       "    # Bit j changes once every 2**j increments: floor(n / 2**j) times in total.\n"
+       "    total = 0\n"
+       "    while n > 0:\n"
+       "        total += n\n"
+       "        n //= 2\n"
+       "    return total",
+       tests=[("counter_flips(0)", 0), ("counter_flips(1)", 1), ("counter_flips(2)", 3), ("counter_flips(3)", 4),
+              ("counter_flips(4)", 7), ("counter_flips(16)", 31), ("counter_flips(1000)", 1994),
+              ("counter_flips(1024)", 2047), ("counter_flips(10**18)", 1999999999999999976),
+              ("counter_flips(2**60 - 1)", 2**61 - 62)],
+       hints=["Simulate small cases first: 1 increment flips 1 bit, 2 increments flip 1 + 2 = 3, 4 flip 7.",
+              "How often does the lowest bit change? Every increment. The next bit? Every second increment.",
+              "Sum floor(n / 2**j) over j, or use the closed form 2n minus the number of 1 bits in n."],
+       explanation="The lowest bit flips n times, the next floor(n/2) times, and so on, so the total is "
+                   "n + n/2 + n/4 + ... < 2n. Exactly, it is 2n - popcount(n), where popcount counts the 1 bits. One "
+                   "increment can flip about log2 n bits, but the amortised cost per increment is under 2."),
+    ch("dsa.amort.two_stack_queue", "foundations.complexity.amortized_analysis", "Queue from two stacks",
+       "intermediate",
+       "Implement a first-in, first-out queue class `MyQueue` using only Python lists as stacks (`append` and "
+       "`pop()` from the end, `len`, and reading the last item). It needs `push(x)`, `pop()` (remove and return the "
+       "oldest item), `peek()` (return it without removing) and `empty()`. `pop` and `peek` are only called on a "
+       "non-empty queue.\n\n"
+       "Every operation must be O(1) amortised: one test runs 300,000 operations.",
+       "class MyQueue:\n"
+       "    def __init__(self):\n"
+       "        pass\n"
+       "\n"
+       "    def push(self, x):\n"
+       "        pass\n"
+       "\n"
+       "    def pop(self):\n"
+       "        pass\n"
+       "\n"
+       "    def peek(self):\n"
+       "        pass\n"
+       "\n"
+       "    def empty(self):\n"
+       "        pass",
+       "class MyQueue:\n"
+       "    def __init__(self):\n"
+       "        self.inbox = []      # newest item on top\n"
+       "        self.outbox = []     # oldest item on top\n"
+       "\n"
+       "    def push(self, x):\n"
+       "        self.inbox.append(x)\n"
+       "\n"
+       "    def _refill(self):\n"
+       "        if not self.outbox:  # move only when outbox is empty, so each item moves once\n"
+       "            while self.inbox:\n"
+       "                self.outbox.append(self.inbox.pop())\n"
+       "\n"
+       "    def pop(self):\n"
+       "        self._refill()\n"
+       "        return self.outbox.pop()\n"
+       "\n"
+       "    def peek(self):\n"
+       "        self._refill()\n"
+       "        return self.outbox[-1]\n"
+       "\n"
+       "    def empty(self):\n"
+       "        return not self.inbox and not self.outbox",
+       tests=[("run([('push', 1), ('push', 2), ('peek',), ('pop',), ('empty',)])", [None, None, 1, 1, False]),
+              ("run([('empty',)])", [True]),
+              ("run([('push', 1), ('pop',), ('empty',)])", [None, 1, True]),
+              ("run([('push', 1), ('push', 2), ('pop',), ('push', 3), ('pop',), ('pop',), ('empty',)])",
+               [None, None, 1, None, 2, 3, True]),
+              ("run([('push', 'a'), ('push', 'b'), ('push', 'c'), ('pop',), ('push', 'd'), ('peek',), ('pop',), "
+               "('pop',), ('pop',)])", [None, None, None, 'a', None, 'b', 'b', 'c', 'd']),
+              ("big_mixed(300000)", 29999800000)],
+       setup="def run(ops):\n"
+             "    q = MyQueue()\n"
+             "    return [getattr(q, op[0])(*op[1:]) for op in ops]\n"
+             "def big_mixed(n):\n"
+             "    q, total = MyQueue(), 0\n"
+             "    for i in range(n):\n"
+             "        if i % 3 == 2:\n"
+             "            total += q.peek()\n"
+             "            q.pop()\n"
+             "        else:\n"
+             "            q.push(i)\n"
+             "    while not q.empty():\n"
+             "        total += q.pop()\n"
+             "    return total",
+       hints=["Push onto one list. To get the oldest item you need the other end of that list, which a stack cannot "
+              "reach cheaply.",
+              "Moving every item from one stack to another reverses their order, so the oldest item ends up on top.",
+              "Only move items when the second stack is empty. If you move them back after every pop, each pop costs "
+              "O(n)."],
+       explanation="Each item is pushed onto inbox once, moved to outbox at most once and popped once, so n "
+                   "operations cost O(n) in total: O(1) amortised each, although one pop can move many items. "
+                   "Moving items back to inbox after each pop, or using `list.pop(0)`, makes the 300,000-operation "
+                   "test quadratic."),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}
