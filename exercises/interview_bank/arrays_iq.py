@@ -129,3 +129,65 @@ indexed by `ord(ch) - ord("a")` makes the memory O(1).
                  "What changes if the string can contain any Unicode character?"],
       practice={"python": "dsa.str.first_unique"}),
 ]
+
+TP = "linear_structures.arrays_strings.two_pointers"
+
+QUESTIONS += [
+    A("container_water", "coding", "intermediate",
+      "Given the heights of vertical lines, find two lines that together with the ground hold the most water. "
+      "Explain why your method cannot miss the best pair.",
+      """
+**Water between lines i < j:** `(j - i) * min(h[i], h[j])`.
+
+```python
+def max_water(h):
+    lo, hi, best = 0, len(h) - 1, 0
+    while lo < hi:
+        best = max(best, (hi - lo) * min(h[lo], h[hi]))
+        if h[lo] < h[hi]:
+            lo += 1
+        else:
+            hi -= 1
+    return best
+```
+
+**Why it is correct:** start with the widest pair. Say `h[lo] <= h[hi]`. Every container that still uses `lo`
+pairs it with some `j` between `lo` and `hi`: it is narrower, and its height is at most `h[lo]`. So none of them
+beats the container just measured, and `lo` can be discarded. Each step discards one line, so every line is either
+measured against its best possible partner or proven useless.
+
+**Cost:** O(n) time, O(1) memory, against O(n^2) for trying every pair.
+
+**Typical mistakes:** moving the taller line (the width shrinks while the shorter line still caps the height), and
+using `j - i + 1` as the width.
+""",
+      topics=[TP],
+      followups=["What should happen when the two heights are equal?",
+                 "How is this different from the trapping rain water problem?"],
+      practice={"python": "dsa.tp.max_water"}),
+    A("two_pointer_patterns", "comparison", "beginner",
+      "When does the two-pointer technique apply, and how do you choose between pointers at opposite ends, pointers "
+      "moving in the same direction, and one pointer per list?",
+      """
+Two pointers replace a nested loop when **each move can rule out a whole set of candidates**. Name what the move
+rules out before trusting it.
+
+- **Opposite ends** (`lo` at the start, `hi` at the end, moving inwards): for pair problems on **sorted** data or
+  with a monotone rule. Pair sum: a sum that is too small rules out `a[lo]` for every partner. Container: the
+  shorter line is ruled out. Palindromes: compare mirrored characters.
+- **Same direction** (a fast `read` index and a slow `write` index): for filtering, deduplicating or partitioning
+  **in place**. `write` marks the end of the answer built so far, and `read` never falls behind it, so nothing
+  unread is overwritten. O(1) extra memory.
+- **One pointer per sequence**: for **two sorted inputs**. Merging, intersecting or checking a subsequence walks
+  each list once, O(m + n).
+
+**When it does not apply:** unsorted data for a pair sum (use a hash map, or sort first and accept O(n log n)), or
+any problem where you cannot argue that a move discards only non-answers.
+
+**Related:** the sliding window is the same-direction shape where the elements between the pointers form a window
+whose sum or contents you maintain.
+""",
+      topics=[TP, "linear_structures.arrays_strings.sliding_window"],
+      followups=["How would you find a pair with a given sum in an unsorted array?",
+                 "Why does three sum become O(n^2) and not O(n)?"]),
+]

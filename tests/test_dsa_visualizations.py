@@ -66,3 +66,38 @@ def test_recursion_traces_count_calls_exactly():
     for i, nd in enumerate(t.nodes):                               # children sit one level below their parent
         if nd["parent"] is not None:
             assert layout[i][1] == layout[nd["parent"]][1] + 1
+
+
+def test_two_pointer_traces_match_brute_force():
+    from visualizations.two_pointers import (MODES, dedup_trace, fixed_window_trace, longest_unique_trace,
+                                             make_input, pair_sum_trace)
+    for n in range(4, 21):
+        for seed in range(1, 10):
+            a = make_input("pair_sum", n, seed)
+            assert a == sorted(set(a))
+            for target in range(2, 4 * n * 2 + 2):
+                trace = pair_sum_trace(a, target)
+                exists = any(a[i] + a[j] == target for i in range(len(a)) for j in range(i + 1, len(a)))
+                assert (trace[-1]["move"] == "found") == exists
+                if exists:
+                    assert a[trace[-1]["lo"]] + a[trace[-1]["hi"]] == target
+                assert len(trace) <= len(a)                      # each step moves one pointer inwards
+            d = make_input("dedup", n, seed)
+            trace = dedup_trace(d)
+            k = trace[-1]["write"]
+            assert trace[-1]["arr"][:k] == sorted(set(d)) and len(trace) == len(d)
+            w = make_input("fixed_window", n, seed)
+            for k in range(1, n + 1):
+                trace = fixed_window_trace(w, k)
+                sums = [sum(w[i:i + k]) for i in range(n - k + 1)]
+                assert [t["sum"] for t in trace] == sums
+                assert trace[-1]["best"] == max(sums) and sums[trace[-1]["best_left"]] == max(sums)
+            u = make_input("longest_unique", n, seed)
+            trace = longest_unique_trace(u)
+            brute = max(j - i for i in range(n) for j in range(i + 1, n + 1) if len(set(u[i:j])) == j - i)
+            assert trace[-1]["best"] == brute
+            bl = trace[-1]["best_left"]
+            assert len(set(u[bl:bl + brute])) == brute
+            assert all(t["left"] <= t["right"] for t in trace)
+            assert [t["left"] for t in trace] == sorted(t["left"] for t in trace)   # left never moves back
+    assert set(MODES) == {"pair_sum", "dedup", "fixed_window", "longest_unique"}

@@ -3,6 +3,7 @@ from exercises.question_bank import mcq, multi, numeric, output, tf
 
 ARR = "linear_structures.arrays_strings.arrays"
 STR = "linear_structures.arrays_strings.strings"
+TP = "linear_structures.arrays_strings.two_pointers"
 
 QUESTIONS = [
     # ---- Arrays and Dynamic Arrays ----
@@ -204,4 +205,139 @@ QUESTIONS = [
         2,
         "Each call makes the slice `s[1:-1]`, which copies about n - 2 characters, then n - 4, and so on: about "
         "n^2 / 4 copies in all. Passing two indices instead of slicing makes it O(n)."),
+
+    # ---- Two Pointers ----
+    mcq("tp-01", TP, "beginner",
+        "In a sorted list, `a[lo] + a[hi]` is smaller than the target. Why is it safe to move `lo` right?",
+        ["Because a[lo] has already been compared with every other value",
+         "Because a[hi] is the largest value left, so a[lo] is too small for every partner",
+         "Because the list has no repeated values",
+         "Because the answer is always nearer the middle"],
+        1,
+        "Every partner of a[lo] in the range is at most a[hi], so every sum with a[lo] is at most the current sum, "
+        "which is already too small. a[lo] is in no pair."),
+    output("tp-02", TP, "beginner",
+           "a = [1, 2, 4, 7, 11, 15]\n"
+           "lo, hi, steps = 0, len(a) - 1, 0\n"
+           "while lo < hi:\n"
+           "    steps += 1\n"
+           "    s = a[lo] + a[hi]\n"
+           "    if s == 15:\n"
+           "        break\n"
+           "    if s < 15:\n"
+           "        lo += 1\n"
+           "    else:\n"
+           "        hi -= 1\n"
+           "print(lo, hi, steps)",
+           "2 4 4",
+           "1 + 15 = 16 is too big (hi to 4), 1 + 11 = 12 too small (lo to 1), 2 + 11 = 13 too small (lo to 2), "
+           "4 + 11 = 15 found on step 4."),
+    numeric("tp-03", TP, "beginner",
+            "A nested loop checks every pair of a 2000-element list. How many pairs does it check when no pair works?",
+            1999000,
+            "n(n - 1)/2 = 2000 * 1999 / 2 = 1999000. The two-pointer scan on sorted data needs at most 1999 steps.",
+            verify="n = 2000\nprint(n * (n - 1) // 2)"),
+    output("tp-04", TP, "beginner",
+           "a = [3, 3, 3, 5, 8, 8, 9]\n"
+           "write = 1\n"
+           "for read in range(1, len(a)):\n"
+           "    if a[read] != a[write - 1]:\n"
+           "        a[write] = a[read]\n"
+           "        write += 1\n"
+           "print(write, a[:write])",
+           "4 [3, 5, 8, 9]",
+           "write marks the end of the distinct prefix. The values 5, 8 and 9 are copied forward; the repeats are "
+           "skipped."),
+    tf("tp-05", TP, "intermediate",
+       "In the container-with-most-water problem, moving the pointer at the taller line can never find a better "
+       "container than the one just measured, among the containers that keep the shorter line.",
+       True,
+       "Containers that keep the shorter line are narrower and no taller than the one measured, so they hold less. "
+       "That is why the shorter line is the one to drop; moving the taller line would discard the only side that "
+       "might improve."),
+    mcq("tp-06", TP, "intermediate",
+        "A pair-sum loop on a sorted list uses `while lo <= hi`. What goes wrong?",
+        ["It can miss pairs at the ends", "It can return a value paired with itself, such as (2, 2)",
+         "It never stops", "Nothing; it is the same as lo < hi"],
+        1,
+        "When lo equals hi both pointers name the same element, so a target equal to twice that value returns "
+        "(lo, lo). A pair needs two different indices: loop while lo < hi."),
+    output("tp-07", TP, "intermediate",
+           "def move_zeros(a):\n"
+           "    write = 0\n"
+           "    for read in range(len(a)):\n"
+           "        if a[read] != 0:\n"
+           "            a[write], a[read] = a[read], a[write]\n"
+           "            write += 1\n"
+           "    return a\n"
+           "\n"
+           "print(move_zeros([0, 4, 0, 0, 2, 7]))",
+           "[4, 2, 7, 0, 0, 0]",
+           "Each non-zero value is swapped to the write position, so the non-zeros keep their order and the zeros "
+           "end up at the back."),
+    mcq("tp-08", TP, "intermediate",
+        "What is the running time of the sort-then-two-pointers solution to three sum on n values?",
+        ["O(n log n)", "O(n^2)", "O(n^2 log n)", "O(n^3)"],
+        1,
+        "Sorting is O(n log n). Each of the n first values runs a pair scan of at most n steps, which is O(n^2) and "
+        "dominates the sort."),
+    output("tp-09", TP, "intermediate",
+           "def is_pal(s):\n"
+           "    lo, hi = 0, len(s) - 1\n"
+           "    while lo < hi:\n"
+           "        if not s[lo].isalnum():\n"
+           "            lo += 1\n"
+           "        elif not s[hi].isalnum():\n"
+           "            hi -= 1\n"
+           "        elif s[lo].lower() != s[hi].lower():\n"
+           "            return False\n"
+           "        else:\n"
+           "            lo, hi = lo + 1, hi - 1\n"
+           "    return True\n"
+           "\n"
+           "print(is_pal(\"No 'x' in Nixon\"), is_pal(\"ab, ca\"))",
+           "True False",
+           "Spaces and quotes are skipped and case is ignored, so \"No 'x' in Nixon\" reads noxinnixon both ways. In "
+           "\"ab, ca\" the second letter b does not match the second-last letter c."),
+    multi("tp-10", TP, "advanced",
+          "Which changes to the three-sum loop produce wrong results? Choose all that apply.",
+          ["Skipping `a[i]` when it equals `a[i + 1]` instead of `a[i - 1]`",
+           "Skipping `a[i]` when it equals `a[i - 1]`, for i > 0",
+           "Stopping the pair scan after the first match for each `a[i]`",
+           "Not skipping repeated values at all"],
+          [0, 2, 3],
+          "Comparing with the next value skips the first copy and loses triplets like [-1, -1, 2]. Stopping at the "
+          "first match misses other pairs for the same first value. Not skipping repeats lists triplets twice. "
+          "Comparing with the previous value is the correct skip."),
+    output("tp-11", TP, "advanced",
+           "a = [2, 0, 1, 2, 0]\n"
+           "low = mid = 0\n"
+           "high = len(a) - 1\n"
+           "swaps = 0\n"
+           "while mid <= high:\n"
+           "    if a[mid] == 0:\n"
+           "        a[low], a[mid] = a[mid], a[low]\n"
+           "        low += 1\n"
+           "        mid += 1\n"
+           "        swaps += 1\n"
+           "    elif a[mid] == 1:\n"
+           "        mid += 1\n"
+           "    else:\n"
+           "        a[mid], a[high] = a[high], a[mid]\n"
+           "        high -= 1\n"
+           "        swaps += 1\n"
+           "print(a, swaps)",
+           "[0, 0, 1, 2, 2] 4",
+           "Each 2 at mid is swapped to high and each 0 to low, four swaps in all; a 1 just advances mid. mid does "
+           "not advance after a swap with high, because the value that arrives has not been checked."),
+    mcq("tp-12", TP, "beginner",
+        "You need any pair with a given sum from an *unsorted* list, and you must report their original positions. "
+        "Which approach is O(n) on average?",
+        ["Two pointers from both ends of the list as it is",
+         "A dictionary from value to index, checking target - x for each x",
+         "Sort the list, then two pointers",
+         "Binary search for each value"],
+        1,
+        "Two pointers need sorted data, and sorting costs O(n log n) and loses positions unless you carry them. A "
+        "dictionary of seen values finds the complement in O(1) on average per element."),
 ]

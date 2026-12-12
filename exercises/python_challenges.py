@@ -4104,6 +4104,377 @@ CHALLENGES: list[dict] = [
                "        if (i == 0 or s[i - 1] != ch) and (i == len(s) - 1 or s[i + 1] != ch):\n"
                "            return i\n"
                "    return -1")]),
+    # ---- Two Pointers ----
+    ch("dsa.tp.pair_sum_sorted", "linear_structures.arrays_strings.two_pointers", "Pair sum in a sorted list", "beginner",
+       "`nums` is sorted in increasing order with no repeated values. Return a tuple `(i, j)` with `i < j` "
+       "and `nums[i] + nums[j] == target`, or `None` if there is no such pair. If several pairs work, "
+       "return the one with the smallest `i`.\n\n"
+       "For `nums = [1, 3, 4, 6, 9]` and `target = 10`, the answer is `(0, 4)` (1 + 9; 4 + 6 also works, "
+       "but its `i` is larger).\n\n"
+       "One test counts the values your code reads from `nums` and allows at most 3 per value.",
+       "def pair_sum_sorted(nums, target):\n"
+       "    pass",
+       "def pair_sum_sorted(nums, target):\n"
+       "    lo, hi = 0, len(nums) - 1\n"
+       "    while lo < hi:\n"
+       "        s = nums[lo] + nums[hi]\n"
+       "        if s == target:\n"
+       "            return (lo, hi)\n"
+       "        if s < target:\n"
+       "            lo += 1        # nums[hi] is the largest value left, so nums[lo] is in no pair\n"
+       "        else:\n"
+       "            hi -= 1        # nums[lo] is the smallest value left, so nums[hi] is in no pair\n"
+       "    return None",
+       tests=[("pair_sum_sorted([1, 3, 4, 6, 9], 10)", (0, 4)),
+              ("pair_sum_sorted([2, 7, 11, 15], 9)", (0, 1)),
+              ("pair_sum_sorted([1, 2, 3], 7)", None),
+              ("pair_sum_sorted([], 1)", None),
+              ("pair_sum_sorted([5], 10)", None),
+              ("pair_sum_sorted([1, 3, 5], 6)", (0, 2)),
+              ("pair_sum_sorted([-5, -2, 0, 3, 8], 1)", (1, 3)),
+              ("pair_sum_sorted([1, 2], 3)", (0, 1)),
+              ("pair_sum_sorted([1, 3, 5], 10)", None),
+              ("few_reads(3000)", True),
+              ("pair_sum_sorted(list(range(0, 600000, 2)), 599996)", (0, 299998))],
+       setup="class _Watched(list):\n"
+             '    """A list that counts the values your code reads, so a test can check how much work it did."""\n'
+             "    reads = 0\n"
+             "    def __getitem__(self, i):\n"
+             "        _Watched.reads += 1 if isinstance(i, int) else len(range(*i.indices(len(self))))\n"
+             "        return list.__getitem__(self, i)\n"
+             "    def __iter__(self):\n"
+             "        for i in range(len(self)):\n"
+             "            yield self[i]\n"
+             "    def __contains__(self, x):\n"
+             "        _Watched.reads += len(self)\n"
+             "        return list.__contains__(self, x)\n"
+             "    def index(self, *args):\n"
+             "        _Watched.reads += len(self)\n"
+             "        return list.index(self, *args)\n"
+             "    def count(self, x):\n"
+             "        _Watched.reads += len(self)\n"
+             "        return list.count(self, x)\n"
+             "\n"
+             "def few_reads(n):\n"
+             "    nums = list(range(0, 3 * n, 3))                # no pair sums to 1, so every pointer move happens\n"
+             "    _Watched.reads = 0\n"
+             "    none = pair_sum_sorted(_Watched(nums), 1) is None\n"
+             "    reads_none = _Watched.reads\n"
+             "    _Watched.reads = 0\n"
+             "    found = pair_sum_sorted(_Watched(nums), nums[-1] + nums[-2]) == (n - 2, n - 1)\n"
+             "    return none and found and reads_none <= 3 * n and _Watched.reads <= 3 * n",
+       hints=["Checking every pair is n(n-1)/2 sums. In a sorted list, what does a sum that is too small "
+              "tell you?",
+              "Start with one index at each end. If the sum is too small, which index can never be part of "
+              "a pair?",
+              "Stop when the indices meet: a value cannot be paired with itself."],
+       explanation="With `lo` at the smallest and `hi` at the largest value left, a sum below the target "
+                   "means `nums[lo]` is too small even with the largest partner, so no pair uses it: move "
+                   "`lo` right. A sum above the target rules out `nums[hi]` the same way. Each step "
+                   "discards one value, so the loop runs at most n - 1 times: O(n) time, O(1) memory. "
+                   "Because `lo` only moves past values that are in no pair, the first pair found has the "
+                   "smallest `i`.",
+       wrong=[("checks every pair, O(n^2)",
+               "def pair_sum_sorted(nums, target):\n"
+               "    for i in range(len(nums)):\n"
+               "        for j in range(i + 1, len(nums)):\n"
+               "            if nums[i] + nums[j] == target:\n"
+               "                return (i, j)\n"
+               "    return None"),
+              ("binary searches for each partner, O(n log n)",
+               "from bisect import bisect_left\n"
+               "\n"
+               "def pair_sum_sorted(nums, target):\n"
+               "    for i in range(len(nums)):\n"
+               "        j = bisect_left(nums, target - nums[i], i + 1)\n"
+               "        if j < len(nums) and nums[j] == target - nums[i]:\n"
+               "            return (i, j)\n"
+               "    return None"),
+              ("lets the pointers meet, pairing a value with itself",
+               "def pair_sum_sorted(nums, target):\n"
+               "    lo, hi = 0, len(nums) - 1\n"
+               "    while lo <= hi:\n"
+               "        s = nums[lo] + nums[hi]\n"
+               "        if s == target:\n"
+               "            return (lo, hi)\n"
+               "        if s < target:\n"
+               "            lo += 1\n"
+               "        else:\n"
+               "            hi -= 1\n"
+               "    return None"),
+              ("moves both pointers after every miss",
+               "def pair_sum_sorted(nums, target):\n"
+               "    lo, hi = 0, len(nums) - 1\n"
+               "    while lo < hi:\n"
+               "        if nums[lo] + nums[hi] == target:\n"
+               "            return (lo, hi)\n"
+               "        lo += 1\n"
+               "        hi -= 1\n"
+               "    return None")]),
+    ch("dsa.tp.max_water", "linear_structures.arrays_strings.two_pointers", "Container with the most water", "intermediate",
+       "`heights[i]` is the height of a vertical line at position `i`. Two lines and the ground form a "
+       "container that holds `(j - i) * min(heights[i], heights[j])` units of water. Return the most water "
+       "any two lines can hold, or 0 if there are fewer than two lines.\n\n"
+       "For `[1, 8, 6, 2, 5, 4, 8, 3, 7]` the answer is 49: the lines at 1 and 8 have heights 8 and 7 and "
+       "are 7 apart.\n\n"
+       "One test counts the heights your code reads and allows at most 3 per line.",
+       "def max_water(heights):\n"
+       "    pass",
+       "def max_water(heights):\n"
+       "    lo, hi, best = 0, len(heights) - 1, 0\n"
+       "    while lo < hi:\n"
+       "        a, b = heights[lo], heights[hi]\n"
+       "        best = max(best, (hi - lo) * min(a, b))\n"
+       "        if a < b:\n"
+       "            lo += 1        # the shorter line limits every container it is in, and they only get narrower\n"
+       "        else:\n"
+       "            hi -= 1\n"
+       "    return best",
+       tests=[("max_water([1, 8, 6, 2, 5, 4, 8, 3, 7])", 49),
+              ("max_water([1, 1])", 1),
+              ("max_water([4, 3, 2, 1, 4])", 16),
+              ("max_water([1, 2, 1])", 2),
+              ("max_water([5])", 0),
+              ("max_water([])", 0),
+              ("max_water([2, 3, 10, 5, 7, 8, 9])", 36),
+              ("max_water([1, 2, 4, 3])", 4),
+              ("max_water([0, 0, 0])", 0),
+              ("few_reads(3000)", True),
+              ("max_water(peaks(300000))", 53232858)],
+       setup="class _Watched(list):\n"
+             '    """A list that counts the values your code reads, so a test can check how much work it did."""\n'
+             "    reads = 0\n"
+             "    def __getitem__(self, i):\n"
+             "        _Watched.reads += 1 if isinstance(i, int) else len(range(*i.indices(len(self))))\n"
+             "        return list.__getitem__(self, i)\n"
+             "    def __iter__(self):\n"
+             "        for i in range(len(self)):\n"
+             "            yield self[i]\n"
+             "    def __contains__(self, x):\n"
+             "        _Watched.reads += len(self)\n"
+             "        return list.__contains__(self, x)\n"
+             "    def index(self, *args):\n"
+             "        _Watched.reads += len(self)\n"
+             "        return list.index(self, *args)\n"
+             "    def count(self, x):\n"
+             "        _Watched.reads += len(self)\n"
+             "        return list.count(self, x)\n"
+             "\n"
+             "def peaks(n):\n"
+             '    """Heights that rise and fall unevenly, with the best pair far from the ends."""\n'
+             "    return [(i * 37) % 101 + (i % 7) * 13 for i in range(n)]\n"
+             "def few_reads(n):\n"
+             "    h = peaks(n)\n"
+             "    best = 0\n"
+             "    lo, hi = 0, n - 1\n"
+             "    while lo < hi:                                 # the expected answer, computed by the same method\n"
+             "        best = max(best, (hi - lo) * min(h[lo], h[hi]))\n"
+             "        if h[lo] < h[hi]:\n"
+             "            lo += 1\n"
+             "        else:\n"
+             "            hi -= 1\n"
+             "    _Watched.reads = 0\n"
+             "    got = max_water(_Watched(h))\n"
+             "    return got == best and _Watched.reads <= 3 * n",
+       hints=["Every pair is n(n-1)/2 containers. Start with the widest one, the two ends.",
+              "Moving the taller line inwards can never help: the width shrinks and the shorter line still "
+              "limits the height. Which line should move?",
+              "Move the shorter line, and stop when the two indices meet."],
+       explanation="Start with the widest container. Its water is limited by the shorter line. Any other "
+                   "container that uses that shorter line is narrower and no taller, so it holds less: the "
+                   "shorter line can be discarded. Moving it inwards is the only move that might find a "
+                   "taller partner. Each step discards one line, so the scan is O(n). On equal heights "
+                   "either line can move, because neither can do better with a narrower partner.",
+       wrong=[("tries every pair, O(n^2)",
+               "def max_water(heights):\n"
+               "    best = 0\n"
+               "    for i in range(len(heights)):\n"
+               "        for j in range(i + 1, len(heights)):\n"
+               "            best = max(best, (j - i) * min(heights[i], heights[j]))\n"
+               "    return best"),
+              ("moves the taller line instead of the shorter one",
+               "def max_water(heights):\n"
+               "    lo, hi, best = 0, len(heights) - 1, 0\n"
+               "    while lo < hi:\n"
+               "        best = max(best, (hi - lo) * min(heights[lo], heights[hi]))\n"
+               "        if heights[lo] > heights[hi]:\n"
+               "            lo += 1\n"
+               "        else:\n"
+               "            hi -= 1\n"
+               "    return best"),
+              ("uses the taller line for the height",
+               "def max_water(heights):\n"
+               "    lo, hi, best = 0, len(heights) - 1, 0\n"
+               "    while lo < hi:\n"
+               "        best = max(best, (hi - lo) * max(heights[lo], heights[hi]))\n"
+               "        if heights[lo] < heights[hi]:\n"
+               "            lo += 1\n"
+               "        else:\n"
+               "            hi -= 1\n"
+               "    return best"),
+              ("counts the lines instead of the gap between them, j - i + 1",
+               "def max_water(heights):\n"
+               "    lo, hi, best = 0, len(heights) - 1, 0\n"
+               "    while lo < hi:\n"
+               "        best = max(best, (hi - lo + 1) * min(heights[lo], heights[hi]))\n"
+               "        if heights[lo] < heights[hi]:\n"
+               "            lo += 1\n"
+               "        else:\n"
+               "            hi -= 1\n"
+               "    return best")]),
+    ch("dsa.tp.three_sum", "linear_structures.arrays_strings.two_pointers", "Three values that sum to zero", "advanced",
+       "Return every distinct triplet of values from `nums` that sums to 0, each triplet as a sorted list "
+       "`[a, b, c]`, and the triplets in sorted order. Each value of `nums` can be used once per triplet, "
+       "and no triplet may appear twice, even if the values appear several times in `nums`.\n\n"
+       "For `[-1, 0, 1, 2, -1, -4]` the answer is `[[-1, -1, 2], [-1, 0, 1]]`.\n\n"
+       "Use O(n^2) time: one test counts the additions and subtractions your code does on the values for "
+       "300 numbers and allows at most 3 * n * n.",
+       "def three_sum(nums):\n"
+       "    pass",
+       "def three_sum(nums):\n"
+       "    a = sorted(nums)\n"
+       "    out = []\n"
+       "    for i in range(len(a) - 2):\n"
+       "        if i > 0 and a[i] == a[i - 1]:\n"
+       "            continue                         # the same first value would repeat its triplets\n"
+       "        lo, hi = i + 1, len(a) - 1\n"
+       "        while lo < hi:\n"
+       "            s = a[i] + a[lo] + a[hi]\n"
+       "            if s < 0:\n"
+       "                lo += 1\n"
+       "            elif s > 0:\n"
+       "                hi -= 1\n"
+       "            else:\n"
+       "                out.append([a[i], a[lo], a[hi]])\n"
+       "                lo += 1\n"
+       "                while lo < hi and a[lo] == a[lo - 1]:\n"
+       "                    lo += 1                  # skip copies of the middle value\n"
+       "                hi -= 1\n"
+       "    return out",
+       tests=[("three_sum([-1, 0, 1, 2, -1, -4])", [[-1, -1, 2], [-1, 0, 1]]),
+              ("three_sum([0, 0, 0, 0])", [[0, 0, 0]]),
+              ("three_sum([0, 1, 1])", []),
+              ("three_sum([])", []),
+              ("three_sum([1, -1])", []),
+              ("three_sum([-2, 0, 1, 1, 2])", [[-2, 0, 2], [-2, 1, 1]]),
+              ("three_sum([3, -2, 1, 0, -1, 2, -3])", [[-3, 0, 3], [-3, 1, 2], [-2, -1, 3], [-2, 0, 2], [-1, 0, 1]]),
+              ("three_sum([-4, -1, -1, 0, 1, 2, 2])", [[-4, 2, 2], [-1, -1, 2], [-1, 0, 1]]),
+              ("three_sum([5, 5, -10, -10, 20, 0])", [[-10, -10, 20], [-10, 5, 5]]),
+              ("few_ops(300)", True),
+              ("len(three_sum(spread(1500)))", 123793)],
+       setup="class _Num(int):\n"
+             '    """An int that counts additions and subtractions, so a test can check how much work your code did."""\n'
+             "    ops = 0\n"
+             "    def __add__(self, o):\n"
+             "        _Num.ops += 1\n"
+             "        return _Num(int.__add__(self, o))\n"
+             "    def __radd__(self, o):\n"
+             "        _Num.ops += 1\n"
+             "        return _Num(int.__radd__(self, o))\n"
+             "    def __sub__(self, o):\n"
+             "        _Num.ops += 1\n"
+             "        return _Num(int.__sub__(self, o))\n"
+             "    def __rsub__(self, o):\n"
+             "        _Num.ops += 1\n"
+             "        return _Num(int.__rsub__(self, o))\n"
+             "    def __neg__(self):\n"
+             "        return _Num(-int(self))\n"
+             "def spread(n):\n"
+             '    """n values between -n and n with some repeats, in a scrambled order."""\n'
+             "    return [((i * 7919) % (2 * n + 1)) - n + (i % 3 == 0) * ((i * 31) % 5 - 2) for i in range(n)]\n"
+             "def few_ops(n):\n"
+             "    vals = spread(n)\n"
+             "    _Num.ops = 0\n"
+             "    got = three_sum([_Num(v) for v in vals])\n"
+             "    ops = _Num.ops\n"
+             "    want = sorted({tuple(sorted(t)) for t in _ref(vals)})\n"
+             "    return [tuple(t) for t in got] == want and ops <= 3 * n * n\n"
+             "def _ref(vals):\n"
+             "    a = sorted(vals)\n"
+             "    seen = set()\n"
+             "    where = {}\n"
+             "    for k, v in enumerate(a):\n"
+             "        where.setdefault(v, []).append(k)\n"
+             "    for i in range(len(a)):\n"
+             "        for j in range(i + 1, len(a)):\n"
+             "            need = -(a[i] + a[j])\n"
+             "            for k in where.get(need, ()):\n"
+             "                if k > j:\n"
+             "                    seen.add((a[i], a[j], need))\n"
+             "                    break\n"
+             "    return seen",
+       hints=["Three nested loops are O(n^3). Sort the list first.",
+              "Fix the first value a[i], then find pairs summing to -a[i] in the rest with two pointers.",
+              "To avoid repeated triplets, skip a first value equal to the previous one, and after a match "
+              "move lo past every copy of a[lo]."],
+       explanation="Sorting costs O(n log n). For each first value `a[i]`, the pair search on `a[i+1:]` is "
+                   "the sorted pair-sum problem with target `-a[i]`, solved in O(n) with two pointers, so "
+                   "the whole search is O(n^2). Duplicates are skipped at two places: a first value equal "
+                   "to the previous first value would produce the same triplets, and after a match the "
+                   "middle value is moved past its copies. Because the list is sorted and `i`, `lo` and "
+                   "`hi` only produce increasing triplets in order, the output is already sorted.",
+       wrong=[("tries every triplet and removes repeats with a set, O(n^3)",
+               "from itertools import combinations\n"
+               "\n"
+               "def three_sum(nums):\n"
+               "    found = {tuple(sorted(t)) for t in combinations(nums, 3) if t[0] + t[1] + t[2] == 0}\n"
+               "    return [list(t) for t in sorted(found)]"),
+              ("does not skip repeated values, so triplets appear twice",
+               "def three_sum(nums):\n"
+               "    a = sorted(nums)\n"
+               "    out = []\n"
+               "    for i in range(len(a) - 2):\n"
+               "        lo, hi = i + 1, len(a) - 1\n"
+               "        while lo < hi:\n"
+               "            s = a[i] + a[lo] + a[hi]\n"
+               "            if s < 0:\n"
+               "                lo += 1\n"
+               "            elif s > 0:\n"
+               "                hi -= 1\n"
+               "            else:\n"
+               "                out.append([a[i], a[lo], a[hi]])\n"
+               "                lo += 1\n"
+               "                hi -= 1\n"
+               "    return out"),
+              ("skips a first value equal to the next one, losing triplets like [-1, -1, 2]",
+               "def three_sum(nums):\n"
+               "    a = sorted(nums)\n"
+               "    out = []\n"
+               "    for i in range(len(a) - 2):\n"
+               "        if a[i] == a[i + 1]:\n"
+               "            continue\n"
+               "        lo, hi = i + 1, len(a) - 1\n"
+               "        while lo < hi:\n"
+               "            s = a[i] + a[lo] + a[hi]\n"
+               "            if s < 0:\n"
+               "                lo += 1\n"
+               "            elif s > 0:\n"
+               "                hi -= 1\n"
+               "            else:\n"
+               "                out.append([a[i], a[lo], a[hi]])\n"
+               "                lo += 1\n"
+               "                while lo < hi and a[lo] == a[lo - 1]:\n"
+               "                    lo += 1\n"
+               "                hi -= 1\n"
+               "    return out"),
+              ("stops the pair search at the first match for each first value",
+               "def three_sum(nums):\n"
+               "    a = sorted(nums)\n"
+               "    out = []\n"
+               "    for i in range(len(a) - 2):\n"
+               "        if i > 0 and a[i] == a[i - 1]:\n"
+               "            continue\n"
+               "        lo, hi = i + 1, len(a) - 1\n"
+               "        while lo < hi:\n"
+               "            s = a[i] + a[lo] + a[hi]\n"
+               "            if s < 0:\n"
+               "                lo += 1\n"
+               "            elif s > 0:\n"
+               "                hi -= 1\n"
+               "            else:\n"
+               "                out.append([a[i], a[lo], a[hi]])\n"
+               "                break\n"
+               "    return out")]),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}

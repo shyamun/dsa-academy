@@ -39,6 +39,11 @@ VISUALIZATIONS: tuple[VizSpec, ...] = (
        "stack while the recursion tree grows.",
        "recursion_viz:RecursionViz", "foundations.recursion.recursion_basics",
        "foundations.recursion.recursion_patterns", "foundations.recursion.recursion_limits"),
+    _v("two_pointers", "Two Pointers and Sliding Window", "Linear Structures",
+       "Watch two indices replace a nested loop: a pair sum from both ends, removing duplicates in place, a "
+       "fixed-size window sum and the longest run without repeats.",
+       "two_pointers:TwoPointersViz", "linear_structures.arrays_strings.two_pointers",
+       "linear_structures.arrays_strings.sliding_window"),
 )
 
 _BY_ID = {v.id: v for v in VISUALIZATIONS}

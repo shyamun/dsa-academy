@@ -28,11 +28,11 @@ in this round; see `desktop_pending.md`.
 | 7 | **Interview preparation**: question bank by category, mock interview, readiness view | Works | 1 |
 | 8 | **Progress analytics** | Works | 1 |
 | 9 | **Settings**: themes, font size, reduced motion, optional AI tutor | Works | 1 |
-| 10 | **Algorithm visualisations**: step-through animations for the core topics (target list below) | 4 of 12 built | 0.333 |
+| 10 | **Algorithm visualisations**: step-through animations for the core topics (target list below) | 5 of 12 built | 0.417 |
 | 11 | **Complexity lab**: run your own function at doubling sizes from the Playground and see the times, the doubling ratios and the fitted growth exponent on a chart | Not started | 0 |
 | 12 | **Timeout feedback on challenges**: when a solution passes the small tests but times out on the large one, say so plainly and suggest which part is likely too slow | Works: names the test that ran out of time and points at likely slow lines | 1 |
 
-**Score: (10 + 0.333) / 12 = 86.1%, shown as 86%** (rounded down). This is `APP_PCT`.
+**Score: (10 + 0.417) / 12 = 86.8%, shown as 86%** (rounded down). This is `APP_PCT`.
 
 ## Visualisation target list (feature 10)
 
@@ -42,7 +42,7 @@ in this round; see `desktop_pending.md`.
 | Binary search (`bisect_left`) | searching_sorting.searching.binary_search | Built (`binary_search`) |
 | Binary heap push and pop | trees.heaps.binary_heap | Built (`binary_heap`) |
 | Recursion call stack and tree | foundations.recursion.recursion_basics | Built (`recursion_stack`) |
-| Two pointers and sliding window | linear_structures.arrays_strings | Planned |
+| Two pointers and sliding window | linear_structures.arrays_strings | Built (`two_pointers`) |
 | Hash table with chaining or probing | linear_structures.hashing.hash_tables | Planned |
 | Linked list insert and reverse | linear_structures.linked_lists | Planned |
 | Merge sort and quicksort | searching_sorting.sorting | Planned |
