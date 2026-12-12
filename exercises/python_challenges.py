@@ -1091,6 +1091,148 @@ CHALLENGES: list[dict] = [
                    "a two-point estimate: on `[1.0, 2.2, 3.9, 8.4]` the endpoints alone give 1.023, while the fit gives "
                    "1.004. The fit does not care about the order of the points, and an exponent near 1 for `3n + 100` "
                    "shows the constant term fading as n grows."),
+    # ---- Recursion Basics ----
+    ch("dsa.recb.power", "foundations.recursion.recursion_basics", "Fast power by halving",
+       "beginner",
+       "Write a **recursive** function `power(x, n)` that returns x to the power n for a whole number `n >= 0`. "
+       "Use only multiplication (`*`), never `**` or `pow`, so that it also works for objects such as matrices that "
+       "support `*` but not `**`. `power(x, 0)` is 1.\n\n"
+       "Make O(log n) calls: halve `n` at each step instead of reducing it by one. The tests count your calls and "
+       "multiplications, and one test uses n = 10**18.",
+       "def power(x, n):\n    pass",
+       "def power(x, n):\n"
+       "    if n == 0:\n"
+       "        return 1\n"
+       "    half = power(x, n // 2)      # one call on half the exponent\n"
+       "    result = half * half\n"
+       "    if n % 2:                    # odd n needs one more factor of x\n"
+       "        result = result * x\n"
+       "    return result",
+       tests=[("power(3, 4)", 81), ("power(-2, 5)", -32), ("power(7, 0)", 1), ("power(0, 0)", 1),
+              ("power(2, 64)", 18446744073709551616), ("power(3, 100000) % 1_000_000_007", 916902199),
+              ("calls_ok(500)", True), ("calls_ok(10**18)", True), ("mults_ok(1000)", True),
+              ("mults_ok(2**40 - 1)", True)],
+       setup="_user_power = power\n"
+             "_calls = [0]\n"
+             "def power(x, n):\n"
+             "    _calls[0] += 1\n"
+             "    return _user_power(x, n)\n"
+             "def calls_ok(n):\n"
+             "    _calls[0] = 0\n"
+             "    power(1, n)\n"
+             "    return _calls[0] <= n.bit_length() + 2\n"
+             "class _Mod:\n"
+             "    \"\"\"Supports * but not **, and counts multiplications.\"\"\"\n"
+             "    count = 0\n"
+             "    def __init__(self, v):\n"
+             "        self.v = v\n"
+             "    def __mul__(self, other):\n"
+             "        _Mod.count += 1\n"
+             "        w = other.v if isinstance(other, _Mod) else other\n"
+             "        return _Mod(self.v * w % 1_000_000_007)\n"
+             "    __rmul__ = __mul__\n"
+             "def mults_ok(n):\n"
+             "    _Mod.count = 0\n"
+             "    r = power(_Mod(3), n)\n"
+             "    value = r.v if isinstance(r, _Mod) else r\n"
+             "    return value == pow(3, n, 1_000_000_007) and _Mod.count <= 2 * n.bit_length() + 1\n",
+       hints=["The base case is n == 0, which returns 1.",
+              "x^n = (x^(n//2))^2 when n is even, and (x^(n//2))^2 * x when n is odd.",
+              "Store the result of the recursive call in a variable and square it; calling `power(x, n // 2)` twice "
+              "makes the calls grow linearly again."],
+       explanation="Each call halves n, so after about log2(n) calls n reaches 0: 61 calls for n = 10**18. Each call "
+                   "does one squaring, plus one more multiplication when n is odd, so the total is at most "
+                   "2 * bitlength(n). Reducing n by one per call needs n calls and fails at once with RecursionError. "
+                   "Calling `power(x, n // 2) * power(x, n // 2)` is correct but doubles the calls at every level, "
+                   "between 2n and 4n calls in total, which loses the whole benefit."),
+    ch("dsa.recb.flatten", "foundations.recursion.recursion_basics", "Flatten a nested list",
+       "beginner",
+       "Write `flatten(items)`, which takes a list whose items are values or further lists (nested to any depth) "
+       "and returns one flat list of the values in order. Only lists are opened: strings, tuples and other values "
+       "are kept as single items. For `[1, [2, [3, 4], []], 'ab', (5, 6)]` the answer is "
+       "`[1, 2, 3, 4, 'ab', (5, 6)]`.\n\n"
+       "Make it O(total number of values): one test has 200,000 values, and one is nested 500 levels deep.",
+       "def flatten(items):\n    pass",
+       "def flatten(items):\n"
+       "    out = []\n"
+       "    def walk(lst):\n"
+       "        for item in lst:\n"
+       "            if isinstance(item, list):\n"
+       "                walk(item)            # recursive case: a nested list\n"
+       "            else:\n"
+       "                out.append(item)      # base case: a plain value\n"
+       "    walk(items)\n"
+       "    return out",
+       tests=[("flatten([1, [2, [3, 4], []], 'ab', (5, 6)])", [1, 2, 3, 4, "ab", (5, 6)]), ("flatten([])", []),
+              ("flatten([[], [[]], [[[]]]])", []), ("flatten([[1], 2, [[3]]])", [1, 2, 3]),
+              ("flatten(['xyz', ['', 'q']])", ["xyz", "", "q"]), ("unchanged()", [1, [2, [3]]]),
+              ("deep_shape(500)", (501, [0, 1, 2], [499, 500])),
+              ("checksum(flatten(wide(200000)))", (200000, 647933338))],
+       setup="def unchanged():\n"
+             "    data = [1, [2, [3]]]\n"
+             "    flatten(data)\n"
+             "    return data\n"
+             "def deep_shape(d):\n"
+             "    x = [d]\n"
+             "    for i in range(d - 1, -1, -1):\n"
+             "        x = [i, x]\n"
+             "    f = flatten(x)\n"
+             "    return len(f), f[:3], f[-2:]\n"
+             "def wide(n):\n"
+             "    return [[i, [i + 1]] for i in range(0, n, 2)]\n"
+             "def checksum(vals):\n"
+             "    return len(vals), sum((i + 1) * v for i, v in enumerate(vals)) % 1_000_000_007\n",
+       hints=["Test each item with `isinstance(item, list)`: a list is the recursive case, anything else the base case.",
+              "Building the answer with `out = out + flatten(item)` copies `out` every time, which is O(n^2).",
+              "Append into one shared output list, or use `out.extend(...)`, which adds to the list in place."],
+       explanation="The structure is defined recursively (a list of values or lists), so the code follows it: a "
+                   "value is appended, a list is walked by a recursive call. Each value is appended once and each "
+                   "list is walked once, so the work is linear. Rebuilding the output with `+` copies everything "
+                   "collected so far at every step and times out on 200,000 values. Checking `isinstance(item, "
+                   "list)` rather than 'is it iterable' keeps strings whole; iterating a one-letter string gives the "
+                   "same string back and would recurse forever."),
+    ch("dsa.recb.palindrome", "foundations.recursion.recursion_basics", "Palindrome without slicing",
+       "intermediate",
+       "Write `is_palindrome(s)`, which returns True if `s` reads the same forwards and backwards, **ignoring case "
+       "and every character that is not a letter or a digit** (use `str.isalnum`). "
+       "`'A man, a plan, a canal: Panama'` is a palindrome; `'race a car'` is not. The empty string is a "
+       "palindrome.\n\n"
+       "Solve it with recursion on two indices, not on slices: `s[1:-1]` copies the string at every level, which "
+       "uses O(n^2) memory in total. A test measures peak memory on an 1800-character string.",
+       "def is_palindrome(s):\n    pass",
+       "def is_palindrome(s):\n"
+       "    def check(lo, hi):\n"
+       "        while lo < hi and not s[lo].isalnum():\n"
+       "            lo += 1\n"
+       "        while lo < hi and not s[hi].isalnum():\n"
+       "            hi -= 1\n"
+       "        if lo >= hi:                       # base case: nothing left to compare\n"
+       "            return True\n"
+       "        if s[lo].lower() != s[hi].lower():\n"
+       "            return False\n"
+       "        return check(lo + 1, hi - 1)       # the same question on the inner part\n"
+       "    return check(0, len(s) - 1)",
+       tests=[("is_palindrome('A man, a plan, a canal: Panama')", True), ("is_palindrome('race a car')", False),
+              ("is_palindrome('')", True), ("is_palindrome('.,')", True), ("is_palindrome(\"No 'x' in Nixon\")", True),
+              ("is_palindrome('ab')", False), ("is_palindrome('0P')", False), ("is_palindrome('Aa')", True),
+              ("small_memory(True)", True), ("small_memory(False)", True)],
+       setup="import tracemalloc as _tm\n"
+             "def small_memory(make_palindrome):\n"
+             "    s = 'ab' * 450 + ('ba' if make_palindrome else 'bb') + 'ba' * 449\n"
+             "    _tm.start()\n"
+             "    result = is_palindrome(s)\n"
+             "    peak = _tm.get_traced_memory()[1]\n"
+             "    _tm.stop()\n"
+             "    return result == make_palindrome and peak < 300_000\n",
+       hints=["Recurse on a pair of indices `lo` and `hi`, starting at 0 and len(s) - 1.",
+              "Skip characters that fail `isalnum()` with a small while loop before comparing, so skipping does not "
+              "add recursion depth.",
+              "Compare `s[lo].lower()` with `s[hi].lower()`; the base case is `lo >= hi`."],
+       explanation="Each call compares the outermost remaining pair and then asks the same question about the inside, "
+                   "which is the recursive case; the base case is an empty or one-character middle. Passing indices "
+                   "keeps one copy of the string, so the extra memory is just the n/2 stack frames. Recursing on "
+                   "`s[1:-1]` builds a new string at every level: about n^2/4 characters in total, roughly 0.8 MB for "
+                   "1800 characters, against a few tens of kilobytes for the index version."),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}
