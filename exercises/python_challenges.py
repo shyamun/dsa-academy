@@ -7487,6 +7487,349 @@ CHALLENGES: list[dict] = [
                "        i = (i + k - 1) % len(people)\n"
                "        order.append(people.pop(i))\n"
                "    return order", "timeout")]),
+    # ---- Fast and Slow Pointers ----
+    ch("dsa.fs.kth_from_end", "linear_structures.linked_lists.fast_slow_pointers", "K-th node from the end", "beginner",
+       "Return the `k`-th node from the end of a singly linked list of `ListNode`s (`k = 1` is the last "
+       "node), or `None` if the list has fewer than `k` nodes. `k` is at least 1.\n\n"
+       "For `10 -> 20 -> 30 -> 40 -> 50` and `k = 2` the answer is the node holding 40.\n\n"
+       "Use O(1) extra space: one test measures the memory your function allocates on a 100,000-node list "
+       "and allows under 20,000 bytes, so do not copy the nodes into a Python list.",
+       "def kth_from_end(head, k):\n"
+       "    pass",
+       "def kth_from_end(head, k):\n"
+       "    lead = trail = head\n"
+       "    for _ in range(k):                 # put lead k nodes ahead of trail\n"
+       "        if lead is None:\n"
+       "            return None                # fewer than k nodes\n"
+       "        lead = lead.next\n"
+       "    while lead is not None:            # when lead falls off the end, trail is k nodes from it\n"
+       "        lead = lead.next\n"
+       "        trail = trail.next\n"
+       "    return trail",
+       tests=[("val_of(kth_from_end(build([10, 20, 30, 40, 50]), 2))", 40),
+              ("val_of(kth_from_end(build([10, 20, 30, 40, 50]), 1))", 50),
+              ("val_of(kth_from_end(build([10, 20, 30, 40, 50]), 5))", 10),
+              ("val_of(kth_from_end(build([10, 20, 30, 40, 50]), 6))", None),
+              ("val_of(kth_from_end(build([7]), 1))", 7),
+              ("val_of(kth_from_end(None, 1))", None),
+              ("same_node()", True),
+              ("extra_bytes(kth_from_end, BIG, 777) < 20000", True),
+              ("val_of(kth_from_end(BIG, 1)), val_of(kth_from_end(BIG, 100000)), val_of(kth_from_end(BIG, 100001))", (99999, 0, None))],
+       setup="class ListNode:\n"
+             '    __slots__ = ("val", "next")\n'
+             "    def __init__(self, val=0, next=None):\n"
+             "        self.val = val\n"
+             "        self.next = next\n"
+             "def build(values):\n"
+             "    head = None\n"
+             "    for v in reversed(list(values)):\n"
+             "        head = ListNode(v, head)\n"
+             "    return head\n"
+             "def with_cycle(mu, lam):\n"
+             "    nodes = [ListNode(i) for i in range(mu + lam)]\n"
+             "    for a, b in zip(nodes, nodes[1:]):\n"
+             "        a.next = b\n"
+             "    if nodes:\n"
+             "        nodes[-1].next = nodes[mu]\n"
+             "    return nodes[0] if nodes else None\n"
+             "def val_of(node):\n"
+             "    return None if node is None else node.val\n"
+             "def extra_bytes(fn, *args):\n"
+             '    """Peak memory, in bytes, that fn(*args) allocates while it runs (the input already exists)."""\n'
+             "    import tracemalloc\n"
+             "    tracemalloc.start()\n"
+             "    fn(*args)\n"
+             "    peak = tracemalloc.get_traced_memory()[1]\n"
+             "    tracemalloc.stop()\n"
+             "    return peak\n"
+             "\n"
+             "BIG = build(range(100000))\n"
+             "def same_node():\n"
+             "    head = build([1, 2, 3, 4])\n"
+             "    return kth_from_end(head, 2) is head.next.next",
+       hints=["If one pointer starts k nodes ahead of another and both move one step at a time, the gap "
+              "stays k.",
+              "When the leading pointer runs off the end (becomes None), the trailing pointer is the k-th "
+              "node from the end.",
+              "If the leading pointer becomes None before it has moved k times, the list is too short."],
+       explanation="Move `lead` k nodes ahead, then move both pointers together until `lead` is `None`. The "
+                   "gap between them is always k nodes, so `trail` stops k nodes from the end. Each node is "
+                   "passed once by each pointer: O(n) time and two references of extra space. Counting the "
+                   "length first and then walking `n - k` nodes is also O(1) space and O(n) time; copying "
+                   "the nodes into a list is simpler but uses O(n) memory.",
+       wrong=[("returns the (k + 1)-th node from the end",
+               "def kth_from_end(head, k):\n"
+               "    lead = trail = head\n"
+               "    for _ in range(k):\n"
+               "        if lead is None:\n"
+               "            return None\n"
+               "        lead = lead.next\n"
+               "    while lead is not None and lead.next is not None:\n"
+               "        lead = lead.next\n"
+               "        trail = trail.next\n"
+               "    return trail"),
+              ("crashes when the list has fewer than k nodes",
+               "def kth_from_end(head, k):\n"
+               "    lead = trail = head\n"
+               "    for _ in range(k):\n"
+               "        lead = lead.next\n"
+               "    while lead is not None:\n"
+               "        lead = lead.next\n"
+               "        trail = trail.next\n"
+               "    return trail"),
+              ("copies the nodes into a list",
+               "def kth_from_end(head, k):\n"
+               "    nodes = []\n"
+               "    while head is not None:\n"
+               "        nodes.append(head)\n"
+               "        head = head.next\n"
+               "    return nodes[-k] if k <= len(nodes) else None"),
+              ("returns the k-th node from the front",
+               "def kth_from_end(head, k):\n"
+               "    for _ in range(k - 1):\n"
+               "        if head is None:\n"
+               "            return None\n"
+               "        head = head.next\n"
+               "    return head")]),
+    ch("dsa.fs.cycle_start", "linear_structures.linked_lists.fast_slow_pointers", "Where does the cycle start?", "intermediate",
+       "The `next` links of a singly linked list may lead back to an earlier node, forming a cycle. Return "
+       "the first node of the cycle (the node that is reached twice first when you follow `next` from the "
+       "head), or `None` if the list ends in `None`.\n\n"
+       "Use O(1) extra space: one test builds a list with 50,000 nodes before a cycle of 50,000 and allows "
+       "your function to allocate under 20,000 bytes, so a set of visited nodes will not do. Use Floyd's "
+       "fast and slow pointers.",
+       "def cycle_start(head):\n"
+       "    pass",
+       "def cycle_start(head):\n"
+       "    slow = fast = head\n"
+       "    while fast is not None and fast.next is not None:\n"
+       "        slow = slow.next\n"
+       "        fast = fast.next.next\n"
+       "        if slow is fast:               # they meet inside the cycle\n"
+       "            break\n"
+       "    else:\n"
+       "        return None                    # fast reached the end: no cycle\n"
+       "    slow = head                        # the head and the meeting point are equally far from the start\n"
+       "    while slow is not fast:\n"
+       "        slow = slow.next\n"
+       "        fast = fast.next\n"
+       "    return slow",
+       tests=[("val_of(cycle_start(with_cycle(3, 4)))", 3),
+              ("val_of(cycle_start(with_cycle(0, 1)))", 0),
+              ("val_of(cycle_start(with_cycle(0, 6)))", 0),
+              ("val_of(cycle_start(with_cycle(5, 1)))", 5),
+              ("val_of(cycle_start(with_cycle(2, 9)))", 2),
+              ("val_of(cycle_start(build([1, 2, 3])))", None),
+              ("val_of(cycle_start(None))", None),
+              ("all_small()", True),
+              ("extra_bytes(cycle_start, BIG) < 20000", True),
+              ("val_of(cycle_start(BIG))", 50000)],
+       setup="class ListNode:\n"
+             '    __slots__ = ("val", "next")\n'
+             "    def __init__(self, val=0, next=None):\n"
+             "        self.val = val\n"
+             "        self.next = next\n"
+             "def build(values):\n"
+             "    head = None\n"
+             "    for v in reversed(list(values)):\n"
+             "        head = ListNode(v, head)\n"
+             "    return head\n"
+             "def with_cycle(mu, lam):\n"
+             "    nodes = [ListNode(i) for i in range(mu + lam)]\n"
+             "    for a, b in zip(nodes, nodes[1:]):\n"
+             "        a.next = b\n"
+             "    if nodes:\n"
+             "        nodes[-1].next = nodes[mu]\n"
+             "    return nodes[0] if nodes else None\n"
+             "def val_of(node):\n"
+             "    return None if node is None else node.val\n"
+             "def extra_bytes(fn, *args):\n"
+             '    """Peak memory, in bytes, that fn(*args) allocates while it runs (the input already exists)."""\n'
+             "    import tracemalloc\n"
+             "    tracemalloc.start()\n"
+             "    fn(*args)\n"
+             "    peak = tracemalloc.get_traced_memory()[1]\n"
+             "    tracemalloc.stop()\n"
+             "    return peak\n"
+             "\n"
+             "BIG = with_cycle(50000, 50000)\n"
+             "def all_small():\n"
+             "    return all(val_of(cycle_start(with_cycle(mu, lam))) == mu for mu in range(12) for lam in range(1, 12))",
+       hints=["Move `slow` one node and `fast` two nodes at a time. If there is a cycle they meet inside "
+              "it; if `fast` reaches `None`, there is none.",
+              "After they meet, put one pointer back at the head and move both one node at a time.",
+              "The node where they meet the second time is the start of the cycle. Compare nodes with `is`, "
+              "not values."],
+       explanation="Phase 1: with a tail of length mu and a cycle of length lam, `slow` enters the cycle "
+                   "after mu steps and `fast`, gaining one node per step, catches it within lam more steps. "
+                   "Phase 2: when they meet, `slow` has walked t steps and `fast` 2t, so the extra t steps "
+                   "are a whole number of laps: t is a multiple of lam. A pointer from the head reaches the "
+                   "cycle start after mu steps, and in mu steps the pointer at the meeting point (t steps "
+                   "from the head) reaches step mu + t, which is the cycle start plus whole laps. So they "
+                   "meet exactly at the start. Time O(mu + lam), extra space two references. A set of "
+                   "visited nodes is simpler but stores every node.",
+       wrong=[("stores visited nodes in a set",
+               "def cycle_start(head):\n"
+               "    seen = set()\n"
+               "    while head is not None:\n"
+               "        if head in seen:\n"
+               "            return head\n"
+               "        seen.add(head)\n"
+               "        head = head.next\n"
+               "    return None"),
+              ("returns the meeting point instead of the start",
+               "def cycle_start(head):\n"
+               "    slow = fast = head\n"
+               "    while fast is not None and fast.next is not None:\n"
+               "        slow = slow.next\n"
+               "        fast = fast.next.next\n"
+               "        if slow is fast:\n"
+               "            return slow\n"
+               "    return None"),
+              ("returns the node lambda steps from the head (lambda = the cycle length)",
+               "def cycle_start(head):\n"
+               "    slow = fast = head\n"
+               "    while fast is not None and fast.next is not None:\n"
+               "        slow = slow.next\n"
+               "        fast = fast.next.next\n"
+               "        if slow is fast:\n"
+               "            break\n"
+               "    else:\n"
+               "        return None\n"
+               "    length, cur = 1, slow.next\n"
+               "    while cur is not slow:\n"
+               "        cur = cur.next\n"
+               "        length += 1\n"
+               "    node = head\n"
+               "    for _ in range(length):\n"
+               "        node = node.next\n"
+               "    return node"),
+              ("assumes there is always a cycle",
+               "def cycle_start(head):\n"
+               "    slow = fast = head\n"
+               "    while True:\n"
+               "        slow = slow.next\n"
+               "        fast = fast.next.next\n"
+               "        if slow is fast:\n"
+               "            break\n"
+               "    slow = head\n"
+               "    while slow is not fast:\n"
+               "        slow = slow.next\n"
+               "        fast = fast.next\n"
+               "    return slow")]),
+    ch("dsa.fs.find_duplicate", "linear_structures.linked_lists.fast_slow_pointers", "Find the repeated number", "intermediate",
+       "`nums` has `n + 1` integers, each between 1 and `n`, so at least one value repeats. Exactly one "
+       "value repeats (possibly more than twice). Return it without changing `nums` and with O(1) extra "
+       "space.\n\n"
+       "Hint of the idea: think of each index `i` as a node whose `next` is `nums[i]`, starting from index "
+       "0. One test checks that `nums` is unchanged and one measures memory on a list of 200,001 values "
+       "(under 20,000 bytes).",
+       "def find_duplicate(nums):\n"
+       "    pass",
+       "def find_duplicate(nums):\n"
+       "    slow = fast = 0                    # index 0 is never a value, so it is on the tail, not the cycle\n"
+       "    while True:\n"
+       "        slow = nums[slow]\n"
+       "        fast = nums[nums[fast]]\n"
+       "        if slow == fast:\n"
+       "            break\n"
+       "    slow = 0                           # phase 2: the cycle starts at the repeated value\n"
+       "    while slow != fast:\n"
+       "        slow = nums[slow]\n"
+       "        fast = nums[fast]\n"
+       "    return slow",
+       tests=[("find_duplicate([1, 3, 4, 2, 2])", 2),
+              ("find_duplicate([3, 1, 3, 4, 2])", 3),
+              ("find_duplicate([1, 1])", 1),
+              ("find_duplicate([2, 2, 2, 2, 2])", 2),
+              ("find_duplicate([1, 4, 6, 2, 6, 3, 5])", 6),
+              ("find_duplicate([2, 5, 9, 6, 9, 3, 8, 9, 7, 1])", 9),
+              ("unchanged()", True),
+              ("extra_bytes(find_duplicate, BIG) < 20000", True),
+              ("find_duplicate(BIG)", 123457)],
+       setup="class ListNode:\n"
+             '    __slots__ = ("val", "next")\n'
+             "    def __init__(self, val=0, next=None):\n"
+             "        self.val = val\n"
+             "        self.next = next\n"
+             "def build(values):\n"
+             "    head = None\n"
+             "    for v in reversed(list(values)):\n"
+             "        head = ListNode(v, head)\n"
+             "    return head\n"
+             "def with_cycle(mu, lam):\n"
+             "    nodes = [ListNode(i) for i in range(mu + lam)]\n"
+             "    for a, b in zip(nodes, nodes[1:]):\n"
+             "        a.next = b\n"
+             "    if nodes:\n"
+             "        nodes[-1].next = nodes[mu]\n"
+             "    return nodes[0] if nodes else None\n"
+             "def val_of(node):\n"
+             "    return None if node is None else node.val\n"
+             "def extra_bytes(fn, *args):\n"
+             '    """Peak memory, in bytes, that fn(*args) allocates while it runs (the input already exists)."""\n'
+             "    import tracemalloc\n"
+             "    tracemalloc.start()\n"
+             "    fn(*args)\n"
+             "    peak = tracemalloc.get_traced_memory()[1]\n"
+             "    tracemalloc.stop()\n"
+             "    return peak\n"
+             "\n"
+             "def make_big(n, dup):\n"
+             "    nums = [((i * 7919) % n) + 1 for i in range(n)] + [dup]   # 1..n in a scrambled order, then one repeat\n"
+             "    return nums\n"
+             "BIG = make_big(200000, 123457)\n"
+             "def unchanged():\n"
+             "    nums = [3, 1, 3, 4, 2]\n"
+             "    copy = list(nums)\n"
+             "    find_duplicate(nums)\n"
+             "    return nums == copy",
+       hints=["Follow i -> nums[i] from index 0. Because two indices point at the repeated value, the path "
+              "must enter a cycle, and the repeated value is where the cycle starts.",
+              "That is exactly the cycle-start problem: use Floyd's fast and slow pointers on indices "
+              "instead of nodes.",
+              "Index 0 never appears as a value, so it is never part of the cycle and makes a safe starting "
+              "point."],
+       explanation="Each index i has one outgoing link, to nums[i]. Values are 1..n, so following links "
+                   "from 0 stays in the list and must eventually repeat a node. The repeated value v is "
+                   "pointed at by two different indices, so v is the node where the path first loops back: "
+                   "the start of the cycle. Floyd's algorithm finds it with two integers of state and O(n) "
+                   "time, without changing nums. Sorting or a set also finds it, but sorting changes the "
+                   "list (or copies it) and a set uses O(n) memory.",
+       wrong=[("uses a set of seen values",
+               "def find_duplicate(nums):\n"
+               "    seen = set()\n"
+               "    for x in nums:\n"
+               "        if x in seen:\n"
+               "            return x\n"
+               "        seen.add(x)"),
+              ("sorts the list in place",
+               "def find_duplicate(nums):\n"
+               "    nums.sort()\n"
+               "    for a, b in zip(nums, nums[1:]):\n"
+               "        if a == b:\n"
+               "            return a"),
+              ("returns the meeting point of phase 1",
+               "def find_duplicate(nums):\n"
+               "    slow = fast = 0\n"
+               "    while True:\n"
+               "        slow = nums[slow]\n"
+               "        fast = nums[nums[fast]]\n"
+               "        if slow == fast:\n"
+               "            return slow"),
+              ("starts from index 1 instead of 0",
+               "def find_duplicate(nums):\n"
+               "    slow = fast = 1\n"
+               "    while True:\n"
+               "        slow = nums[slow]\n"
+               "        fast = nums[nums[fast]]\n"
+               "        if slow == fast:\n"
+               "            break\n"
+               "    slow = 1\n"
+               "    while slow != fast:\n"
+               "        slow = nums[slow]\n"
+               "        fast = nums[fast]\n"
+               "    return slow")]),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}

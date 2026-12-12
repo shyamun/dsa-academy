@@ -12,6 +12,7 @@ HM = "linear_structures.hashing.hash_map_patterns"
 SET = "linear_structures.hashing.sets_membership"
 SLL = "linear_structures.linked_lists.singly_linked"
 DLL = "linear_structures.linked_lists.doubly_linked"
+FSP = "linear_structures.linked_lists.fast_slow_pointers"
 
 QUESTIONS = [
     # ---- Arrays and Dynamic Arrays ----
@@ -1158,4 +1159,119 @@ QUESTIONS = [
         1,
         "Each node holds prev as well as next. The lesson measures 100,000 doubly linked nodes using more memory "
         "than 100,000 singly linked ones."),
+
+    output("fsp-01", FSP, "beginner",
+           "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\ndef build(vals):\n    head = None\n    for v in reversed(vals):\n        head = Node(v, head)\n    return head\n"
+           "def middle(head):\n"
+           "    slow = fast = head\n"
+           "    while fast and fast.next:\n"
+           "        slow, fast = slow.next, fast.next.next\n"
+           "    return slow.val\n"
+           "print(middle(build([1, 2, 3, 4, 5])), middle(build([1, 2, 3, 4])))",
+           "3 3",
+           "For five nodes slow stops at the middle, 3. For four nodes there are two middles, 2 and 3, and this loop "
+           "returns the second."),
+    mcq("fsp-02", FSP, "beginner",
+        "Why do slow and fast pointers always meet if the list has a cycle?",
+        ["Because fast skips over slow",
+         "Inside the cycle, fast gains exactly one node per round, so the gap shrinks to zero",
+         "Because the cycle length is always even",
+         "Because slow stops moving inside the cycle"],
+        1,
+        "Once both are in the cycle, each round fast moves two and slow one, so the distance from fast to slow "
+        "drops by exactly one. It cannot jump past zero, so they land on the same node."),
+    tf("fsp-03", FSP, "beginner",
+       "In Floyd's algorithm, the node where slow and fast first meet is always the first node of the cycle.",
+       False,
+       "They meet somewhere inside the cycle. To find the start, put one pointer back at the head and move both "
+       "one node at a time; they meet at the start."),
+    numeric("fsp-04", FSP, "intermediate",
+            "A list has 10 nodes before a cycle of 3 nodes. Slow moves 1 and fast moves 2 each round, both from the "
+            "head. After how many rounds do they first meet?",
+            12,
+            "They meet when the round number t is at least 10 and a multiple of 3: t = 12. The lesson's program "
+            "counts 12 for this case.",
+            verify="mu, lam = 10, 3\nt = 1\nwhile not (t >= mu and t % lam == 0):\n    t += 1\nprint(t)"),
+    output("fsp-05", FSP, "intermediate",
+           "class Node:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\ndef build(vals):\n    head = None\n    for v in reversed(vals):\n        head = Node(v, head)\n    return head\n"
+           "def kth_from_end(head, k):\n"
+           "    lead = trail = head\n"
+           "    for _ in range(k):\n"
+           "        if lead is None:\n"
+           "            return None\n"
+           "        lead = lead.next\n"
+           "    while lead:\n"
+           "        lead, trail = lead.next, trail.next\n"
+           "    return trail.val\n"
+           "h = build([10, 20, 30, 40, 50])\n"
+           "print(kth_from_end(h, 1), kth_from_end(h, 4), kth_from_end(h, 9))",
+           "50 20 None",
+           "With a gap of k, trail stops k nodes from the end: the last node for k = 1 and 20 for k = 4. For k = 9 "
+           "lead runs out first, so the function returns None."),
+    mcq("fsp-06", FSP, "intermediate",
+        "After slow and fast meet in a cycle, one pointer goes back to the head and both move one node at a time. "
+        "Why do they meet at the start of the cycle?",
+        ["Because the meeting point is always the middle of the cycle",
+         "Because the number of rounds before the meeting is a multiple of the cycle length, so both reach the "
+         "start after the length of the tail",
+         "Because slow was always exactly at the start",
+         "Because fast moves faster in phase 2"],
+        1,
+        "Fast walked 2t and slow t, and they met, so t is a whole number of laps. The pointer at the meeting point is "
+        "t steps along; mu more steps put it at mu plus whole laps, the start, just as the head pointer arrives."),
+    output("fsp-07", FSP, "intermediate",
+           "def find_duplicate(nums):\n"
+           "    slow = fast = 0\n"
+           "    while True:\n"
+           "        slow, fast = nums[slow], nums[nums[fast]]\n"
+           "        if slow == fast:\n"
+           "            break\n"
+           "    slow = 0\n"
+           "    while slow != fast:\n"
+           "        slow, fast = nums[slow], nums[fast]\n"
+           "    return slow\n"
+           "print(find_duplicate([1, 3, 4, 2, 2]), find_duplicate([3, 1, 3, 4, 2]))",
+           "2 3",
+           "Following i -> nums[i] from index 0 enters a cycle that starts at the repeated value. The two phases of "
+           "Floyd's algorithm find 2 and 3 without changing the lists."),
+    multi("fsp-08", FSP, "intermediate",
+          "Which of these can be solved with fast and slow pointers (or two pointers a fixed gap apart) in O(1) "
+          "extra space?",
+          ["The middle node of a linked list", "Whether a linked list has a cycle",
+           "The k-th node from the end of a linked list", "The shortest path between two nodes of a graph",
+           "Whether repeatedly summing the squares of a number's digits reaches 1"],
+          [0, 1, 2, 4],
+          "Each of these follows one successor at a time. A graph node can have many neighbours, so shortest paths "
+          "need breadth-first search and memory for visited nodes."),
+    mcq("fsp-09", FSP, "beginner",
+        "Which loop condition is safe for a fast pointer that moves two nodes at a time?",
+        ["while fast.next is not None:",
+         "while fast is not None and fast.next is not None:",
+         "while fast.next.next is not None:",
+         "while slow is not fast:"],
+        1,
+        "fast may become None after a move, so check it first, then fast.next. The other conditions crash on short "
+        "lists or loop before the pointers move."),
+    tf("fsp-10", FSP, "intermediate",
+       "Detecting a cycle with a set of visited nodes uses O(1) extra space, the same as Floyd's algorithm.",
+       False,
+       "The set stores every node it passes, mu + lambda of them. The lesson's example stores 137 nodes, while "
+       "Floyd's algorithm keeps two references."),
+    output("fsp-11", FSP, "beginner",
+           "def step(x):\n"
+           "    return sum(int(d) ** 2 for d in str(x))\n"
+           "seq = [7]\n"
+           "while seq[-1] != 1:\n"
+           "    seq.append(step(seq[-1]))\n"
+           "print(seq)",
+           "[7, 49, 97, 130, 10, 1]",
+           "7 is a happy number: 49, 16 + 81 = 97, 81 + 49 = 130, 1 + 9 + 0 = 10, then 1. A number that is not happy "
+           "would loop for ever here, which is why fast and slow pointers are used to decide."),
+    mcq("fsp-12", FSP, "intermediate",
+        "To delete the n-th node from the end in one pass, you start lead and trail at a dummy node in front of the "
+        "head. How far ahead must lead go before both move together?",
+        ["n - 1 nodes", "n nodes", "n + 1 nodes", "2n nodes"],
+        2,
+        "To unlink the n-th node from the end, trail must stop at the node before it, n + 1 nodes from the end "
+        "(counting None as the end). So lead starts n + 1 nodes ahead, and then trail.next is the node to remove."),
 ]

@@ -4,6 +4,7 @@ from exercises.interview_bank import maker
 L = maker("linked_lists")
 SLL = "linear_structures.linked_lists.singly_linked"
 DLL = "linear_structures.linked_lists.doubly_linked"
+FSP = "linear_structures.linked_lists.fast_slow_pointers"
 
 QUESTIONS = [
     L("remove_all", "coding", "beginner",
@@ -124,4 +125,77 @@ queue or deque in Python, `collections.deque` is already a doubly linked structu
       followups=["How does a sentinel node simplify a doubly linked list?",
                  "Could you get O(1) deletion of a given node in a singly linked list by copying the next node's value "
                  "into it? When does that trick fail?"]),
+    L("cycle_start", "coding", "intermediate",
+      "Given the head of a linked list that may contain a cycle, return the node where the cycle begins, or `None`. "
+      "Use O(1) extra space, and explain why your method works.",
+      """
+Use **Floyd's cycle detection** in two phases.
+
+```python-norun
+def cycle_start(head):
+    slow = fast = head
+    while fast is not None and fast.next is not None:
+        slow, fast = slow.next, fast.next.next
+        if slow is fast:
+            break
+    else:
+        return None                  # fast reached the end: no cycle
+    slow = head
+    while slow is not fast:
+        slow, fast = slow.next, fast.next
+    return slow
+```
+
+**Why phase 1 meets.** Once both pointers are in the cycle, fast gains one node per round, so the gap closes by
+exactly one each round and reaches zero within one lap.
+
+**Why phase 2 finds the start.** Let the tail have mu nodes and the cycle lambda. If they meet after t rounds, fast
+has walked 2t and slow t, and both are at the same node, so t is a multiple of lambda. A pointer from the head
+reaches the start after mu steps. The pointer at the meeting point is t steps along the walk, so after mu more steps
+it is at mu + t, the start plus whole laps. They meet exactly at the start.
+
+**Cost.** O(mu + lambda) time and two references. A set of visited nodes is simpler and also O(mu + lambda) time,
+but it uses O(mu + lambda) memory.
+""",
+      topics=[FSP],
+      followups=["How would you find the length of the cycle?",
+                 "How would you break the cycle so the list ends in None?",
+                 "What is Brent's algorithm and why can it be faster?"],
+      practice={"python": "dsa.fs.cycle_start"}),
+    L("find_duplicate", "coding", "advanced",
+      "An array `nums` holds n + 1 integers, each between 1 and n, and exactly one value repeats. Find it in O(n) "
+      "time and O(1) extra space without changing the array.",
+      """
+Read the array as a linked list: index `i` is a node whose `next` is `nums[i]`, and start at index 0.
+
+- Every value is between 1 and n, so following `next` never leaves the array, and since there are finitely many
+  indices the walk must enter a **cycle**.
+- The repeated value v is the `next` of two different indices. The walk from 0 reaches v once along its tail and
+  again from inside the cycle, so v is exactly where the cycle starts.
+- Index 0 is never a value, so it is on the tail, which makes it a safe start.
+
+So the answer is the cycle start, found with Floyd's two phases on integers:
+
+```python-norun
+def find_duplicate(nums):
+    slow = fast = 0
+    while True:
+        slow, fast = nums[slow], nums[nums[fast]]
+        if slow == fast:
+            break
+    slow = 0
+    while slow != fast:
+        slow, fast = nums[slow], nums[fast]
+    return slow
+```
+
+O(n) time, two integers of extra space, and `nums` is only read. Compare: a set is O(n) space; sorting changes the
+array (or copies it); binary search on the value range, counting how many values are at most the middle, is O(1)
+space but O(n log n) time.
+""",
+      topics=[FSP],
+      followups=["Why must the walk start at index 0 rather than index 1?",
+                 "Describe the O(n log n) binary-search-on-values solution.",
+                 "What if several values could repeat?"],
+      practice={"python": "dsa.fs.find_duplicate"}),
 ]
