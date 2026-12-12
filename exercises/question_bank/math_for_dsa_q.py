@@ -4,6 +4,7 @@ from exercises.question_bank import mcq, multi, numeric, output, tf
 NT = "foundations.math_for_dsa.number_theory"
 MOD = "foundations.math_for_dsa.modular_arithmetic"
 BITS = "foundations.math_for_dsa.bit_manipulation"
+COMB = "foundations.math_for_dsa.combinatorics"
 
 QUESTIONS = [
     # ---- GCD, LCM and Primes ----
@@ -266,4 +267,91 @@ QUESTIONS = [
           "XOR keeps one running value, so both XOR methods are O(n) time and O(1) memory. A Counter needs memory "
           "for every distinct value, and comparing every pair is O(n^2) time; going bit position by position "
           "makes the Hamming sum O(n * bits)."),
+    # ---- Counting and Combinatorics ----
+    mcq("cb-01", COMB, "beginner",
+        "A club of 10 people picks a president, a secretary and a treasurer, all different people. How many ways are "
+        "there?",
+        ["120", "720", "1000", "30"],
+        1,
+        "Order matters, because the roles differ: 10 choices for president, 9 for secretary, 8 for treasurer, so "
+        "P(10, 3) = 720. An unnamed committee of 3 would be C(10, 3) = 120, because each committee is counted once "
+        "for each of its 3! = 6 orderings."),
+    output("cb-02", COMB, "beginner",
+           "import math\n"
+           "print(math.comb(6, 3), math.perm(6, 3), math.comb(6, 0), math.comb(3, 5))",
+           "20 120 1 0",
+           "C(6, 3) = 6! / (3! 3!) = 20 and P(6, 3) = 6 * 5 * 4 = 120. There is one way to choose nothing, and no way "
+           "to choose 5 items from 3, so math.comb returns 0."),
+    numeric("cb-03", COMB, "beginner",
+            "How many different strings can be made by reordering all the letters of BANANA?",
+            60,
+            "6 letters with A three times, N twice and B once: 6! / (3! 2! 1!) = 720 / 12 = 60. Swapping equal "
+            "letters gives the same string, so dividing removes the repeats.",
+            verify="from itertools import permutations\nprint(len(set(permutations('BANANA'))))"),
+    output("cb-04", COMB, "intermediate",
+           "row = [1]\n"
+           "for _ in range(5):\n"
+           "    row = [1] + [row[i] + row[i + 1] for i in range(len(row) - 1)] + [1]\n"
+           "print(row, sum(row))",
+           "[1, 5, 10, 10, 5, 1] 32",
+           "Each step builds the next row of Pascal's triangle from C(n, k) = C(n - 1, k - 1) + C(n - 1, k). After 5 "
+           "steps it is row 5, and the entries add up to 2^5 = 32, the number of subsets of 5 items."),
+    numeric("cb-05", COMB, "intermediate",
+            "How many paths go from the top-left corner to the bottom-right corner of a grid that is 4 steps down "
+            "and 6 steps across, moving only right or down?",
+            210,
+            "Every path makes 10 moves, 4 of them down. Choosing which 4 gives C(10, 4) = 210 paths.",
+            verify="import math\nprint(math.comb(10, 4))"),
+    mcq("cb-06", COMB, "intermediate",
+        "In how many ways can 8 identical sweets be shared among 3 children, if a child may get none?",
+        ["C(8, 3) = 56", "C(10, 2) = 45", "3^8 = 6561", "C(7, 2) = 21"],
+        1,
+        "Stars and bars: 8 sweets and 2 dividers in a row of 10, choosing where the dividers go, so C(10, 2) = 45. "
+        "C(7, 2) = 21 is the count when every child gets at least one. 3^8 would be for 8 different sweets."),
+    numeric("cb-07", COMB, "intermediate",
+            "How many of the numbers from 1 to 100 are divisible by 4 or by 6?",
+            33,
+            "Inclusion-exclusion: 25 multiples of 4 plus 16 of 6, minus the numbers divisible by both. Those are the "
+            "multiples of lcm(4, 6) = 12, not of 24: there are 8. So 25 + 16 - 8 = 33.",
+            verify="print(sum(1 for x in range(1, 101) if x % 4 == 0 or x % 6 == 0))"),
+    tf("cb-08", COMB, "intermediate",
+       "Modulo the prime p = 10^9 + 7, C(n, k) can be computed as fact[n] // (fact[k] * fact[n - k]) % p, where "
+       "fact holds the factorials already reduced modulo p.",
+       False,
+       "Once the factorials are reduced, the remainders no longer divide each other the way the true factorials do. "
+       "Multiply by inverses instead: fact[n] * inv_fact[k] * inv_fact[n - k] % p, with inverses from Fermat's "
+       "little theorem."),
+    mcq("cb-09", COMB, "advanced",
+        "You need C(n, k) modulo 10^9 + 7 for 100,000 queries with n up to 10^6. What is the best plan?",
+        ["Call math.comb(n, k) % p for each query",
+         "Build factorials and inverse factorials up to 10^6 once, then answer each query with three look-ups",
+         "Build Pascal's triangle up to row 10^6",
+         "Compute n!, k! and (n - k)! with a loop for each query"],
+        1,
+        "The tables take O(N) once: one pow for the largest inverse factorial and one multiplication for each of the "
+        "rest. Each query is then O(1). math.comb builds exact numbers with up to 300,000 digits, the loops cost "
+        "O(n) per query, and Pascal's triangle up to row 10^6 has about 5 * 10^11 entries."),
+    output("cb-10", COMB, "intermediate",
+           "d = [1, 0]\n"
+           "for i in range(2, 6):\n"
+           "    d.append((i - 1) * (d[i - 1] + d[i - 2]))\n"
+           "print(d)",
+           "[1, 0, 1, 2, 9, 44]",
+           "These are derangements: orderings of n items where nothing stays in its place. For 4 items, 9 of the 24 "
+           "orderings qualify. The share tends to 1/e, about 0.368."),
+    multi("cb-11", COMB, "intermediate",
+          "Which of these brute-force searches fit in about 10^7 simple steps?",
+          ["Every subset of 20 items",
+           "Every ordering of 10 items",
+           "Every ordering of 13 items",
+           "Every subset of 40 items"],
+          [0, 1],
+          "2^20 = 1,048,576 and 10! = 3,628,800 fit. 13! is over 6 billion and 2^40 over a trillion, so those need "
+          "pruning, a formula or dynamic programming."),
+    numeric("cb-12", COMB, "advanced",
+            "How many strings of 5 pairs of brackets are balanced, such as (()()) for 3 pairs?",
+            42,
+            "Balanced bracket strings are counted by the Catalan numbers C(2n, n) / (n + 1). For n = 5: "
+            "C(10, 5) / 6 = 252 / 6 = 42.",
+            verify="import math\nprint(math.comb(10, 5) // 6)"),
 ]

@@ -21,10 +21,18 @@ def test_every_timeout_only_wrong_answer_gets_a_specific_hint(ch, wrong):
     ("dsa.builtin.first_repeat", "in seen"), ("dsa.coll.window_max", "pop(0)"), ("dsa.recp.climb_ways", "memo"),
     ("dsa.builtin.remove_value", "remove"), ("dsa.builtin.range_sums", "sum(...)"),
     ("dsa.heap.kth_largest", "sorted(self.nums)"), ("dsa.amort.two_stack_queue", "every time `pop`"),
-    ("dsa.coll.top_k_words", "words.count")])
+    ("dsa.coll.top_k_words", "words.count"), ("dsa.comb.binomials", "`fact_mod(...)` runs a loop of its own")])
 def test_slow_spots_name_the_cause(cid, pattern):
     texts = " ".join(t for w in CHALLENGE_BY_ID[cid]["wrong"] for _, t in slow_spots(w["code"]))
     assert pattern in texts
+
+
+def test_a_looping_helper_called_in_a_loop_is_found_and_a_single_call_is_not():
+    helper = "def total(xs):\n    s = 0\n    for x in xs:\n        s += x\n    return s\n"
+    in_loop = helper + "def f(rows):\n    return [total(r) for r in rows]\n"
+    once = helper + "def f(rows):\n    t = total(rows[0])\n    return [t] * len(rows)\n"
+    assert [line for line, _ in slow_spots(in_loop)] == [7]
+    assert slow_spots(once) == []
 
 
 def test_linear_solutions_raise_no_alarm():

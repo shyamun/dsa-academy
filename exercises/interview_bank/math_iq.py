@@ -5,6 +5,7 @@ M = maker("math")
 NT = "foundations.math_for_dsa.number_theory"
 MOD = "foundations.math_for_dsa.modular_arithmetic"
 BITS = "foundations.math_for_dsa.bit_manipulation"
+COMB = "foundations.math_for_dsa.combinatorics"
 
 QUESTIONS = [
     M("gcd_lcm", "coding", "beginner",
@@ -225,4 +226,83 @@ set without it. Building each subset's value from that smaller subset makes one 
       followups=["How would you round n up to the next power of two?",
                  "What does x | (x + 1) do?"],
       practice={"python": "dsa.bits.subset_sums"}),
+    M("ncr_mod", "coding", "intermediate",
+      "Answer many queries C(n, k) modulo 10^9 + 7, with n up to 10^6 and 10^5 queries. Explain the cost, and what "
+      "changes if the modulus is not prime.",
+      """
+**Precompute factorials and inverse factorials once.**
+
+```python
+MOD = 10**9 + 7
+
+def build(top):
+    fact = [1] * (top + 1)
+    for i in range(1, top + 1):
+        fact[i] = fact[i - 1] * i % MOD
+    inv_fact = [1] * (top + 1)
+    inv_fact[top] = pow(fact[top], MOD - 2, MOD)   # Fermat, since MOD is prime
+    for i in range(top, 0, -1):
+        inv_fact[i - 1] = inv_fact[i] * i % MOD     # 1/(i-1)! = i / i!
+    return fact, inv_fact
+
+def ncr(n, k, fact, inv_fact):
+    if k < 0 or k > n:
+        return 0
+    return fact[n] * inv_fact[k] % MOD * inv_fact[n - k] % MOD
+```
+
+**Cost:** O(N) multiplications to build, one O(log p) `pow`, then O(1) per query. Computing factorials per query is
+O(n) each, about 10^11 steps here. `math.comb` is exact, so it builds numbers with hundreds of thousands of digits
+before you reduce them.
+
+**Why not divide?** The factorials are reduced modulo p, so `fact[n] // (fact[k] * fact[n - k])` is meaningless.
+Division modulo a prime is multiplication by the inverse.
+
+**Non-prime modulus or n >= p:** inverses may not exist. For a small n, build Pascal's triangle modulo m in
+O(n^2), which only adds. For a prime p smaller than n, Lucas' theorem splits n and k into base-p digits.
+""",
+      topics=[COMB, MOD],
+      followups=["Why can you get every inverse factorial from a single call to pow?",
+                 "How would you count grid paths that avoid one blocked cell?"],
+      practice={"python": "dsa.comb.binomials"}),
+    M("inclusion_exclusion", "conceptual", "intermediate",
+      "How many numbers from 1 to n are divisible by at least one number in a list of up to 15 divisors, with n up to "
+      "10^18? Explain inclusion-exclusion and the trap with divisors that share a factor.",
+      """
+**Counting multiples:** there are n // d multiples of d up to n. Adding n // d for each divisor counts a number
+divisible by two of them twice, so subtract the pairs, add back the triples, and so on:
+
+|A1 or ... or Am| = sum over non-empty subsets S of (-1)^(|S|+1) * n // lcm(S)
+
+**Why it counts each number once:** a number in exactly j of the sets is counted C(j, 1) - C(j, 2) + ... = 1 times,
+by the binomial theorem applied to (1 - 1)^j.
+
+**The trap:** numbers divisible by both 4 and 6 are the multiples of lcm(4, 6) = 12, not of 4 * 6 = 24. Use
+`lcm(a, b) = a // gcd(a, b) * b`. With primes the lcm is the product.
+
+```python
+from math import gcd
+
+def count_divisible(n, divisors):
+    total = 0
+    for mask in range(1, 1 << len(divisors)):
+        l, bits = 1, 0
+        for i, d in enumerate(divisors):
+            if mask >> i & 1:
+                l = l // gcd(l, d) * d
+                bits += 1
+                if l > n:
+                    break
+        if l <= n:
+            total += n // l if bits % 2 else -(n // l)
+    return total
+```
+
+**Cost:** 2^m - 1 subsets, each with up to m lcm steps: about half a million steps for m = 15, whatever n is. A loop
+over 1..n would never finish for n = 10^18. Stopping once the lcm passes n skips terms that are 0.
+""",
+      topics=[COMB, NT],
+      followups=["How would you count the numbers up to n that are coprime to n with the same idea?",
+                 "What does inclusion-exclusion cost if there are 40 divisors, and what could you do instead?"],
+      practice={"python": "dsa.comb.count_divisible"}),
 ]

@@ -3313,6 +3313,282 @@ CHALLENGES: list[dict] = [
                "        if sums[mask] == target:\n"
                "            count += 1\n"
                "    return count")]),
+    # ---- Counting and Combinatorics ----
+    ch("dsa.comb.arrangements", "foundations.math_for_dsa.combinatorics", "Distinct arrangements of a word", "beginner",
+       "Return the number of different strings you can make by reordering all the letters of `word`. Upper "
+       'and lower case count as different letters. For `"AABB"` the answer is 6: AABB, ABAB, ABBA, BAAB, '
+       "BABA and BBAA. The empty word has one arrangement, itself.\n\n"
+       "Count, do not list: a word can have 40 letters, and `itertools.permutations` is blocked while your "
+       "function runs. The answer must be an exact integer.",
+       "def arrangements(word):\n"
+       "    pass",
+       "from collections import Counter\n"
+       "from math import factorial\n"
+       "\n"
+       "def arrangements(word):\n"
+       "    result = factorial(len(word))\n"
+       "    for count in Counter(word).values():\n"
+       "        result //= factorial(count)     # swapping equal letters gives the same string\n"
+       "    return result",
+       tests=[("arrangements('AABB')", 6),
+              ("arrangements('')", 1),
+              ("arrangements('A')", 1),
+              ("arrangements('ABC')", 6),
+              ("arrangements('aA')", 2),
+              ("arrangements('ZZZZZZZZZZ')", 1),
+              ("arrangements('MISSISSIPPI')", 34650),
+              ("arrangements('BANANA')", 60),
+              ("arrangements('ABCDEFGHIJKLMNOPQRSTUVWXYZ')", 403291461126605635584000000),
+              ("arrangements('AAAAAAAAAABBBBBBBBBBCCCCCCCCCCDDDDDDDDDD')", 4705360871073570227520)],
+       setup="import itertools as _itertools\n"
+             "_real_perms = _itertools.permutations\n"
+             "_user_arrangements = arrangements\n"
+             "def _no_perms(*args, **kwargs):\n"
+             '    raise RuntimeError("itertools.permutations is blocked here: count the arrangements, do not list them")\n'
+             "def arrangements(word):\n"
+             "    swapped = [name for name, value in list(globals().items()) if value is _real_perms]\n"
+             "    _itertools.permutations = _no_perms\n"
+             "    for name in swapped:\n"
+             "        globals()[name] = _no_perms\n"
+             "    try:\n"
+             "        return _user_arrangements(word)\n"
+             "    finally:\n"
+             "        _itertools.permutations = _real_perms\n"
+             "        for name in swapped:\n"
+             "            globals()[name] = _real_perms",
+       hints=["Start from n! orderings of n letters, as if every letter were different.",
+              "If a letter appears c times, swapping those copies gives the same string, so each string was "
+              "counted c! times.",
+              "Divide n! by c! for each letter's count c. Use `//`, not `/`, so the answer stays an exact "
+              "integer."],
+       explanation="Labelling the copies of each letter makes all n letters different, with n! orderings. "
+                   "Each distinct string corresponds to c! labelled orderings for every letter that appears "
+                   "c times, because those copies can be permuted among themselves. So the answer is the "
+                   "multinomial coefficient n! / (c1! c2! ...). Dividing with `//` is exact because the "
+                   "true result is an integer; `/` gives a float, which loses digits once the answer passes "
+                   "about 2^53.",
+       wrong=[("returns n!, counting equal letters as different",
+               "from math import factorial\n"
+               "\n"
+               "def arrangements(word):\n"
+               "    return factorial(len(word))"),
+              ("divides with /, so the answer becomes a float",
+               "from collections import Counter\n"
+               "from math import factorial\n"
+               "\n"
+               "def arrangements(word):\n"
+               "    result = factorial(len(word))\n"
+               "    for count in Counter(word).values():\n"
+               "        result = result / factorial(count)\n"
+               "    return result"),
+              ("divides by each count instead of its factorial",
+               "from collections import Counter\n"
+               "from math import factorial\n"
+               "\n"
+               "def arrangements(word):\n"
+               "    result = factorial(len(word))\n"
+               "    for count in Counter(word).values():\n"
+               "        result //= count\n"
+               "    return result"),
+              ("lists every ordering and keeps the distinct ones",
+               "from itertools import permutations\n"
+               "\n"
+               "def arrangements(word):\n"
+               "    return len(set(permutations(word)))")]),
+    ch("dsa.comb.binomials", "foundations.math_for_dsa.combinatorics", "Many binomials modulo a prime", "intermediate",
+       "Given a list of queries `(n, k)` with `0 <= n, k <= 10**6`, return a list with C(n, k) modulo "
+       "`10**9 + 7` for each query, in order. C(n, k) is 0 when `k > n`. For `[(5, 2), (4, 4), (3, 5)]` the "
+       "answer is `[10, 1, 0]`.\n\n"
+       "One test has 100,000 queries with n up to 10**6, so prepare once and answer each query in O(1) or "
+       "O(log p). `math.comb` and `math.factorial` are blocked while your function runs.",
+       "def binomials(queries):\n"
+       "    pass",
+       "MOD = 10**9 + 7\n"
+       "\n"
+       "def binomials(queries):\n"
+       "    if not queries:\n"
+       "        return []\n"
+       "    top = max(n for n, _ in queries)\n"
+       "    fact = [1] * (top + 1)\n"
+       "    for i in range(1, top + 1):\n"
+       "        fact[i] = fact[i - 1] * i % MOD\n"
+       "    inv_fact = [1] * (top + 1)\n"
+       "    inv_fact[top] = pow(fact[top], MOD - 2, MOD)    # Fermat: MOD is prime\n"
+       "    for i in range(top, 0, -1):\n"
+       "        inv_fact[i - 1] = inv_fact[i] * i % MOD\n"
+       "    out = []\n"
+       "    for n, k in queries:\n"
+       "        if k > n:\n"
+       "            out.append(0)\n"
+       "        else:\n"
+       "            out.append(fact[n] * inv_fact[k] % MOD * inv_fact[n - k] % MOD)\n"
+       "    return out",
+       tests=[("binomials([(5, 2), (4, 4), (3, 5)])", [10, 1, 0]),
+              ("binomials([])", []),
+              ("binomials([(0, 0)])", [1]),
+              ("binomials([(10, 0), (10, 10), (10, 1)])", [1, 1, 10]),
+              ("binomials([(60, 30)])", [737009364]),
+              ("binomials([(0, 1), (1, 2)])", [0, 0]),
+              ("binomials([(1000, 300)]) == [_math.comb(1000, 300) % (10**9 + 7)]", True),
+              ("binomials([(10**6, 5 * 10**5)])", [996692777]),
+              ("checksum(binomials(big_queries(100000)))", 398772967)],
+       setup="import math as _math\n"
+             "_user_binomials = binomials\n"
+             "def _blocked(*args, **kwargs):\n"
+             '    raise RuntimeError("math.comb and math.factorial are blocked in this exercise")\n'
+             "def binomials(queries):\n"
+             "    real = (_math.comb, _math.factorial)\n"
+             "    swapped = {name: value for name, value in list(globals().items()) if value is real[0] or value is real[1]}\n"
+             "    _math.comb = _math.factorial = _blocked\n"
+             "    for name in swapped:\n"
+             "        globals()[name] = _blocked\n"
+             "    try:\n"
+             "        return _user_binomials(queries)\n"
+             "    finally:\n"
+             "        _math.comb, _math.factorial = real\n"
+             "        globals().update(swapped)\n"
+             "def big_queries(q):\n"
+             "    out, x = [], 12345\n"
+             "    for _ in range(q):\n"
+             "        x = (x * 1103515245 + 12345) % 2**31\n"
+             "        n = x % (10**6 + 1)\n"
+             "        x = (x * 1103515245 + 12345) % 2**31\n"
+             "        out.append((n, x % (n + 2)))\n"
+             "    return out\n"
+             "def checksum(values):\n"
+             "    return sum((i + 1) * v for i, v in enumerate(values)) % (10**9 + 7)",
+       hints=["C(n, k) = n! / (k! (n - k)!). Modulo a prime, divide by multiplying by an inverse.",
+              "Computing three factorials for every query costs O(n) per query: about 10^11 steps for the "
+              "big test.",
+              "Build fact[i] = i! mod p once, up to the largest n. Then inv_fact[top] = pow(fact[top], p - "
+              "2, p), and inv_fact[i - 1] = inv_fact[i] * i."],
+       explanation="Modulo the prime p = 10^9 + 7, division by a means multiplying by a^(p-2) mod p "
+                   "(Fermat). One pass builds every factorial up to the largest n, one `pow` gives the "
+                   "inverse of the last factorial, and a pass downwards gives every inverse factorial, "
+                   "because 1/(i - 1)! = i / i!. After that O(N) preparation each query is three table "
+                   "look-ups and two multiplications. Integer division of the reduced factorials is wrong: "
+                   "the remainders are not divisible the way the true factorials are.",
+       wrong=[("computes the three factorials for every query",
+               "MOD = 10**9 + 7\n"
+               "\n"
+               "def fact_mod(n):\n"
+               "    r = 1\n"
+               "    for i in range(2, n + 1):\n"
+               "        r = r * i % MOD\n"
+               "    return r\n"
+               "\n"
+               "def binomials(queries):\n"
+               "    out = []\n"
+               "    for n, k in queries:\n"
+               "        if k > n:\n"
+               "            out.append(0)\n"
+               "        else:\n"
+               "            d = fact_mod(k) * fact_mod(n - k) % MOD\n"
+               "            out.append(fact_mod(n) * pow(d, MOD - 2, MOD) % MOD)\n"
+               "    return out", "timeout"),
+              ("divides the reduced factorials with //",
+               "MOD = 10**9 + 7\n"
+               "\n"
+               "def binomials(queries):\n"
+               "    if not queries:\n"
+               "        return []\n"
+               "    top = max(n for n, _ in queries)\n"
+               "    fact = [1] * (top + 1)\n"
+               "    for i in range(1, top + 1):\n"
+               "        fact[i] = fact[i - 1] * i % MOD\n"
+               "    return [0 if k > n else fact[n] // (fact[k] * fact[n - k]) % MOD for n, k in queries]"),
+              ("forgets that C(n, k) is 0 when k > n",
+               "MOD = 10**9 + 7\n"
+               "\n"
+               "def binomials(queries):\n"
+               "    if not queries:\n"
+               "        return []\n"
+               "    top = max(n for n, _ in queries)\n"
+               "    fact = [1] * (top + 1)\n"
+               "    for i in range(1, top + 1):\n"
+               "        fact[i] = fact[i - 1] * i % MOD\n"
+               "    inv_fact = [pow(f, MOD - 2, MOD) for f in fact]\n"
+               "    return [fact[n] * inv_fact[k % (top + 1)] % MOD * inv_fact[n - k] % MOD for n, k in queries]"),
+              ("uses math.comb, which this exercise blocks",
+               "import math\n"
+               "\n"
+               "def binomials(queries):\n"
+               "    return [math.comb(n, k) % (10**9 + 7) for n, k in queries]")]),
+    ch("dsa.comb.count_divisible", "foundations.math_for_dsa.combinatorics", "Divisible by any of them", "intermediate",
+       "Return how many numbers from 1 to `n` are divisible by at least one number in `divisors`. `n` can "
+       "be up to 10**18, and `divisors` holds at most 15 different positive integers, which need not be "
+       "prime. For `n = 1000` and `divisors = [2, 3, 5]` the answer is 734.\n\n"
+       "Use inclusion-exclusion: a loop over 1 to n cannot finish for n = 10**18. Watch out for divisors "
+       "that share a factor, such as 4 and 6.",
+       "def count_divisible(n, divisors):\n"
+       "    pass",
+       "from math import gcd\n"
+       "\n"
+       "def count_divisible(n, divisors):\n"
+       "    total = 0\n"
+       "    m = len(divisors)\n"
+       "    for mask in range(1, 1 << m):\n"
+       "        l, size = 1, 0\n"
+       "        for i in range(m):\n"
+       "            if mask >> i & 1:\n"
+       "                l = l // gcd(l, divisors[i]) * divisors[i]   # multiples of all chosen = multiples of their lcm\n"
+       "                size += 1\n"
+       "                if l > n:\n"
+       "                    break\n"
+       "        if l <= n:\n"
+       "            total += n // l if size % 2 else -(n // l)      # odd-sized groups add, even-sized subtract\n"
+       "    return total",
+       tests=[("count_divisible(1000, [2, 3, 5])", 734),
+              ("count_divisible(10, [])", 0),
+              ("count_divisible(10, [1])", 10),
+              ("count_divisible(0, [2])", 0),
+              ("count_divisible(100, [4, 6])", 33),
+              ("count_divisible(100, [2, 4])", 50),
+              ("count_divisible(30, [7])", 4),
+              ("count_divisible(1000, [6, 10, 15])", 266),
+              ("count_divisible(10**6, [2, 3, 5, 7, 11, 13])", 808192),
+              ("count_divisible(10**18, [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47])", 861295907364149673),
+              ("count_divisible(10**18, [10**17, 3 * 10**17, 999999999989, 4, 6])", 333333333334000000),
+              ("count_divisible(10**18, [12, 18, 30, 45, 75, 100, 2**40, 3**25, 999983, 1000003, 7, 14, 21, 28, 35])", 266668133343770453)],
+       hints=["Adding n // d for each divisor counts a number divisible by two of them twice.",
+              "Inclusion-exclusion: add the counts for single divisors, subtract those for pairs, add those "
+              "for triples, and so on: one term per non-empty subset.",
+              "A number is divisible by both 4 and 6 when it is divisible by lcm(4, 6) = 12, not by 24. Use "
+              "lcm(a, b) = a // gcd(a, b) * b."],
+       explanation="Let A_d be the multiples of d up to n, with |A_d| = n // d. The union of the A_d has "
+                   "size equal to the sum over non-empty subsets S of (-1)^(|S|+1) * n // lcm(S), because a "
+                   "number in exactly j of the sets is counted C(j, 1) - C(j, 2) + ... = 1 time. With at "
+                   "most 15 divisors that is 32,767 subsets, whatever n is. Multiples of every number in S "
+                   "are the multiples of their least common multiple, which equals their product only when "
+                   "they share no factor. Stopping once the lcm passes n skips terms that add 0.",
+       wrong=[("checks every number from 1 to n",
+               "def count_divisible(n, divisors):\n"
+               "    return sum(1 for x in range(1, n + 1) if any(x % d == 0 for d in divisors))", "timeout"),
+              ("uses the product of the divisors instead of their lcm",
+               "def count_divisible(n, divisors):\n"
+               "    total = 0\n"
+               "    m = len(divisors)\n"
+               "    for mask in range(1, 1 << m):\n"
+               "        p, size = 1, 0\n"
+               "        for i in range(m):\n"
+               "            if mask >> i & 1:\n"
+               "                p *= divisors[i]\n"
+               "                size += 1\n"
+               "        total += n // p if size % 2 else -(n // p)\n"
+               "    return total"),
+              ("adds n // d for each divisor and nothing else",
+               "def count_divisible(n, divisors):\n"
+               "    return sum(n // d for d in divisors)"),
+              ("adds every term, forgetting to subtract the even-sized groups",
+               "from math import lcm\n"
+               "\n"
+               "def count_divisible(n, divisors):\n"
+               "    total = 0\n"
+               "    m = len(divisors)\n"
+               "    for mask in range(1, 1 << m):\n"
+               "        chosen = [divisors[i] for i in range(m) if mask >> i & 1]\n"
+               "        total += n // lcm(*chosen)\n"
+               "    return total")]),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}

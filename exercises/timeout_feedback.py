@@ -4,8 +4,9 @@ The test harness prints one result per test as soon as the test finishes, so aft
 arrive are exactly the tests that finished, in order. The next test is the one that ran out of time.
 
 `slow_spots(code)` reads the learner's code (without running it) and points at the usual causes of slow Python:
-a loop inside a loop, a whole-list operation inside a loop, a list used for membership tests, repeated string or list
-concatenation, and recursion that calls itself more than once without a memo. These are suggestions, so the wording
+a loop inside a loop (also a call, inside a loop, to a function of the learner's that loops), a whole-list operation
+inside a loop, a list used for membership tests, repeated string or list concatenation, and recursion that calls
+itself more than once without a memo. These are suggestions, so the wording
 says "likely".
 """
 from __future__ import annotations
@@ -20,7 +21,8 @@ _WHOLE_LIST_FUNCS = {"sum", "max", "min", "sorted", "list", "tuple", "set", "any
 _CACHE_DECORATORS = {"cache", "lru_cache", "cached"}
 
 # Order of the messages when several apply: the most specific first.
-_RANK = {"recursion": 0, "pop0": 1, "insert0": 1, "list_in": 2, "method": 2, "whole": 3, "per_call": 3, "slice": 4,
+_RANK = {"recursion": 0, "pop0": 1, "insert0": 1, "list_in": 2, "method": 2, "whole": 3, "per_call": 3,
+         "loop_call": 3, "slice": 4,
          "concat": 4, "string": 4, "nested": 5, "big_range": 6}
 _KEY_FUNCS = {"sorted", "min", "max", "sort", "nlargest", "nsmallest"}
 
@@ -44,7 +46,9 @@ def _is_zero(node) -> bool:
 
 
 class _Scanner(ast.NodeVisitor):
-    def __init__(self):
+    def __init__(self, looping_funcs: frozenset = frozenset()):
+        self.looping_funcs = looping_funcs   # the learner's own functions that contain a loop
+        self.current: str | None = None      # name of the function being scanned
         self.depth = 0
         self.found: dict[int, tuple[str, str]] = {}
         self.list_names: set[str] = set()
@@ -167,6 +171,10 @@ class _Scanner(ast.NodeVisitor):
                     self.add(node, "method", f"`{obj}.{f.attr}(...)` inside a loop scans the list from the start "
                                              "each time: O(n) per call. A dictionary or a set can usually answer "
                                              "in O(1).")
+            elif _name(f) in self.looping_funcs and _name(f) != self.current:
+                self.add(node, "loop_call", f"`{_name(f)}(...)` runs a loop of its own, and here it is called inside "
+                                            "a loop, so the two loops multiply. Can you work out its results once, "
+                                            "before the loop, and look them up (a table or a dictionary)?")
             elif _name(f) in _WHOLE_LIST_FUNCS and len(node.args) == 1 and self._is_collection(node.args[0]):
                 self.add(node, "whole", f"`{_name(f)}(...)` inside a loop goes over a whole collection every time. "
                                         "Can you keep the answer up to date as you go (a running sum, a heap, a "
@@ -211,8 +219,9 @@ class _Scanner(ast.NodeVisitor):
 
     # -- functions: the loop depth restarts, and recursion is checked
     def visit_FunctionDef(self, node):
-        saved = (self.depth, set(self.list_names), set(self.str_names), self.params, self.method)
+        saved = (self.depth, set(self.list_names), set(self.str_names), self.params, self.method, self.current)
         self.depth = 0
+        self.current = node.name
         for arg in node.args.args:
             self.list_names.discard(arg.arg)
             self.str_names.discard(arg.arg)
@@ -221,7 +230,7 @@ class _Scanner(ast.NodeVisitor):
         self._in_class = False
         self._check_recursion(node)
         self.generic_visit(node)
-        self.depth, self.list_names, self.str_names, self.params, self.method = saved
+        self.depth, self.list_names, self.str_names, self.params, self.method, self.current = saved
 
     _in_class = False
 
@@ -281,7 +290,9 @@ def slow_spots(code: str, limit: int = 4) -> list[tuple[int, str]]:
         tree = ast.parse(code)
     except SyntaxError:
         return []
-    scanner = _Scanner()
+    looping = frozenset(f.name for f in tree.body if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef))
+                        and any(isinstance(n, _LOOPS + _COMPS) for n in ast.walk(f)))
+    scanner = _Scanner(looping)
     scanner.visit(tree)
     ranked = sorted(scanner.found.items(), key=lambda kv: (_RANK[kv[1][0]], kv[0]))
     return [(line, text) for line, (_, text) in ranked[:limit]]
