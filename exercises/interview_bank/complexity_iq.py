@@ -7,6 +7,7 @@ ASYM = "foundations.complexity.asymptotic_notation"
 TIME = "foundations.complexity.time_complexity"
 SPACE = "foundations.complexity.space_complexity"
 AMORT = "foundations.complexity.amortized_analysis"
+REC = "foundations.complexity.recurrences"
 
 QUESTIONS = [
     C("algorithm_correctness", "conceptual", "beginner",
@@ -283,4 +284,60 @@ O(1) at both ends.
       followups=["Can you implement a stack with two queues? What does it cost?",
                  "How would you make every operation worst-case O(1)?"],
       practice={"python": "dsa.amort.two_stack_queue"}),
+    C("master_theorem", "analysis", "intermediate",
+      "State the master theorem and use it on T(n) = 2T(n/2) + n, T(n) = 3T(n/2) + n and T(n) = 2T(n/2) + n^2. "
+      "Why does it work?",
+      """
+For **T(n) = a T(n/b) + Θ(n^d)** with a ≥ 1, b > 1, compare d with the critical exponent **c = log_b a**:
+
+| Case | Condition | Solution | Where the work is |
+|---|---|---|---|
+| 1 | d < c | Θ(n^c) | the leaves |
+| 2 | d = c | Θ(n^d log n) | every level equally |
+| 3 | d > c | Θ(n^d) | the root |
+
+- **2T(n/2) + n**: c = log_2 2 = 1 = d → Θ(n log n) (merge sort).
+- **3T(n/2) + n**: c = log_2 3 ≈ 1.585 > 1 → Θ(n^1.585) (Karatsuba).
+- **2T(n/2) + n^2**: c = 1 < 2 → Θ(n^2).
+
+**Why.** Level i of the recursion tree has a^i calls of size n/b^i, so it costs n^d · (a/b^d)^i. That is a geometric
+series with ratio r = a/b^d over log_b n levels. If r < 1 the first term (the root, n^d) dominates; if r = 1 every
+level costs n^d and there are log_b n of them; if r > 1 the last level dominates, and there are a^(log_b n) =
+n^(log_b a) leaves.
+
+Limits: it needs equal-sized subproblems that shrink by a factor. T(n) = T(n − 1) + n (Θ(n^2)) and
+T(n) = 2T(n − 1) + 1 (Θ(2^n)) must be unrolled instead, and unequal splits need a recursion tree.
+""",
+      topics=[REC],
+      followups=["Solve T(n) = T(n/3) + T(2n/3) + n.",
+                 "Why can't the master theorem handle T(n) = 2T(n/2) + n / log n?"],
+      practice={"python": "dsa.rec.master_case"}),
+    C("recurrence_from_code", "analysis", "intermediate",
+      "Here is a recursive solution: `def f(n): return 1 if n <= 1 else f(n - 1) + f(n - 1)`. What is its "
+      "complexity, and how would you fix it?",
+      """
+Write the recurrence: two calls on n − 1 plus constant work, so **T(n) = 2T(n − 1) + 1**. It is not a divide and
+conquer recurrence (the size drops by 1, not by a factor), so unroll it:
+
+T(n) = 2T(n − 1) + 1 = 4T(n − 2) + 2 + 1 = ... = 2^(n−1) T(1) + (2^(n−1) − 1) = 2^n − 1 calls.
+
+So it is **Θ(2^n)** time. The stack is only n deep, so **Θ(n)** space.
+
+Both calls compute the same value. Compute it once:
+
+```python
+def f(n):
+    if n <= 1:
+        return 1
+    half = f(n - 1)
+    return half + half       # T(n) = T(n - 1) + 1 -> Θ(n)
+```
+
+Better still, notice that f(n) = 2^(n−1) and compute it in O(log n) multiplications with fast exponentiation, or with
+`1 << (n - 1)`. The same pattern (identical repeated calls) is what memoization fixes in Fibonacci-like recursions.
+""",
+      topics=[REC, "algorithm_design.dynamic_programming.dp_basics"],
+      followups=["What changes if the two calls are f(n - 1) and f(n - 2)?",
+                 "How deep is the recursion, and can it hit Python's limit?"],
+      practice={"python": "dsa.rec.evaluate_recurrence"}),
 ]

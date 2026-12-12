@@ -6,6 +6,7 @@ ASYM = "foundations.complexity.asymptotic_notation"
 TIME = "foundations.complexity.time_complexity"
 SPACE = "foundations.complexity.space_complexity"
 AMORT = "foundations.complexity.amortized_analysis"
+REC = "foundations.complexity.recurrences"
 
 QUESTIONS = [
     # ---- What Is an Algorithm? ----
@@ -520,4 +521,94 @@ QUESTIONS = [
           "Appends and dict insertions occasionally resize and copy everything; a two-stack queue occasionally moves "
           "a whole stack. `list.pop()` from the end never needs to copy, and `deque.appendleft` is worst-case O(1) "
           "because a deque is a linked list of fixed-size blocks."),
+    # ---- Recurrences and the Master Theorem ----
+    mcq("rec-01", REC, "beginner",
+        "Which recurrence describes this function's running time?",
+        ["T(n) = T(n/2) + 1", "T(n) = 2T(n/2) + 1", "T(n) = 2T(n/2) + n", "T(n) = T(n - 1) + n"],
+        2,
+        "Two recursive calls on halves give 2T(n/2). The slices and the merge loop each touch n elements: Θ(n) "
+        "work outside the calls. This is merge sort's recurrence, Θ(n log n).",
+        code="def f(nums):\n"
+             "    if len(nums) <= 1:\n"
+             "        return nums\n"
+             "    mid = len(nums) // 2\n"
+             "    return merge(f(nums[:mid]), f(nums[mid:]))   # merge is a linear loop"),
+    numeric("rec-02", REC, "beginner",
+            "How many moves does the optimal Towers of Hanoi solution need for 12 discs?",
+            4095,
+            "T(n) = 2T(n - 1) + 1 with T(0) = 0 solves to 2^n - 1. For 12 discs: 4096 - 1 = 4095.",
+            tol=0, verify="2**12 - 1"),
+    mcq("rec-03", REC, "intermediate",
+        "Solve T(n) = 4T(n/2) + n.",
+        ["Θ(n)", "Θ(n log n)", "Θ(n^2)", "Θ(n^2 log n)"],
+        2,
+        "a = 4, b = 2, so log_b a = 2, which is bigger than d = 1: the leaves dominate and T(n) = Θ(n^2). The level "
+        "sums n, 2n, 4n, ... double, so the bottom level (n^2 leaves) outweighs the rest."),
+    mcq("rec-04", REC, "intermediate",
+        "Solve T(n) = 2T(n/2) + n^2.",
+        ["Θ(n)", "Θ(n log n)", "Θ(n^2)", "Θ(n^2 log n)"],
+        2,
+        "log_2 2 = 1 < d = 2: the root dominates. Level sums n^2, n^2/2, n^2/4, ... form a geometric series bounded "
+        "by 2n^2, so T(n) = Θ(n^2)."),
+    tf("rec-05", REC, "intermediate",
+       "The master theorem shows that T(n) = 2T(n - 1) + 1 is Θ(n).",
+       False,
+       "The master theorem needs subproblems of size n/b with b > 1. Here the size only drops by 1, and the number of "
+       "calls doubles at every level: T(n) = 2^n - 1, exponential."),
+    output("rec-06", REC, "beginner",
+           "calls = 0\n"
+           "def search(lo, hi):\n"
+           "    global calls\n"
+           "    calls += 1\n"
+           "    if hi - lo <= 1:\n"
+           "        return\n"
+           "    search((lo + hi) // 2, hi)\n"
+           "search(0, 2000)\n"
+           "print(calls)",
+           "12",
+           "The call keeps the right half, which has ceil(len / 2) items: 2000, 1000, 500, 250, 125, 63, 32, 16, 8, 4, "
+           "2, 1. That is ceil(log2 n) + 1 = 12 calls. Halving with floor instead (n // 2) would give "
+           "floor(log2 n) + 1 = 11. Rounding changes the count by at most one, never the Θ(log n) class."),
+    numeric("rec-07", REC, "intermediate",
+            "Merge sort's merges write every element once per level. How many element writes do they make in total "
+            "when sorting 8192 items (a power of two)?",
+            106496,
+            "n log2 n = 8192 × 13 = 106,496: 13 levels of merging, each writing all 8192 elements.",
+            tol=0, verify="8192 * 13"),
+    multi("rec-08", REC, "intermediate",
+          "Which recurrences solve to Θ(n log n)? Select all that apply.",
+          ["T(n) = 2T(n/2) + n", "T(n) = T(n/2) + n", "T(n) = 4T(n/4) + n", "T(n) = 3T(n/3) + n",
+           "T(n) = 2T(n/2) + 1"],
+          [0, 2, 3],
+          "For aT(n/a) + n we have log_a a = 1 = d: case 2, Θ(n log n). T(n/2) + n has log_2 1 = 0 < 1: root "
+          "dominates, Θ(n). 2T(n/2) + 1 has log_2 2 = 1 > 0: leaves dominate, Θ(n)."),
+    mcq("rec-09", REC, "intermediate",
+        "Fast exponentiation computes `half = power(x, n // 2)` once and returns `half * half` (times x if n is odd). "
+        "A buggy version returns `power(x, n // 2) * power(x, n // 2)`. What are their costs in multiplications?",
+        ["Both Θ(log n)", "Θ(log n) and Θ(n)", "Θ(log n) and Θ(n log n)", "Both Θ(n)"],
+        1,
+        "One call per level gives T(n) = T(n/2) + 1 = Θ(log n). Two calls give T(n) = 2T(n/2) + 1, whose leaves "
+        "dominate: Θ(n), no better than multiplying n times."),
+    numeric("rec-10", REC, "advanced",
+            "Karatsuba multiplication satisfies T(n) = 3T(n/2) + Θ(n). To three decimal places, what is the exponent "
+            "c in T(n) = Θ(n^c)?",
+            1.585,
+            "log_2 3 is about 1.58496, which is larger than d = 1, so the leaves dominate: Θ(n^1.585). Using four "
+            "half-size products would give log_2 4 = 2, no better than schoolbook multiplication.",
+            tol=0.0005, verify="__import__('math').log2(3)"),
+    tf("rec-11", REC, "advanced",
+       "In case 2 of the master theorem (d = log_b a), the extra log factor appears because each of the about "
+       "log_b n levels of the recursion tree does the same amount of work.",
+       True,
+       "When a/b^d = 1, level i costs a^i (n/b^i)^d = n^d for every i. Summing n^d over log_b n levels gives "
+       "Θ(n^d log n)."),
+    output("rec-12", REC, "advanced",
+           "from functools import lru_cache\n"
+           "@lru_cache(maxsize=None)\n"
+           "def T(n):\n"
+           "    return 1 if n < 2 else 3 * T(n // 2) + n\n"
+           "print(T(64), round(T(128) / T(64), 2))",
+           "2059 3.06",
+           "T(64) unrolls to 2059. The doubling ratio 3.06 settles towards 2^(log2 3) = 3 as n grows, the signature of "
+           "Θ(n^log2 3), not of Θ(n log n) (just above 2) or Θ(n^2) (4)."),
 ]

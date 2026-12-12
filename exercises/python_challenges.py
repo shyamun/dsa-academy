@@ -456,6 +456,107 @@ CHALLENGES: list[dict] = [
                    "operations cost O(n) in total: O(1) amortised each, although one pop can move many items. "
                    "Moving items back to inbox after each pop, or using `list.pop(0)`, makes the 300,000-operation "
                    "test quadratic."),
+    # ---- foundations.complexity.recurrences ----
+    ch("dsa.rec.evaluate_recurrence", "foundations.complexity.recurrences", "Evaluate a divide-and-conquer recurrence",
+       "intermediate",
+       "Return the exact value of the recurrence\n\n"
+       "    T(n) = a * T(n // b) + n**d   for n >= b\n"
+       "    T(n) = 1                      for n < b\n\n"
+       "for non-negative integers `n` and `d`, `a >= 1` and `b >= 2`. The tests include `a = 3` and `n = 10**18`. "
+       "Calling `T(n // b)` `a` times would make about 3^37 calls there, so notice that all `a` subproblems are the "
+       "same.",
+       "def evaluate(a, b, d, n):\n    pass",
+       "def evaluate(a, b, d, n):\n"
+       "    # Walk down the single chain of sizes n, n // b, n // b**2, ... then build T back up.\n"
+       "    sizes = []\n"
+       "    while n >= b:\n"
+       "        sizes.append(n)\n"
+       "        n //= b\n"
+       "    value = 1                      # T of the first size below b\n"
+       "    for size in reversed(sizes):\n"
+       "        value = a * value + size ** d\n"
+       "    return value",
+       tests=[("evaluate(2, 2, 1, 1)", 1), ("evaluate(2, 2, 1, 2)", 4), ("evaluate(2, 2, 1, 8)", 32),
+              ("evaluate(1, 2, 0, 1024)", 11), ("evaluate(2, 2, 0, 1024)", 2047),
+              ("evaluate(4, 2, 1, 16)", 496), ("evaluate(2, 3, 2, 100)", 12750),
+              ("evaluate(3, 2, 1, 10**6)", 5178016663), ("evaluate(1, 10, 1, 999)", 1099),
+              ("evaluate(3, 2, 1, 10**18)", 58847625880429507386215455294)],
+       hints=["`T(n // b)` is the same number every time you need it. Compute it once and multiply by a.",
+              "There is then only one call per level, so the depth is about log_b n: fine even for 10**18.",
+              "Python integers never overflow, so the exact value can have dozens of digits."],
+       explanation="With the repeated call computed once, the work is Θ(log_b n) arithmetic steps. Evaluating a "
+                   "recurrence exactly like this is how you test a closed form or a master-theorem prediction: the "
+                   "ratio T(2n) / T(n) is about 2^(log_b a), 2^d or a bit more than 2^d, depending on the case."),
+    ch("dsa.rec.master_case", "foundations.complexity.recurrences", "Which master theorem case?", "intermediate",
+       "For `T(n) = a T(n/b) + Θ(n**d)` with integers `a >= 1`, `b >= 2` and `d >= 0`, return the asymptotic "
+       "solution as a string:\n\n"
+       "- `\"n^c\"` when the leaves dominate (d < log_b a), with `c` written as `log_b a` rounded to 3 decimals, "
+       "for example `\"n^1.585\"`, or as an integer if it is a whole number, for example `\"n^2\"`;\n"
+       "- `\"n^d log n\"` when d = log_b a, for example `\"n^1 log n\"` (and `\"log n\"` when d = 0);\n"
+       "- `\"n^d\"` when the root dominates, for example `\"n^3\"` (and `\"1\"` when d = 0).\n\n"
+       "Careful: `math.log(125, 5)` is `3.0000000000000004` in floating point, so compare with integers where you "
+       "can.",
+       "def master_case(a, b, d):\n    pass",
+       "def master_case(a, b, d):\n"
+       "    import math\n"
+       "    power = b ** d                 # compare b^d with a exactly instead of d with log_b a\n"
+       "    if power == a:\n"
+       "        return \"log n\" if d == 0 else f\"n^{d} log n\"\n"
+       "    if power > a:\n"
+       "        return \"1\" if d == 0 else f\"n^{d}\"\n"
+       "    # leaves dominate: is log_b a a whole number?\n"
+       "    c, k = 0, 1\n"
+       "    while k < a:\n"
+       "        k *= b\n"
+       "        c += 1\n"
+       "    if k == a:\n"
+       "        return f\"n^{c}\"\n"
+       "    return f\"n^{math.log(a) / math.log(b):.3f}\"",
+       tests=[("master_case(2, 2, 1)", "n^1 log n"), ("master_case(1, 2, 0)", "log n"),
+              ("master_case(2, 2, 0)", "n^1"), ("master_case(3, 2, 1)", "n^1.585"), ("master_case(4, 2, 1)", "n^2"),
+              ("master_case(2, 2, 2)", "n^2"), ("master_case(7, 2, 2)", "n^2.807"),
+              ("master_case(1, 2, 1)", "n^1"), ("master_case(8, 2, 3)", "n^3 log n"),
+              ("master_case(125, 5, 3)", "n^3 log n"), ("master_case(125, 5, 2)", "n^3"),
+              ("master_case(1, 3, 0)", "log n"), ("master_case(9, 3, 1)", "n^2"), ("master_case(2, 4, 1)", "n^1")],
+       hints=["The critical exponent is log_b a. Compare it with d.",
+              "d < log_b a is the same as b**d < a for these integer inputs, and equality is b**d == a. Integer "
+              "comparisons are exact; floating-point logarithms are not.",
+              "To print log_b a as an integer when it is one, check whether some power of b equals a."],
+       explanation="b^d against a decides the case: the root's work n^d against the a^(log_b n) = n^(log_b a) "
+                   "leaves. Case 1 gives Θ(n^(log_b a)), case 2 Θ(n^d log n), case 3 Θ(n^d). Comparing with "
+                   "floating-point logarithms misclassifies inputs such as a = 125, b = 5, d = 3, which is exactly "
+                   "case 2."),
+    ch("dsa.rec.hanoi_moves", "foundations.complexity.recurrences", "Towers of Hanoi", "beginner",
+       "Return the list of moves that transfers `n` discs from peg `\"A\"` to peg `\"C\"`, using peg `\"B\"`, "
+       "never placing a larger disc on a smaller one. Each move is a two-letter string such as `\"AC\"` (top disc "
+       "of A onto C). Use the fewest possible moves.",
+       "def hanoi_moves(n, src=\"A\", dst=\"C\", via=\"B\"):\n    pass",
+       "def hanoi_moves(n, src=\"A\", dst=\"C\", via=\"B\"):\n"
+       "    if n == 0:\n"
+       "        return []\n"
+       "    return (hanoi_moves(n - 1, src, via, dst)      # park n - 1 discs on the spare peg\n"
+       "            + [src + dst]                         # move the largest disc\n"
+       "            + hanoi_moves(n - 1, via, dst, src))  # bring the n - 1 discs back on top",
+       tests=[("hanoi_moves(0)", []), ("hanoi_moves(1)", ["AC"]), ("hanoi_moves(2)", ["AB", "AC", "BC"]),
+              ("hanoi_moves(3)", ["AC", "AB", "CB", "AC", "BA", "BC", "AC"]),
+              ("len(hanoi_moves(10))", 1023), ("len(hanoi_moves(16))", 65535),
+              ("is_valid_solution(hanoi_moves(10), 10)", True), ("is_valid_solution(hanoi_moves(13), 13)", True)],
+       setup="def is_valid_solution(moves, n):\n"
+             "    pegs = {'A': list(range(n, 0, -1)), 'B': [], 'C': []}\n"
+             "    for m in moves:\n"
+             "        a, b = m[0], m[1]\n"
+             "        if not pegs[a] or (pegs[b] and pegs[b][-1] < pegs[a][-1]):\n"
+             "            return False\n"
+             "        pegs[b].append(pegs[a].pop())\n"
+             "    return pegs['C'] == list(range(n, 0, -1)) and len(moves) == 2 ** n - 1",
+       hints=["To move the largest disc from A to C, the other n - 1 discs must all be on B.",
+              "So: move n - 1 discs from A to B (using C), move the largest disc, move n - 1 discs from B to C (using "
+              "A).",
+              "The base case is n = 0: no moves."],
+       explanation="T(n) = 2T(n - 1) + 1 with T(0) = 0 gives T(n) = 2^n - 1, and no solution can be shorter, "
+                   "because the largest disc must move at least once and everything else must move off it and back "
+                   "on. The list has 2^n - 1 moves, so the time is Θ(2^n) (plus list copying from the `+`), while the "
+                   "recursion is only n deep."),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}

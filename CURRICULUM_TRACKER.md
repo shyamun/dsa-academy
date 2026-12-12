@@ -21,22 +21,22 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Status | Topics | Share |
 |---|---|---|
 | Verified | 0 | 0.0 % |
-| Tested | 5 | 5.2 % |
+| Tested | 6 | 6.2 % |
 | Implemented | 0 | 0.0 % |
 | In Progress | 0 | 0.0 % |
-| Not Started | 91 | 94.8 % |
+| Not Started | 90 | 93.8 % |
 
-* Authored lessons: 5 / 96
-* Topics with ≥ 10 quiz questions: 5 / 96 (total questions: 60)
+* Authored lessons: 6 / 96
+* Topics with ≥ 10 quiz questions: 6 / 96 (total questions: 72)
 * Topics with an interactive visualisation: 0
-* Topics with auto-checked Python exercises: 5
-* Topics with interview questions: 10
+* Topics with auto-checked Python exercises: 6
+* Topics with interview questions: 12
 
 ## By domain
 
 | Domain | Topics | Lessons | In progress | Not started | Viz | Exercises | Quiz ≥ 10 |
 |---|---|---|---|---|---|---|---|
-| Foundations | 17 | 5 | 0 | 12 | 0 | 5 | 5 |
+| Foundations | 17 | 6 | 0 | 11 | 0 | 6 | 6 |
 | Linear Data Structures | 17 | 0 | 0 | 17 | 0 | 0 | 0 |
 | Searching and Sorting | 11 | 0 | 0 | 11 | 0 | 0 | 0 |
 | Trees | 10 | 0 | 0 | 10 | 0 | 0 | 0 |
@@ -58,7 +58,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Analysing Running Time | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | Space Complexity | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | Amortized Analysis | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
-| Recurrences and the Master Theorem | Not Started | — | — | — | — | — | — | 0 |
+| Recurrences and the Master Theorem | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 
 #### Python for DSA
 
@@ -245,7 +245,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 
 | Topic | Status | Content | Math | Code | Viz | Exercises | Tests | Quiz Qs |
 |---|---|---|---|---|---|---|---|---|
-| Memoization and Tabulation | Not Started | — | — | — | — | — | — | 0 |
+| Memoization and Tabulation | Not Started | ◐ | — | — | — | — | — | 0 |
 | 1-D Dynamic Programming | Not Started | — | — | — | — | — | — | 0 |
 | Grid Dynamic Programming | Not Started | — | — | — | — | — | — | 0 |
 | Knapsack Problems | Not Started | — | — | — | — | — | — | 0 |
