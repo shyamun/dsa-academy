@@ -10121,6 +10121,301 @@ CHALLENGES: list[dict] = [
                "            dq.pop()\n"
                "        dq.append(i)\n"
                "    return best[-1]")]),
+    # ---- Linear Search ----
+    ch("dsa.lin.first_match", "searching_sorting.searching.linear_search", "First item that passes a test", "beginner",
+       "Write `first_match(items, test)` that returns the index of the first item for which `test(item)` is "
+       "true, or -1 if there is none. `test` is a function that returns `True` or `False`.\n\n"
+       "`first_match([3, 8, 12, 5], lambda x: x > 7)` is 1.\n\n"
+       "The tests count how many times `test` is called: stop as soon as you find a match, so an item at "
+       "position p costs p + 1 calls.",
+       "def first_match(items, test):\n"
+       "    pass",
+       "def first_match(items, test):\n"
+       "    for i, item in enumerate(items):\n"
+       "        if test(item):\n"
+       "            return i                            # stop at the first item that passes\n"
+       "    return -1",
+       tests=[("first_match([3, 8, 12, 5], lambda x: x > 7)", 1),
+              ("first_match([3, 8, 12, 5], lambda x: x > 20)", -1),
+              ("first_match([], lambda x: True)", -1),
+              ("first_match(['pear', 'fig', 'plum'], lambda w: len(w) == 3)", 1),
+              ("first_match([0, 0, 0], lambda x: x == 0)", 0),
+              ("first_match(iter([4, 9, 16]), lambda x: x % 2 == 1)", 1),
+              ("calls_used(1000, 10)", (10, 11)),
+              ("calls_used(1000, 999)", (999, 1000)),
+              ("calls_used(1000, -1)", (-1, 1000)),
+              ("big(300000)", (53234, -1))],
+       setup="def lcg(n, seed, mod):\n"
+             "    out, x = [], seed\n"
+             "    for _ in range(n):\n"
+             "        x = (x * 1103515245 + 12345) % 2147483648\n"
+             "        out.append((x >> 10) % mod)\n"
+             "    return out\n"
+             "def calls_used(n, pos):\n"
+             "    calls = [0]\n"
+             "    def test(x):\n"
+             "        calls[0] += 1\n"
+             "        return x == pos\n"
+             "    got = first_match(list(range(n)), test)\n"
+             "    return got, calls[0]\n"
+             "def big(n):\n"
+             "    a = lcg(n, 3, 10 ** 6)\n"
+             "    return first_match(a, lambda x: x > 999990), first_match(a, lambda x: x < 0)",
+       hints=["Loop over the items with `enumerate`, so you have both the index and the item.",
+              "Return the index as soon as `test(item)` is true; there is no need to look further.",
+              "Only after the loop has looked at every item do you know there is no match: return -1 there."],
+       explanation="This is linear search with a condition instead of an equality test. It works on any "
+                   "iterable, even one you can read only once, because it never goes back. Finding the item "
+                   "at position p calls `test` p + 1 times, and a missing item costs one call per item: O(n) "
+                   "in the worst case. The same idea in one line is `next((i for i, x in enumerate(items) if "
+                   "test(x)), -1)`.",
+       wrong=[("collects every match and takes the first",
+               "def first_match(items, test):\n"
+               "    hits = [i for i, item in enumerate(items) if test(item)]\n"
+               "    return hits[0] if hits else -1"),
+              ("keeps going and returns the last match",
+               "def first_match(items, test):\n"
+               "    found = -1\n"
+               "    for i, item in enumerate(items):\n"
+               "        if test(item):\n"
+               "            found = i\n"
+               "    return found"),
+              ("returns -1 as soon as the first item fails",
+               "def first_match(items, test):\n"
+               "    for i, item in enumerate(items):\n"
+               "        if test(item):\n"
+               "            return i\n"
+               "        else:\n"
+               "            return -1\n"
+               "    return -1"),
+              ("returns the item instead of its index",
+               "def first_match(items, test):\n"
+               "    for item in items:\n"
+               "        if test(item):\n"
+               "            return item\n"
+               "    return -1")]),
+    ch("dsa.lin.first_common", "searching_sorting.searching.linear_search", "First value that is also in another list", "beginner",
+       "Write `first_common(a, b)` that returns the first value in `a` (scanning `a` from the start) that "
+       "also appears somewhere in `b`, or `None` if there is none. The values are integers.\n\n"
+       "`first_common([5, 1, 7, 3], [3, 7, 9])` is 7.\n\n"
+       "The tests count equality and order comparisons (`==`, `!=`, `<`, `<=`, `>`, `>=`) between values and "
+       "allow at most 2 per value in `a` and `b` together, so searching the list `b` once for every value of "
+       "`a` is too slow.",
+       "def first_common(a, b):\n"
+       "    pass",
+       "def first_common(a, b):\n"
+       "    seen = set(b)                               # one hash lookup per value of a instead of a scan of b\n"
+       "    for x in a:\n"
+       "        if x in seen:\n"
+       "            return x\n"
+       "    return None",
+       tests=[("first_common([5, 1, 7, 3], [3, 7, 9])", 7),
+              ("first_common([1, 2], [3, 4])", None),
+              ("first_common([], [1])", None),
+              ("first_common([4, 4, 2], [2, 4])", 4),
+              ("first_common([8, 6, 6], [6, 6, 6])", 6),
+              ("first_common([-3, 0, 3], [0, -3])", -3),
+              ("few_compares(3000, 2000)", True),
+              ("few_compares(2000, 3000)", True),
+              ("matches_brute()", True),
+              ("big(200000)", (400010, 663665, None))],
+       setup="def lcg(n, seed, mod):\n"
+             "    out, x = [], seed\n"
+             "    for _ in range(n):\n"
+             "        x = (x * 1103515245 + 12345) % 2147483648\n"
+             "        out.append((x >> 10) % mod)\n"
+             "    return out\n"
+             "class Val(int):\n"
+             "    \"\"\"An int that counts comparisons in Val.compares; hashing stays free.\"\"\"\n"
+             "    compares = 0\n"
+             "    __hash__ = int.__hash__\n"
+             "    def __eq__(self, o):\n"
+             "        Val.compares += 1\n"
+             "        return int.__eq__(self, o)\n"
+             "    def __ne__(self, o):\n"
+             "        Val.compares += 1\n"
+             "        return int.__ne__(self, o)\n"
+             "    def __lt__(self, o):\n"
+             "        Val.compares += 1\n"
+             "        return int.__lt__(self, o)\n"
+             "    def __le__(self, o):\n"
+             "        Val.compares += 1\n"
+             "        return int.__le__(self, o)\n"
+             "    def __gt__(self, o):\n"
+             "        Val.compares += 1\n"
+             "        return int.__gt__(self, o)\n"
+             "    def __ge__(self, o):\n"
+             "        Val.compares += 1\n"
+             "        return int.__ge__(self, o)\n"
+             "def brute(a, b):\n"
+             "    for x in a:\n"
+             "        if x in b:\n"
+             "            return x\n"
+             "    return None\n"
+             "def few_compares(n, m):\n"
+             "    a = [Val(v) for v in lcg(n, 7, 10 ** 6)]\n"
+             "    b = [Val(v + 10 ** 6) for v in lcg(m, 8, 10 ** 6)]      # no value of b is in a ...\n"
+             "    b[m // 2] = Val(int(a[n - 5]))                         # ... except this one\n"
+             "    Val.compares = 0\n"
+             "    got = first_common(a, b)\n"
+             "    return got == int(a[n - 5]) and Val.compares <= 2 * (n + m)\n"
+             "def matches_brute():\n"
+             "    for seed in range(60):\n"
+             "        a, b = lcg(seed % 9, seed, 12), lcg(seed % 7, seed + 100, 12)\n"
+             "        if first_common(list(a), list(b)) != brute(a, b):\n"
+             "            return a, b\n"
+             "    return True\n"
+             "def big(n):\n"
+             "    a, b = lcg(n, 21, 10 ** 9), lcg(n, 22, 10 ** 9)\n"
+             "    return first_common(a, b), first_common(a, [a[-1]]), first_common(a, [-1])",
+       hints=["For each value of `a`, in order, you need to know quickly whether it is in `b`.",
+              "`x in b` scans the whole list `b` when x is missing. Build a set from `b` once, before the "
+              "loop.",
+              "Loop over `a` and return the first value that is in the set; return `None` after the loop."],
+       explanation="`x in b` on a list is itself a linear search, so doing it for every value of `a` costs up "
+                   "to len(a) * len(b) comparisons. A set built once from `b` answers each membership "
+                   "question by hashing, with an equality check only when the hashes match, so the whole "
+                   "function is O(len(a) + len(b)) on average. The order of the answer still comes from "
+                   "scanning `a` from the start.",
+       wrong=[("searches the list b for every value of a",
+               "def first_common(a, b):\n"
+               "    for x in a:\n"
+               "        if x in b:\n"
+               "            return x\n"
+               "    return None"),
+              ("returns the first value of b that is in a",
+               "def first_common(a, b):\n"
+               "    seen = set(a)\n"
+               "    for x in b:\n"
+               "        if x in seen:\n"
+               "            return x\n"
+               "    return None"),
+              ("intersects two sets and takes any common value",
+               "def first_common(a, b):\n"
+               "    both = set(a) & set(b)\n"
+               "    return min(both) if both else None"),
+              ("sorts b and binary searches it",
+               "import bisect\n"
+               "\n"
+               "def first_common(a, b):\n"
+               "    s = sorted(b)\n"
+               "    for x in a:\n"
+               "        i = bisect.bisect_left(s, x)\n"
+               "        if i < len(s) and s[i] == x:\n"
+               "            return x\n"
+               "    return None")]),
+    ch("dsa.lin.min_and_max", "searching_sorting.searching.linear_search", "Minimum and maximum in fewer comparisons", "intermediate",
+       "Write `min_and_max(a)` that returns the pair `(smallest, largest)` of a non-empty list of numbers.\n\n"
+       "`min_and_max([4, 9, 1, 7])` is `(1, 9)`.\n\n"
+       "The tests count order comparisons (`<`, `<=`, `>`, `>=`, and those inside `min`, `max` and `sorted`) "
+       "and allow at most 3 * (n // 2) for n values, so calling `min` and then `max` (2n - 2 comparisons) is "
+       "too slow.",
+       "def min_and_max(a):\n"
+       "    pass",
+       "def min_and_max(a):\n"
+       "    n = len(a)\n"
+       "    if n % 2:\n"
+       "        lo = hi = a[0]\n"
+       "        start = 1\n"
+       "    else:\n"
+       "        lo, hi = (a[0], a[1]) if a[0] < a[1] else (a[1], a[0])\n"
+       "        start = 2\n"
+       "    for i in range(start, n - 1, 2):\n"
+       "        x, y = a[i], a[i + 1]\n"
+       "        small, big = (x, y) if x < y else (y, x)   # 1 comparison inside the pair\n"
+       "        if small < lo:                              # only the smaller can be a new minimum\n"
+       "            lo = small\n"
+       "        if big > hi:                                # only the larger can be a new maximum\n"
+       "            hi = big\n"
+       "    return lo, hi",
+       tests=[("min_and_max([4, 9, 1, 7])", (1, 9)),
+              ("min_and_max([5])", (5, 5)),
+              ("min_and_max([2, 1])", (1, 2)),
+              ("min_and_max([3, 3, 3])", (3, 3)),
+              ("min_and_max([-2, 8, 0, -9, 8])", (-9, 8)),
+              ("min_and_max([1.5, -0.5, 2.25])", (-0.5, 2.25)),
+              ("matches_builtin()", True),
+              ("few_compares(1000)", True),
+              ("few_compares(1001)", True),
+              ("big(300000)", ((7, 2097149), (7, 2097149)))],
+       setup="def lcg(n, seed, mod):\n"
+             "    out, x = [], seed\n"
+             "    for _ in range(n):\n"
+             "        x = (x * 1103515245 + 12345) % 2147483648\n"
+             "        out.append((x >> 10) % mod)\n"
+             "    return out\n"
+             "class Num(int):\n"
+             "    \"\"\"An int that counts order comparisons (<, <=, >, >=) in Num.compares.\"\"\"\n"
+             "    compares = 0\n"
+             "    def __lt__(self, o):\n"
+             "        Num.compares += 1\n"
+             "        return int.__lt__(self, o)\n"
+             "    def __le__(self, o):\n"
+             "        Num.compares += 1\n"
+             "        return int.__le__(self, o)\n"
+             "    def __gt__(self, o):\n"
+             "        Num.compares += 1\n"
+             "        return int.__gt__(self, o)\n"
+             "    def __ge__(self, o):\n"
+             "        Num.compares += 1\n"
+             "        return int.__ge__(self, o)\n"
+             "def matches_builtin():\n"
+             "    for seed in range(80):\n"
+             "        a = lcg(seed % 11 + 1, seed, 20)\n"
+             "        if min_and_max(list(a)) != (min(a), max(a)):\n"
+             "            return a\n"
+             "    return True\n"
+             "def few_compares(n):\n"
+             "    for a in (list(range(n)), list(range(n, 0, -1)), lcg(n, 5, 1000), [4] * n):\n"
+             "        nums = [Num(v) for v in a]\n"
+             "        Num.compares = 0\n"
+             "        got = min_and_max(nums)\n"
+             "        if got != (min(a), max(a)) or Num.compares > 3 * (n // 2):\n"
+             "            return False\n"
+             "    return True\n"
+             "def big(n):\n"
+             "    a = lcg(n, 12, 10 ** 9)\n"
+             "    return min_and_max(a), min_and_max(a[:n - 1])",
+       hints=["Take the values two at a time. Compare the two values of a pair with each other first.",
+              "The smaller of the pair can only be a new minimum, and the larger can only be a new maximum, "
+              "so each needs only one more comparison: 3 per pair instead of 4.",
+              "Start with the first value as both minimum and maximum if n is odd, or with the first pair "
+              "(sorted by one comparison) if n is even, then go through the remaining pairs."],
+       explanation="Two separate scans cost (n - 1) + (n - 1) = 2n - 2 comparisons. Comparing in pairs costs "
+                   "3 per pair: for n even, 1 for the first pair and 3 for each of the other n/2 - 1 pairs, "
+                   "3n/2 - 2 in all; for n odd, 3(n - 1)/2. That is about 25% fewer. The skipped comparisons "
+                   "could never change the answer: the larger of a pair is never the overall minimum unless "
+                   "the two are equal.",
+       wrong=[("calls min and then max",
+               "def min_and_max(a):\n"
+               "    return min(a), max(a)"),
+              ("sorts the list and takes both ends",
+               "def min_and_max(a):\n"
+               "    s = sorted(a)\n"
+               "    return s[0], s[-1]"),
+              ("compares both values of every pair with both the minimum and the maximum",
+               "def min_and_max(a):\n"
+               "    lo = hi = a[0]\n"
+               "    for i in range(1, len(a) - 1, 2):\n"
+               "        for v in (a[i], a[i + 1]):\n"
+               "            if v < lo:\n"
+               "                lo = v\n"
+               "            if v > hi:\n"
+               "                hi = v\n"
+               "    if len(a) % 2 == 0 and len(a) > 1:\n"
+               "        lo, hi = min(lo, a[-1]), max(hi, a[-1])\n"
+               "    return lo, hi"),
+              ("forgets the last value when n is even",
+               "def min_and_max(a):\n"
+               "    lo = hi = a[0]\n"
+               "    for i in range(1, len(a) - 1, 2):\n"
+               "        x, y = a[i], a[i + 1]\n"
+               "        small, big = (x, y) if x < y else (y, x)\n"
+               "        if small < lo:\n"
+               "            lo = small\n"
+               "        if big > hi:\n"
+               "            hi = big\n"
+               "    return lo, hi")]),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}
