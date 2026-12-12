@@ -23,7 +23,18 @@ def _v(id, title, category, description, factory, *topics):
     return VizSpec(id, title, category, description, "visualizations." + factory, tuple(topics))
 
 
-VISUALIZATIONS: tuple[VizSpec, ...] = ()
+VISUALIZATIONS: tuple[VizSpec, ...] = (
+    _v("growth_curves", "Growth of Complexity Classes", "Foundations",
+       "Add the curves 1, log n, n, n log n, n^2 and 2^n one at a time and see how fast each grows.",
+       "growth:GrowthCurves", "foundations.complexity.asymptotic_notation", "foundations.complexity.time_complexity"),
+    _v("binary_search", "Binary Search", "Searching & Sorting",
+       "Step through bisect_left on a sorted list: each comparison halves the range [lo, hi).",
+       "binary_search:BinarySearchViz", "searching_sorting.searching.binary_search",
+       "foundations.python_for_dsa.heapq_bisect"),
+    _v("binary_heap", "Binary Heap: Push and Pop", "Trees",
+       "Watch a binary min-heap push and pop sift items up and down, shown as a tree and as the underlying list.",
+       "heap_viz:HeapViz", "trees.heaps.binary_heap", "foundations.python_for_dsa.heapq_bisect"),
+)
 
 _BY_ID = {v.id: v for v in VISUALIZATIONS}
 

@@ -20,15 +20,15 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 
 | Status | Topics | Share |
 |---|---|---|
-| Verified | 0 | 0.0 % |
-| Tested | 10 | 10.4 % |
+| Verified | 3 | 3.1 % |
+| Tested | 7 | 7.3 % |
 | Implemented | 0 | 0.0 % |
-| In Progress | 0 | 0.0 % |
-| Not Started | 86 | 89.6 % |
+| In Progress | 2 | 2.1 % |
+| Not Started | 84 | 87.5 % |
 
 * Authored lessons: 10 / 96
 * Topics with ≥ 10 quiz questions: 10 / 96 (total questions: 120)
-* Topics with an interactive visualisation: 0
+* Topics with an interactive visualisation: 5
 * Topics with auto-checked Python exercises: 10
 * Topics with interview questions: 19
 
@@ -36,10 +36,10 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 
 | Domain | Topics | Lessons | In progress | Not started | Viz | Exercises | Quiz ≥ 10 |
 |---|---|---|---|---|---|---|---|
-| Foundations | 17 | 10 | 0 | 7 | 0 | 10 | 10 |
+| Foundations | 17 | 10 | 0 | 7 | 3 | 10 | 10 |
 | Linear Data Structures | 17 | 0 | 0 | 17 | 0 | 0 | 0 |
-| Searching and Sorting | 11 | 0 | 0 | 11 | 0 | 0 | 0 |
-| Trees | 10 | 0 | 0 | 10 | 0 | 0 | 0 |
+| Searching and Sorting | 11 | 0 | 1 | 10 | 1 | 0 | 0 |
+| Trees | 10 | 0 | 1 | 9 | 1 | 0 | 0 |
 | Graphs | 16 | 0 | 0 | 16 | 0 | 0 | 0 |
 | Algorithm Design | 15 | 0 | 0 | 15 | 0 | 0 | 0 |
 | Advanced Topics | 5 | 0 | 0 | 5 | 0 | 0 | 0 |
@@ -54,8 +54,8 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Topic | Status | Content | Math | Code | Viz | Exercises | Tests | Quiz Qs |
 |---|---|---|---|---|---|---|---|---|
 | What Is an Algorithm? | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
-| Big-O, Big-Ω and Big-Θ | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
-| Analysing Running Time | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
+| Big-O, Big-Ω and Big-Θ | Verified | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 12 |
+| Analysing Running Time | Verified | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 12 |
 | Space Complexity | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | Amortized Analysis | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | Recurrences and the Master Theorem | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
@@ -66,7 +66,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 |---|---|---|---|---|---|---|---|---|
 | Time Cost of Python Built-ins | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | deque, Counter and defaultdict | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
-| heapq and bisect | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
+| heapq and bisect | Verified | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 12 |
 | Measuring Performance | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 
 #### Recursion
@@ -132,7 +132,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Topic | Status | Content | Math | Code | Viz | Exercises | Tests | Quiz Qs |
 |---|---|---|---|---|---|---|---|---|
 | Linear Search | Not Started | — | — | — | — | — | — | 0 |
-| Binary Search | Not Started | ◐ | — | — | — | — | — | 0 |
+| Binary Search | In Progress | ◐ | — | — | ✅ | — | ✅ | 0 |
 | Binary Search on the Answer | Not Started | — | — | — | — | — | — | 0 |
 
 #### Sorting
@@ -174,7 +174,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 
 | Topic | Status | Content | Math | Code | Viz | Exercises | Tests | Quiz Qs |
 |---|---|---|---|---|---|---|---|---|
-| Binary Heaps | Not Started | ◐ | — | — | — | — | — | 0 |
+| Binary Heaps | In Progress | ◐ | — | — | ✅ | — | ✅ | 0 |
 | Priority Queue Patterns | Not Started | — | — | — | — | — | — | 0 |
 
 #### Specialised Trees

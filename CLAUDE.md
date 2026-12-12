@@ -16,9 +16,12 @@ Read these first:
   checks with nothing to run until there are lessons and challenges).
 - The curriculum in `curriculum/catalog/` is a **draft outline** of 8 domains, 27 modules and 96 topics. The owner has
   not reviewed it yet, so ask before you restructure it. Adding lessons for the listed topics is the normal work.
-- Module `foundations.complexity` is complete: 6 lessons, 16 coding challenges, 72 quiz questions and 13 interview
-  questions. There are no visualisations yet. `handoff.md` ("Curriculum work log") lists the standard new lessons
-  should keep.
+- Modules `foundations.complexity` (6 lessons) and `foundations.python_for_dsa` (4 lessons) are complete: 28 coding
+  challenges, 120 quiz questions and 22 interview questions in all, and 3 visualisations. `handoff.md` ("Curriculum
+  work log") lists the standard new lessons should keep.
+- `APP_FEATURES.md` is a **draft** feature list for the app percentage; the owner has not agreed it, so `APP_PCT`
+  stays `None`. `desktop_pending.md` lists checks that need the owner's Windows desktop: add to it when you change
+  something you cannot check in the cloud.
 - Code runs in Python only (the sandbox runs Python). C++/Java is an open decision; do not add it unasked.
 
 ## Owner's rules

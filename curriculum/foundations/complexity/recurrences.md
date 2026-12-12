@@ -405,7 +405,7 @@ for a, b, d, name in [(2, 2, 1, "2T(n/2) + n"), (4, 2, 1, "4T(n/2) + n"), (2, 2,
 Output of this program:
 
 ```text
-n  bsearch calls  merge writes  n log2 n
+     n  bsearch calls  merge writes  n log2 n
      8              4            24        24
   1024             11         10240     10240
   4096             13         49152     49152

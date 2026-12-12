@@ -4,8 +4,8 @@ Facts to trust: `STATUS.txt` (two status lines), `CURRICULUM_TRACKER.md` (genera
 `handoff.md` (what was copied from AI & ML Academy, open decisions, rules). This file only says **what to do next**.
 
 State when written (2026-12-12): the app engine runs, and the curriculum outline (8 domains, 27 modules, 96 topics) was
-reviewed and kept. Module `foundations.complexity` is complete (6 lessons with challenges, quiz and interview
-questions). There are no visualisations yet. Lessons are `curriculum/<domain>/<module>/<topic>.md` with the 23 sections listed in
+reviewed and kept. Modules `foundations.complexity` and `foundations.python_for_dsa` are complete (10 lessons with
+challenges, quiz and interview questions), and there are 3 visualisations. Lessons are `curriculum/<domain>/<module>/<topic>.md` with the 23 sections listed in
 `curriculum/lesson_loader.py`. Challenges go to `exercises/python_challenges.py`, quiz questions to
 `exercises/question_bank/<name>_q.py`, interview questions to `exercises/interview_bank/<name>_iq.py` and
 visualisations to `visualizations/registry.py`. Ids must be unique (`test_content_bank_ids_are_unique`), and every

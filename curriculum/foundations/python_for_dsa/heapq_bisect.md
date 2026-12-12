@@ -4,7 +4,7 @@ level: beginner
 minutes: 45
 runtime: 0
 prerequisites: foundations.python_for_dsa.builtin_costs, foundations.python_for_dsa.collections_module
-visualizations:
+visualizations: binary_search, binary_heap
 exercises: dsa.heap.kth_largest, dsa.heap.min_rooms, dsa.bisect.count_in_range
 ---
 

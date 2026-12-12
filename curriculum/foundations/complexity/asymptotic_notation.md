@@ -4,7 +4,7 @@ level: beginner
 minutes: 50
 runtime: 0
 prerequisites: foundations.complexity.algorithms_intro
-visualizations:
+visualizations: growth_curves
 exercises: dsa.bigo.smallest_n0, dsa.bigo.crossover
 ---
 
@@ -320,7 +320,7 @@ print("average over every present target:", average)
 Output of this program:
 
 ```text
-n   log2 n     n log2 n              n^2                  n^3  digits of 2^n
+        n   log2 n     n log2 n              n^2                  n^3  digits of 2^n
        10      3.3           33              100                 1000              4
       100      6.6          664            10000              1000000             31
      1000     10.0         9966          1000000           1000000000            302

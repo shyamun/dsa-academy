@@ -79,11 +79,35 @@ The owner asked for the curriculum to continue at a high standard without asking
   then the full test suite: **65 passed, 0 skipped, 0 failed** (Linux, offscreen Qt).
 - **Not checked:** a run on the owner's Windows laptop and a click-through of the new lessons in the real app.
 
+- **Module `foundations.python_for_dsa` is now complete (4 of 4 lessons):** `builtin_costs.md`,
+  `collections_module.md`, `heapq_bisect.md` and `benchmarking.md`, each with 3 coding challenges, 12 quiz questions
+  and 2 interview questions (module totals: 12 challenges, 48 quiz questions, 9 interview questions; whole app: 28
+  challenges, 120 quiz questions, 22 interview questions). Same standard as above: comparisons and hashes counted
+  exactly with wrapper classes, memory tests with `tracemalloc`, large inputs so that quadratic answers time out, and
+  every wrong answer tried fails a test. Timing results in lesson code are printed only as wide-margin comparisons,
+  and pseudo-random data comes from a fixed generator, so the output is identical on every run.
+- **First three visualisations** (`visualizations/growth.py`, `binary_search.py`, `heap_viz.py`): growth of the
+  complexity classes, `bisect_left` step by step, and binary-heap push and pop. Each draws from a trace of the real
+  algorithm; `tests/test_dsa_visualizations.py` checks the traces against `bisect` and `heapq`. They are linked from
+  the asymptotic-notation, time-complexity and heapq/bisect lessons.
+- **App feature list drafted** in `APP_FEATURES.md` (12 features, would score 77%). The owner has not agreed it, so
+  `APP_PCT` is still `None`.
+- **`desktop_pending.md`** lists the checks that need the owner's Windows desktop, written so that Claude Code in VS
+  Code can work through them. Add to it whenever a change cannot be checked in the cloud.
+- **New tool `tools/dev/check_outputs.py`** runs every lesson program and compares its output with the lesson's
+  Output block. It found two Output blocks whose first line had lost its leading spaces
+  (`asymptotic_notation`, `recurrences`); both are fixed and all ten lessons now match.
+- **Checks run on Linux, Python 3.13:** mathcheck and smoke on each new lesson, `check_outputs.py` (10 of 10 match),
+  then the full suite: **84 passed, 0 skipped, 0 failed** (offscreen Qt). Visualisations were also rendered offscreen
+  and looked at in both themes.
+- **Not checked:** the Windows run and a click-through in the real app; see `desktop_pending.md`.
+
 ### Next
 
-1. Module `foundations.python_for_dsa` (4 topics), then `foundations.recursion`. `CHECKLIST.md` lists them in order.
-2. First visualisations (open decision 4). Recursion-tree and call-stack views would serve the recurrences and space
-   lessons, which already describe their diagrams in text.
+1. Module `foundations.recursion`, then `linear_structures`. `CHECKLIST.md` lists them in order.
+2. A recursion call-stack visualisation alongside the recursion module, then the rest of the target list in
+   `APP_FEATURES.md`.
+3. Ask the owner to confirm or edit `APP_FEATURES.md`, then set `APP_PCT`.
 
 ## Verified on 2026-12-11
 

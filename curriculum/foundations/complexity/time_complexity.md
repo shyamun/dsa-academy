@@ -4,7 +4,7 @@ level: beginner
 minutes: 50
 runtime: 0
 prerequisites: foundations.complexity.asymptotic_notation
-visualizations:
+visualizations: growth_curves
 exercises: dsa.time.halving_steps, dsa.time.doubling_work, dsa.time.equal_pairs
 ---
 
