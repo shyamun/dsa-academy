@@ -3,6 +3,7 @@ from exercises.question_bank import mcq, multi, numeric, output, tf
 
 NT = "foundations.math_for_dsa.number_theory"
 MOD = "foundations.math_for_dsa.modular_arithmetic"
+BITS = "foundations.math_for_dsa.bit_manipulation"
 
 QUESTIONS = [
     # ---- GCD, LCM and Primes ----
@@ -181,4 +182,88 @@ QUESTIONS = [
           "Reducing keeps numbers small and comparable, primality makes division possible through inverses, and "
           "(10^9 + 7)^2 is below 2^63, so other languages can multiply two remainders without overflow. Remainders "
           "can be odd or even."),
+    # ---- Bit Manipulation ----
+    output("bm-01", BITS, "beginner",
+           "print(12 & 10, 12 | 10, 12 ^ 10)",
+           "8 14 6",
+           "12 is 1100 and 10 is 1010. AND keeps the bits set in both (1000 = 8), OR the bits set in either "
+           "(1110 = 14), and XOR the bits set in exactly one (0110 = 6)."),
+    mcq("bm-02", BITS, "beginner",
+        "What does 2 ^ 3 evaluate to in Python?",
+        ["8", "1", "6", "9"],
+        1,
+        "^ is XOR, not a power: 10 XOR 11 is 01, which is 1. Write 2 ** 3 or 1 << 3 for 8."),
+    output("bm-03", BITS, "intermediate",
+           "print(~12, -13 >> 1, -5 & 0xFF)",
+           "-13 -7 251",
+           "Python integers act as two's complement with infinitely many sign bits, so ~x is -x - 1 = -13. Shifting "
+           "right rounds down like //, so -13 >> 1 is -7, not -6. Masking with 0xFF keeps the low 8 bits of -5, "
+           "11111011, which is 251."),
+    mcq("bm-04", BITS, "beginner",
+        "Which expression clears bit i of x and leaves every other bit as it was?",
+        ["x | (1 << i)", "x ^ (1 << i)", "x & ~(1 << i)", "x & (1 << i)"],
+        2,
+        "~(1 << i) has every bit set except bit i, so the AND keeps all of x except bit i. | sets the bit, ^ "
+        "toggles it, and & (1 << i) keeps only bit i."),
+    output("bm-05", BITS, "intermediate",
+           "x = 40\n"
+           "print(x & (x - 1), x & -x)",
+           "32 8",
+           "40 is 101000. x - 1 is 100111, so x & (x - 1) clears the lowest set bit: 100000 = 32. x & -x keeps only "
+           "the lowest set bit: 1000 = 8."),
+    tf("bm-06", BITS, "intermediate",
+       "For every integer x >= 0, x & (x - 1) == 0 is true exactly when x is a power of two.",
+       False,
+       "It is also true for 0, because 0 & -1 is 0, and 0 is not a power of two. The full test is "
+       "x > 0 and x & (x - 1) == 0."),
+    numeric("bm-07", BITS, "intermediate",
+            "Brian Kernighan's loop `while x: x &= x - 1; count += 1` counts set bits. How many times does it run "
+            "for x = 2**40 + 2**20 + 1?",
+            3,
+            "Each pass clears exactly one set bit, so it runs once per set bit, 3 times. A loop that shifts right "
+            "one place at a time would run 41 times, once per bit position.",
+            verify="x = 2**40 + 2**20 + 1\ncount = 0\nwhile x:\n    x &= x - 1\n    count += 1\nprint(count)"),
+    output("bm-08", BITS, "beginner",
+           "acc = 0\n"
+           "for v in [6, 3, 9, 3, 6]:\n"
+           "    acc ^= v\n"
+           "print(acc)",
+           "9",
+           "XOR is associative and commutative, v ^ v is 0 and v ^ 0 is v. The two 6s and the two 3s cancel, so only "
+           "9 is left."),
+    mcq("bm-09", BITS, "intermediate",
+        "In Python, what does `x & 1 == 0` mean?",
+        ["(x & 1) == 0, because comparisons bind more loosely than &",
+         "x & (1 == 0), which is always 0",
+         "It is a syntax error",
+         "x & 1, then the result is thrown away"],
+        0,
+        "In Python, comparisons come after every bitwise operator, so this tests whether x is even. In C, C++ and "
+        "Java, == binds tighter than &, so the same text means x & (1 == 0) there, a common bug when porting."),
+    output("bm-10", BITS, "intermediate",
+           "items = ['a', 'b', 'c', 'd']\n"
+           "mask = 0b1010\n"
+           "print([items[i] for i in range(4) if mask >> i & 1])",
+           "['b', 'd']",
+           "Bit i of the mask says whether item i is in the subset. 1010 has bits 1 and 3 set, so the subset is "
+           "items[1] and items[3]."),
+    numeric("bm-11", BITS, "advanced",
+            "A loop visits every submask of every mask of n = 6 bits, including the empty submask, with "
+            "`sub = (sub - 1) & mask`. How many (mask, submask) pairs does it visit?",
+            729,
+            "Each of the 6 items is either outside the mask, in the mask but not the submask, or in both: 3 choices "
+            "per item, so 3^6 = 729 pairs. Looping over every pair of masks would be 4^6 = 4096.",
+            verify="n = 6\ntotal = 0\nfor mask in range(1 << n):\n    sub = mask\n    while True:\n"
+                   "        total += 1\n        if sub == 0:\n            break\n        sub = (sub - 1) & mask\n"
+                   "print(total)"),
+    multi("bm-12", BITS, "intermediate",
+          "Which of these are O(n) time and O(1) extra memory for a list of n integers?",
+          ["Finding the one value without a partner by XORing every value",
+           "Finding the missing number in 0..n by XORing the list with 0..n",
+           "Counting how often each value appears with a Counter",
+           "Summing the Hamming distances of all pairs by comparing every pair"],
+          [0, 1],
+          "XOR keeps one running value, so both XOR methods are O(n) time and O(1) memory. A Counter needs memory "
+          "for every distinct value, and comparing every pair is O(n^2) time; going bit position by position "
+          "makes the Hamming sum O(n * bits)."),
 ]

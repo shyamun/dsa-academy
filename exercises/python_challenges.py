@@ -3047,6 +3047,272 @@ CHALLENGES: list[dict] = [
                "        pairs += seen[k - r]\n"
                "        seen[r] += 1\n"
                "    return pairs")]),
+    # ---- Bit Manipulation ----
+    ch("dsa.bits.single_number", "foundations.math_for_dsa.bit_manipulation", "The value without a partner", "beginner",
+       "Every value in the non-empty list `nums` appears exactly twice, except one value that appears once. "
+       "Return that value. For `[4, 1, 2, 1, 2]` the answer is 4. The values can be negative.\n\n"
+       "Use O(1) extra memory and do not change the list: one test measures the memory your function "
+       "allocates for 200,000 numbers and allows less than one byte per number.",
+       "def single_number(nums):\n"
+       "    pass",
+       "def single_number(nums):\n"
+       "    acc = 0\n"
+       "    for x in nums:\n"
+       "        acc ^= x            # x ^ x = 0 and x ^ 0 = x, so every pair cancels\n"
+       "    return acc",
+       tests=[("single_number([4, 1, 2, 1, 2])", 4),
+              ("single_number([7])", 7),
+              ("single_number([0, 5, 5])", 0),
+              ("single_number([-3, 9, 9])", -3),
+              ("single_number([2, -1, 2, -1, -8])", -8),
+              ("single_number([10**18, 3, 3])", 1000000000000000000),
+              ("single_number(paired(200000, 123456))", 123456),
+              ("small_memory(200000, -987654)", True),
+              ("unchanged([3, 1, 3, 2, 1])", True)],
+       setup="import tracemalloc as _tm\n"
+             "def paired(n, odd):\n"
+             "    half = [(i * 7919) % 1_000_003 - 500_000 for i in range(n // 2)]\n"
+             "    out = half + [odd] + half[::-1]\n"
+             "    return out\n"
+             "def small_memory(n, odd):\n"
+             "    nums = paired(n, odd)\n"
+             "    _tm.start()\n"
+             "    got = single_number(nums)\n"
+             "    peak = _tm.get_traced_memory()[1]\n"
+             "    _tm.stop()\n"
+             "    return got == odd and peak < n\n"
+             "def unchanged(nums):\n"
+             "    before = list(nums)\n"
+             "    single_number(nums)\n"
+             "    return nums == before",
+       hints=["A set or a Counter works but holds up to n / 2 values at once.",
+              "Think about `^`: `x ^ x` is 0 and `x ^ 0` is x, and the order of the operations does not "
+              "matter.",
+              "XOR all the values together. Every pair cancels, and only the unpaired value is left."],
+       explanation="XOR is associative and commutative, every value XORed with itself is 0, and 0 is the "
+                   "identity. So XORing the whole list leaves exactly the value without a partner, whatever "
+                   "the order. That is O(n) time and O(1) extra memory. Python integers behave as if they "
+                   "had infinitely many sign bits, so negative values work too. A set, a Counter or a "
+                   "sorted copy all need O(n) extra memory.",
+       wrong=[("keeps a set of unmatched values, O(n) memory",
+               "def single_number(nums):\n"
+               "    seen = set()\n"
+               "    for x in nums:\n"
+               "        if x in seen:\n"
+               "            seen.remove(x)\n"
+               "        else:\n"
+               "            seen.add(x)\n"
+               "    return seen.pop()"),
+              ("sorts a copy and looks for the unpaired value",
+               "def single_number(nums):\n"
+               "    s = sorted(nums)\n"
+               "    for i in range(0, len(s) - 1, 2):\n"
+               "        if s[i] != s[i + 1]:\n"
+               "            return s[i]\n"
+               "    return s[-1]"),
+              ("sorts the list in place, which changes the caller's list",
+               "def single_number(nums):\n"
+               "    nums.sort()\n"
+               "    for i in range(0, len(nums) - 1, 2):\n"
+               "        if nums[i] != nums[i + 1]:\n"
+               "            return nums[i]\n"
+               "    return nums[-1]"),
+              ("ORs the values together instead of XOR",
+               "def single_number(nums):\n"
+               "    acc = 0\n"
+               "    for x in nums:\n"
+               "        acc |= x\n"
+               "    return acc")]),
+    ch("dsa.bits.hamming_total", "foundations.math_for_dsa.bit_manipulation", "Total Hamming distance", "intermediate",
+       "The Hamming distance between two numbers is the number of bit positions where they differ. Given a "
+       "list of whole numbers `nums`, each between 0 and 2^20, return the sum of the Hamming distances over "
+       "all pairs `i < j`. For `[4, 14, 2]` (binary 0100, 1110 and 0010) the answer is 2 + 2 + 2 = 6.\n\n"
+       "Work bit position by bit position, not pair by pair: one test counts the `^`, `&` and `>>` "
+       "operations on the numbers (at most 4 per number per bit position, plus 20), and one has 100,000 "
+       "numbers.",
+       "def hamming_total(nums):\n"
+       "    pass",
+       "def hamming_total(nums):\n"
+       "    total = 0\n"
+       "    n = len(nums)\n"
+       "    for b in range(21):                     # values are at most 2^20\n"
+       "        ones = sum((x >> b) & 1 for x in nums)\n"
+       "        total += ones * (n - ones)          # each 1 differs from each 0 at this position\n"
+       "    return total",
+       tests=[("hamming_total([4, 14, 2])", 6),
+              ("hamming_total([])", 0),
+              ("hamming_total([5])", 0),
+              ("hamming_total([0, 0, 0])", 0),
+              ("hamming_total([0, 1])", 1),
+              ("hamming_total([1, 2, 4, 8])", 12),
+              ("hamming_total([2**20, 0])", 1),
+              ("hamming_total([7, 7, 0, 0])", 12),
+              ("few_ops(600)", True),
+              ("hamming_total(big_nums(100000))", 49999999883)],
+       setup="class _Num(int):\n"
+             '    """An int that counts ^, & and >>, so a test can check how much work your code did."""\n'
+             "    ops = 0\n"
+             "    def _count(self, v):\n"
+             "        _Num.ops += 1\n"
+             "        return _Num(v)\n"
+             "    def __xor__(self, o): return self._count(int.__xor__(self, o))\n"
+             "    def __rxor__(self, o): return self._count(int.__rxor__(self, o))\n"
+             "    def __and__(self, o): return self._count(int.__and__(self, o))\n"
+             "    def __rand__(self, o): return self._count(int.__rand__(self, o))\n"
+             "    def __rshift__(self, o): return self._count(int.__rshift__(self, o))\n"
+             "    def __rrshift__(self, o): return self._count(int.__rrshift__(self, o))\n"
+             "def big_nums(n):\n"
+             "    return [(i * 2654435761) % (2**20 + 1) for i in range(n)]\n"
+             "def few_ops(n):\n"
+             "    plain = big_nums(n)\n"
+             '    expected = sum(bin(plain[i] ^ plain[j]).count("1") for i in range(n) for j in range(i + 1, n))\n'
+             "    _Num.ops = 0\n"
+             "    got = hamming_total([_Num(x) for x in plain])\n"
+             "    return got == expected and _Num.ops <= 4 * 21 * n + 20",
+       hints=["Comparing every pair is n(n - 1)/2 XORs: about 5 billion for 100,000 numbers.",
+              "Look at one bit position at a time. If k numbers have a 1 there and n - k have a 0, how many "
+              "pairs differ at that position?",
+              "Each 1 differs from each 0, so a position adds k * (n - k). Add this up over the 21 "
+              "positions."],
+       explanation="The total over pairs of the number of differing positions is the same as the total over "
+                   "positions of the number of pairs that differ there. At one position with k ones and n - "
+                   "k zeros, exactly k * (n - k) pairs differ. That needs one pass over the numbers per bit "
+                   "position: O(21 n) instead of O(n^2) pairs.",
+       wrong=[("compares every pair, O(n^2)",
+               "def hamming_total(nums):\n"
+               "    total = 0\n"
+               "    for i in range(len(nums)):\n"
+               "        for j in range(i + 1, len(nums)):\n"
+               '            total += bin(nums[i] ^ nums[j]).count("1")\n'
+               "    return total"),
+              ("checks only positions 0 to 19, missing 2^20",
+               "def hamming_total(nums):\n"
+               "    total = 0\n"
+               "    n = len(nums)\n"
+               "    for b in range(20):\n"
+               "        ones = sum((x >> b) & 1 for x in nums)\n"
+               "        total += ones * (n - ones)\n"
+               "    return total"),
+              ("counts ordered pairs, so every distance is added twice",
+               "def hamming_total(nums):\n"
+               "    total = 0\n"
+               "    n = len(nums)\n"
+               "    for b in range(21):\n"
+               "        ones = sum((x >> b) & 1 for x in nums)\n"
+               "        total += 2 * ones * (n - ones)\n"
+               "    return total"),
+              ("adds ones * ones instead of ones * zeros",
+               "def hamming_total(nums):\n"
+               "    total = 0\n"
+               "    n = len(nums)\n"
+               "    for b in range(21):\n"
+               "        ones = sum((x >> b) & 1 for x in nums)\n"
+               "        total += ones * (ones - 1) // 2\n"
+               "    return total")]),
+    ch("dsa.bits.subset_sums", "foundations.math_for_dsa.bit_manipulation", "Count subsets with a given sum", "intermediate",
+       "Given a list `nums` of at most 20 integers and a `target`, return how many subsets (choices of "
+       "positions, including the empty one) have a sum equal to `target`. For `nums = [1, 2, 3]` and "
+       "`target = 3` the answer is 2: {1, 2} and {3}.\n\n"
+       "Make about one addition per subset: one test counts the additions on the numbers and allows at most "
+       "2 per subset, plus 20. Build each subset's sum from a smaller subset you have already summed, for "
+       "example the subset without its lowest item.",
+       "def count_subsets(nums, target):\n"
+       "    pass",
+       "def count_subsets(nums, target):\n"
+       "    n = len(nums)\n"
+       "    sums = [0] * (1 << n)          # sums[mask] = sum of the items whose bit is set in mask\n"
+       "    count = 1 if target == 0 else 0\n"
+       "    for mask in range(1, 1 << n):\n"
+       "        low = mask & -mask         # lowest set bit of mask\n"
+       "        sums[mask] = sums[mask ^ low] + nums[low.bit_length() - 1]\n"
+       "        if sums[mask] == target:\n"
+       "            count += 1\n"
+       "    return count",
+       tests=[("count_subsets([1, 2, 3], 3)", 2),
+              ("count_subsets([], 0)", 1),
+              ("count_subsets([], 5)", 0),
+              ("count_subsets([5], 5)", 1),
+              ("count_subsets([0, 0], 0)", 4),
+              ("count_subsets([2, -2, 4], 0)", 2),
+              ("count_subsets([1, 1, 1, 1], 2)", 6),
+              ("count_subsets([3, 34, 4, 12, 5, 2], 9)", 2),
+              ("few_adds(14)", True),
+              ("count_subsets(list(range(1, 21)), 105)", 15272),
+              ("count_subsets([(i * 37) % 101 - 50 for i in range(20)], 0)", 444)],
+       setup="class _Num(int):\n"
+             '    """An int that counts +, so a test can check how much work your code did."""\n'
+             "    adds = 0\n"
+             "    def __add__(self, o):\n"
+             "        _Num.adds += 1\n"
+             "        return _Num(int.__add__(self, o))\n"
+             "    def __radd__(self, o):\n"
+             "        _Num.adds += 1\n"
+             "        return _Num(int.__radd__(self, o))\n"
+             "def few_adds(n):\n"
+             "    plain = [(i * 13) % 17 + 1 for i in range(n)]\n"
+             "    target = sum(plain) // 2\n"
+             "    expected = 0\n"
+             "    for mask in range(1 << n):\n"
+             "        if sum(plain[i] for i in range(n) if mask >> i & 1) == target:\n"
+             "            expected += 1\n"
+             "    _Num.adds = 0\n"
+             "    got = count_subsets([_Num(x) for x in plain], target)\n"
+             "    return got == expected and _Num.adds <= 2 * (1 << n) + 20",
+       hints=["Bit i of a number `mask` from 0 to 2^n - 1 can say whether item i is in the subset.",
+              "Summing each subset from scratch costs up to n additions per subset: about 10 million for n "
+              "= 20.",
+              "`low = mask & -mask` is the lowest set bit. The sum for `mask` is the sum for `mask ^ low` "
+              "plus one item. Recursion that chooses take or skip for each item also makes one addition per "
+              "subset."],
+       explanation="There are 2^n subsets, so any method that looks at each one is at least O(2^n). Summing "
+                   "each subset separately adds up to n numbers, O(n 2^n) in total. Reusing the sum of the "
+                   "same subset without its lowest item makes exactly one addition per non-empty subset, "
+                   "O(2^n) time and memory. A recursive take-or-skip search also makes one addition per "
+                   "subset with O(n) memory. Remember the empty subset: it counts when the target is 0.",
+       wrong=[("adds up each subset from scratch, O(n 2^n) additions",
+               "def count_subsets(nums, target):\n"
+               "    n = len(nums)\n"
+               "    count = 0\n"
+               "    for mask in range(1 << n):\n"
+               "        total = 0\n"
+               "        for i in range(n):\n"
+               "            if mask >> i & 1:\n"
+               "                total = total + nums[i]\n"
+               "        if total == target:\n"
+               "            count += 1\n"
+               "    return count"),
+              ("forgets the empty subset",
+               "def count_subsets(nums, target):\n"
+               "    n = len(nums)\n"
+               "    sums = [0] * (1 << n)\n"
+               "    count = 0\n"
+               "    for mask in range(1, 1 << n):\n"
+               "        low = mask & -mask\n"
+               "        sums[mask] = sums[mask ^ low] + nums[low.bit_length() - 1]\n"
+               "        if sums[mask] == target:\n"
+               "            count += 1\n"
+               "    return count"),
+              ("counts distinct sums of values, not choices of positions",
+               "def count_subsets(nums, target):\n"
+               "    n = len(nums)\n"
+               "    seen = set()\n"
+               "    for mask in range(1 << n):\n"
+               "        chosen = tuple(sorted(nums[i] for i in range(n) if mask >> i & 1))\n"
+               "        if sum(chosen) == target:\n"
+               "            seen.add(chosen)\n"
+               "    return len(seen)"),
+              ("uses the wrong item index: bit_length instead of bit_length - 1",
+               "def count_subsets(nums, target):\n"
+               "    n = len(nums)\n"
+               "    nums = nums + [0]\n"
+               "    sums = [0] * (1 << n)\n"
+               "    count = 1 if target == 0 else 0\n"
+               "    for mask in range(1, 1 << n):\n"
+               "        low = mask & -mask\n"
+               "        sums[mask] = sums[mask ^ low] + nums[low.bit_length()]\n"
+               "        if sums[mask] == target:\n"
+               "            count += 1\n"
+               "    return count")]),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}

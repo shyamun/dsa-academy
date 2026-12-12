@@ -21,22 +21,22 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 | Status | Topics | Share |
 |---|---|---|
 | Verified | 6 | 6.2 % |
-| Tested | 9 | 9.4 % |
+| Tested | 10 | 10.4 % |
 | Implemented | 0 | 0.0 % |
 | In Progress | 2 | 2.1 % |
-| Not Started | 79 | 82.3 % |
+| Not Started | 78 | 81.2 % |
 
-* Authored lessons: 15 / 96
-* Topics with ≥ 10 quiz questions: 15 / 96 (total questions: 180)
+* Authored lessons: 16 / 96
+* Topics with ≥ 10 quiz questions: 16 / 96 (total questions: 192)
 * Topics with an interactive visualisation: 8
-* Topics with auto-checked Python exercises: 15
-* Topics with interview questions: 23
+* Topics with auto-checked Python exercises: 16
+* Topics with interview questions: 24
 
 ## By domain
 
 | Domain | Topics | Lessons | In progress | Not started | Viz | Exercises | Quiz ≥ 10 |
 |---|---|---|---|---|---|---|---|
-| Foundations | 17 | 15 | 0 | 2 | 6 | 15 | 15 |
+| Foundations | 17 | 16 | 0 | 1 | 6 | 16 | 16 |
 | Linear Data Structures | 17 | 0 | 0 | 17 | 0 | 0 | 0 |
 | Searching and Sorting | 11 | 0 | 1 | 10 | 1 | 0 | 0 |
 | Trees | 10 | 0 | 1 | 9 | 1 | 0 | 0 |
@@ -83,7 +83,7 @@ Indicators: ✅ done · ◐ partial (e.g. exercises without a lesson) · — mis
 |---|---|---|---|---|---|---|---|---|
 | GCD, LCM and Primes | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | Modular Arithmetic | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
-| Bit Manipulation | Not Started | — | — | — | — | — | — | 0 |
+| Bit Manipulation | Tested | ✅ | ✅ | ✅ | — | ✅ | ✅ | 12 |
 | Counting and Combinatorics | Not Started | — | — | — | — | — | — | 0 |
 
 ### Linear Data Structures

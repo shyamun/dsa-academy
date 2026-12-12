@@ -4,6 +4,7 @@ from exercises.interview_bank import maker
 M = maker("math")
 NT = "foundations.math_for_dsa.number_theory"
 MOD = "foundations.math_for_dsa.modular_arithmetic"
+BITS = "foundations.math_for_dsa.bit_manipulation"
 
 QUESTIONS = [
     M("gcd_lcm", "coding", "beginner",
@@ -159,4 +160,69 @@ wrong for composite m: for a = 3, m = 10 it gives 1, not 7.
       followups=["Why do contest problems usually use a prime modulus such as 10^9 + 7?",
                  "How would you compute n choose k modulo a prime for many queries?"],
       practice={"python": "dsa.mod.inverse"}),
+    M("single_number", "coding", "beginner",
+      "Every value in a list appears twice except one. Find the value that appears once in O(n) time and O(1) "
+      "extra memory. What changes if every other value appears three times?",
+      """
+**Twice: XOR everything.**
+
+```python
+def single_number(nums):
+    acc = 0
+    for x in nums:
+        acc ^= x
+    return acc
+```
+
+**Why it works:** XOR is associative and commutative, x ^ x = 0 and x ^ 0 = x. Reordering the list so that equal
+values sit together shows every pair cancelling, and only the unpaired value is left. Python integers act as if they
+had infinitely many sign bits, so negative values work too.
+
+**Alternatives and their cost:** a set or a Counter is O(n) time but O(n) memory; sorting a copy is O(n log n) time
+and O(n) memory, and sorting in place changes the caller's list.
+
+**Three times:** XOR no longer cancels, because x ^ x ^ x = x. Count the 1 bits at each position modulo 3 instead:
+the positions where the count is 1 are the bits of the answer. For fixed-width numbers that is 32 or 64 passes, O(n)
+time and O(1) memory. With Python's unbounded integers, handle the sign separately or work with an offset.
+
+**Related:** the missing number in 0..n is the XOR of the list with 0..n, for the same reason.
+""",
+      topics=[BITS],
+      followups=["Two values appear once and the rest twice. How do you find both? (Hint: XOR gives a ^ b; split "
+                 "the list by its lowest set bit.)",
+                 "Why does a sum-based answer for the missing number risk overflow in Java but not in Python?"],
+      practice={"python": "dsa.bits.single_number"}),
+    M("bit_tricks", "conceptual", "intermediate",
+      "Explain what x & (x - 1) and x & -x do, and use them to test for a power of two and to count set bits.",
+      """
+**x & (x - 1) clears the lowest set bit.** Write x as P 1 0...0: a prefix, the lowest 1, then k zeros.
+Subtracting 1 borrows through the zeros, giving P 0 1...1, and the AND leaves P 0 0...0.
+
+- **Power of two:** a positive x has exactly one set bit, so `x > 0 and x & (x - 1) == 0`. Without the `x > 0`
+  check, 0 passes too.
+- **Counting set bits (Brian Kernighan):**
+
+```python
+def popcount(x):
+    count = 0
+    while x:
+        x &= x - 1
+        count += 1
+    return count
+```
+
+It runs once per set bit, where shifting right one place at a time runs once per bit position: 1 pass against 41
+for 2^40. In Python 3.10+, `x.bit_count()` does it in C.
+
+**x & -x keeps only the lowest set bit.** In two's complement, -x = ~x + 1 = ~P 1 0...0, and P & ~P is 0, so the
+AND is 1 0...0 = 2^k. For 40 (101000) it is 8. Fenwick trees step between nodes with `i += i & -i` and
+`i -= i & -i`.
+
+**Uses with subsets:** with a mask as a set of items, `mask & -mask` picks one item, and `mask ^ low` is the same
+set without it. Building each subset's value from that smaller subset makes one step per subset instead of n.
+""",
+      topics=[BITS],
+      followups=["How would you round n up to the next power of two?",
+                 "What does x | (x + 1) do?"],
+      practice={"python": "dsa.bits.subset_sums"}),
 ]
