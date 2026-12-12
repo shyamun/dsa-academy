@@ -2408,6 +2408,343 @@ CHALLENGES: list[dict] = [
                "    if tree is None:\n"
                "        return []\n"
                "    return postorder(tree[1]) + postorder(tree[2]) + [tree[0]]")]),
+    # ---- GCD, LCM and Primes ----
+    ch("dsa.nt.gcd", "foundations.math_for_dsa.number_theory", "Euclid's algorithm", "beginner",
+       "Write `gcd(a, b)` for whole numbers `a, b >= 0`: the largest number that divides both. By "
+       "convention `gcd(a, 0)` is `a`, and `gcd(0, 0)` is 0. Do not use `math.gcd`.\n\n"
+       "Use Euclid's algorithm. One test counts the `%`, `//` and `-` operations your code does on the "
+       "numbers: at most 5 per decimal digit of the smaller number, plus 2. Another test uses numbers with "
+       "20 digits.",
+       "def gcd(a, b):\n"
+       "    pass",
+       "def gcd(a, b):\n"
+       "    while b:\n"
+       "        a, b = b, a % b      # gcd(a, b) = gcd(b, a mod b)\n"
+       "    return a",
+       tests=[("gcd(48, 18)", 6),
+              ("gcd(18, 48)", 6),
+              ("gcd(17, 13)", 1),
+              ("gcd(0, 5)", 5),
+              ("gcd(5, 0)", 5),
+              ("gcd(0, 0)", 0),
+              ("gcd(7, 7)", 7),
+              ("few_steps(1346269, 832040)", True),
+              ("few_steps(10**6, 3)", True),
+              ("few_steps(10**12, 10**12 - 1)", True),
+              ("gcd(1, 10**9)", 1),
+              ("gcd(10**18, 10**9)", 1000000000),
+              ("gcd(2**64, 6**20)", 1048576),
+              ("gcd(12345678901234567890, 98765432109876543210)", 900000000090)],
+       setup="class _Num(int):\n"
+             '    """An int that counts %, //, divmod and - so a test can check how much work your code did."""\n'
+             "    ops = 0\n"
+             "    def _count(self, v):\n"
+             "        _Num.ops += 1\n"
+             "        return _Num(v)\n"
+             "    def __mod__(self, o): return self._count(int.__mod__(self, o))\n"
+             "    def __rmod__(self, o): return self._count(int.__rmod__(self, o))\n"
+             "    def __floordiv__(self, o): return self._count(int.__floordiv__(self, o))\n"
+             "    def __rfloordiv__(self, o): return self._count(int.__rfloordiv__(self, o))\n"
+             "    def __sub__(self, o): return self._count(int.__sub__(self, o))\n"
+             "    def __rsub__(self, o): return self._count(int.__rsub__(self, o))\n"
+             "    def __divmod__(self, o):\n"
+             "        q, r = int.__divmod__(self, o)\n"
+             "        _Num.ops += 1\n"
+             "        return _Num(q), _Num(r)\n"
+             "    def __rdivmod__(self, o):\n"
+             "        q, r = int.__rdivmod__(self, o)\n"
+             "        _Num.ops += 1\n"
+             "        return _Num(q), _Num(r)\n"
+             "\n"
+             "import math as _math\n"
+             "_user_gcd = gcd\n"
+             "def _no_gcd(*args):\n"
+             '    raise RuntimeError("math.gcd is not allowed in this exercise")\n'
+             "def gcd(a, b):\n"
+             "    real = _math.gcd\n"
+             "    _math.gcd = _no_gcd\n"
+             "    try:\n"
+             "        return _user_gcd(a, b)\n"
+             "    finally:\n"
+             "        _math.gcd = real\n"
+             "def few_steps(a, b):\n"
+             "    _Num.ops = 0\n"
+             "    got = gcd(_Num(a), _Num(b))\n"
+             "    limit = 5 * len(str(min(a, b))) + 2\n"
+             "    return got == _math.gcd(a, b) and _Num.ops <= limit",
+       hints=["Any number that divides both `a` and `b` also divides `a - b`, and so `a % b`.",
+              "Replace the pair `(a, b)` with `(b, a % b)` until `b` is 0. Then `a` is the answer.",
+              "Subtracting the smaller number again and again is correct but can take millions of steps: "
+              "`gcd(10**6, 3)` needs 333,335 subtractions."],
+       explanation="Every common divisor of `a` and `b` also divides `a % b = a - qb`, and the other way "
+                   "round, so `gcd(a, b) = gcd(b, a % b)`. The remainder is smaller than `b`, and at least "
+                   "every two steps the larger number is halved, so the loop runs O(log min(a, b)) times. "
+                   "Lame's theorem gives the exact bound: at most 5 steps per decimal digit of the smaller "
+                   "number, reached by consecutive Fibonacci numbers.",
+       wrong=[("subtracts the smaller number from the larger, O(a / b) steps",
+               "def gcd(a, b):\n"
+               "    if a == 0 or b == 0:\n"
+               "        return a + b\n"
+               "    while a != b:\n"
+               "        if a > b:\n"
+               "            a = a - b\n"
+               "        else:\n"
+               "            b = b - a\n"
+               "    return a"),
+              ("tries every candidate down from min(a, b)",
+               "def gcd(a, b):\n"
+               "    if a == 0 or b == 0:\n"
+               "        return a + b\n"
+               "    for d in range(min(a, b), 0, -1):\n"
+               "        if a % d == 0 and b % d == 0:\n"
+               "            return d"),
+              ("returns b at the end, which is always 0",
+               "def gcd(a, b):\n"
+               "    while b:\n"
+               "        a, b = b, a % b\n"
+               "    return b"),
+              ("loops on a % b, so gcd(5, 0) divides by zero",
+               "def gcd(a, b):\n"
+               "    while a % b:\n"
+               "        a, b = b, a % b\n"
+               "    return b")]),
+    ch("dsa.nt.prime_counts", "foundations.math_for_dsa.number_theory", "Count primes for many queries", "intermediate",
+       "Given a list `queries` of whole numbers between 0 and 1,000,000, return a list with the number of "
+       "primes less than or equal to each query, in order. For `[10, 2, 1]` the answer is `[4, 1, 0]`: the "
+       "primes up to 10 are 2, 3, 5 and 7.\n\n"
+       "One test has 100,000 queries. Do the expensive work once: build a Sieve of Eratosthenes up to the "
+       "largest query, then answer each query from a table.",
+       "def prime_counts(queries):\n"
+       "    pass",
+       "def prime_counts(queries):\n"
+       "    if not queries:\n"
+       "        return []\n"
+       "    n = max(queries)\n"
+       "    is_prime = [True] * (n + 1)\n"
+       "    is_prime[0] = False\n"
+       "    if n >= 1:\n"
+       "        is_prime[1] = False\n"
+       "    p = 2\n"
+       "    while p * p <= n:\n"
+       "        if is_prime[p]:\n"
+       "            for m in range(p * p, n + 1, p):\n"
+       "                is_prime[m] = False\n"
+       "        p += 1\n"
+       "    count = [0] * (n + 1)          # count[k] = number of primes <= k\n"
+       "    running = 0\n"
+       "    for k in range(n + 1):\n"
+       "        running += is_prime[k]\n"
+       "        count[k] = running\n"
+       "    return [count[q] for q in queries]",
+       tests=[("prime_counts([10, 2, 1])", [4, 1, 0]),
+              ("prime_counts([0, 1, 2, 3, 4, 5])", [0, 0, 1, 2, 2, 3]),
+              ("prime_counts([])", []),
+              ("prime_counts([49, 50, 97, 100])", [15, 15, 25, 25]),
+              ("prime_counts([1000, 7919, 7920])", [168, 1000, 1000]),
+              ("prime_counts([10**6])", [78498]),
+              ("checksum(prime_counts(many_queries(100000)))", (100000, 628909410))],
+       setup="def many_queries(q):\n"
+             "    return [(i * 7919) % 1_000_001 for i in range(q)]\n"
+             "def checksum(counts):\n"
+             "    return len(counts), sum((k + 1) * v for k, v in enumerate(counts)) % 1_000_000_007",
+       hints=["Counting primes separately for each query repeats almost all of the work 100,000 times.",
+              "Sieve once up to `max(queries)`. Cross out the multiples of each prime p, starting at p * p.",
+              "Turn the sieve into a running count: `count[k]` is the number of primes up to k. Each query "
+              "is then one list lookup."],
+       explanation="The sieve up to n costs O(n log log n), and the running count costs O(n). After that "
+                   "each query is O(1), so the total is O(n log log n + q). Sieving or trial-dividing again "
+                   "for every query costs at least O(n) per query: about 10^11 steps for this test. "
+                   "Starting each prime's crossing out at p * p is safe because smaller multiples of p have "
+                   "a smaller prime factor and are already crossed out.",
+       wrong=[("sieves again for every query",
+               "def prime_counts(queries):\n"
+               "    out = []\n"
+               "    for q in queries:\n"
+               "        is_prime = [True] * (q + 1)\n"
+               "        is_prime[0] = False\n"
+               "        if q >= 1:\n"
+               "            is_prime[1] = False\n"
+               "        p = 2\n"
+               "        while p * p <= q:\n"
+               "            if is_prime[p]:\n"
+               "                for m in range(p * p, q + 1, p):\n"
+               "                    is_prime[m] = False\n"
+               "            p += 1\n"
+               "        out.append(sum(is_prime))\n"
+               "    return out", "timeout"),
+              ("counts primes below the query, not up to it",
+               "def prime_counts(queries):\n"
+               "    if not queries:\n"
+               "        return []\n"
+               "    n = max(queries)\n"
+               "    is_prime = [True] * (n + 1)\n"
+               "    is_prime[0] = False\n"
+               "    if n >= 1:\n"
+               "        is_prime[1] = False\n"
+               "    p = 2\n"
+               "    while p * p <= n:\n"
+               "        if is_prime[p]:\n"
+               "            for m in range(p * p, n + 1, p):\n"
+               "                is_prime[m] = False\n"
+               "        p += 1\n"
+               "    count = [0] * (n + 1)\n"
+               "    running = 0\n"
+               "    for k in range(n + 1):\n"
+               "        count[k] = running\n"
+               "        running += is_prime[k]\n"
+               "    return [count[q] for q in queries]"),
+              ("stops the sieve at p * p < n, so it misses squares such as 4 and 49",
+               "def prime_counts(queries):\n"
+               "    if not queries:\n"
+               "        return []\n"
+               "    n = max(queries)\n"
+               "    is_prime = [True] * (n + 1)\n"
+               "    is_prime[0] = False\n"
+               "    if n >= 1:\n"
+               "        is_prime[1] = False\n"
+               "    p = 2\n"
+               "    while p * p < n:\n"
+               "        if is_prime[p]:\n"
+               "            for m in range(p * p, n, p):\n"
+               "                is_prime[m] = False\n"
+               "        p += 1\n"
+               "    count = [0] * (n + 1)\n"
+               "    running = 0\n"
+               "    for k in range(n + 1):\n"
+               "        running += is_prime[k]\n"
+               "        count[k] = running\n"
+               "    return [count[q] for q in queries]"),
+              ("counts 1 as a prime",
+               "def prime_counts(queries):\n"
+               "    if not queries:\n"
+               "        return []\n"
+               "    n = max(queries)\n"
+               "    is_prime = [True] * (n + 1)\n"
+               "    is_prime[0] = False\n"
+               "    p = 2\n"
+               "    while p * p <= n:\n"
+               "        if is_prime[p]:\n"
+               "            for m in range(p * p, n + 1, p):\n"
+               "                is_prime[m] = False\n"
+               "        p += 1\n"
+               "    count = [0] * (n + 1)\n"
+               "    running = 0\n"
+               "    for k in range(n + 1):\n"
+               "        running += is_prime[k]\n"
+               "        count[k] = running\n"
+               "    return [count[q] for q in queries]")]),
+    ch("dsa.nt.factorise", "foundations.math_for_dsa.number_theory", "Prime factorisation", "beginner",
+       "Return the prime factors of the whole number `n >= 1` as a list in increasing order, each repeated "
+       "as often as it divides `n`. For `360` the answer is `[2, 2, 2, 3, 3, 5]`, and for `1` it is `[]`.\n\n"
+       "Use trial division, and only try divisors up to the square root of what is left. One test counts "
+       "the `%`, `//` and `divmod` operations on `n` for the prime 1,000,003: at most 2 per whole number up "
+       "to its square root, plus 10. Another factorises a 12-digit number.",
+       "def factorise(n):\n"
+       "    pass",
+       "def factorise(n):\n"
+       "    factors = []\n"
+       "    d = 2\n"
+       "    while d * d <= n:\n"
+       "        while n % d == 0:\n"
+       "            factors.append(d)\n"
+       "            n //= d\n"
+       "        d += 1\n"
+       "    if n > 1:                 # no factor up to its square root: what is left is prime\n"
+       "        factors.append(n)\n"
+       "    return factors",
+       tests=[("factorise(1)", []),
+              ("factorise(2)", [2]),
+              ("factorise(12)", [2, 2, 3]),
+              ("factorise(360)", [2, 2, 2, 3, 3, 5]),
+              ("factorise(97)", [97]),
+              ("factorise(49)", [7, 7]),
+              ("factorise(2**20)", [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]),
+              ("factorise(3 * 5 * 7 * 11 * 13 * 17)", [3, 5, 7, 11, 13, 17]),
+              ("few_divisions(1_000_003)", True),
+              ("factorise(600851475143)", [71, 839, 1471, 6857]),
+              ("factorise(999983 * 1000003)", [999983, 1000003]),
+              ("factorise(2**31 - 1)", [2147483647])],
+       setup="class _Num(int):\n"
+             '    """An int that counts %, //, divmod and - so a test can check how much work your code did."""\n'
+             "    ops = 0\n"
+             "    def _count(self, v):\n"
+             "        _Num.ops += 1\n"
+             "        return _Num(v)\n"
+             "    def __mod__(self, o): return self._count(int.__mod__(self, o))\n"
+             "    def __rmod__(self, o): return self._count(int.__rmod__(self, o))\n"
+             "    def __floordiv__(self, o): return self._count(int.__floordiv__(self, o))\n"
+             "    def __rfloordiv__(self, o): return self._count(int.__rfloordiv__(self, o))\n"
+             "    def __sub__(self, o): return self._count(int.__sub__(self, o))\n"
+             "    def __rsub__(self, o): return self._count(int.__rsub__(self, o))\n"
+             "    def __divmod__(self, o):\n"
+             "        q, r = int.__divmod__(self, o)\n"
+             "        _Num.ops += 1\n"
+             "        return _Num(q), _Num(r)\n"
+             "    def __rdivmod__(self, o):\n"
+             "        q, r = int.__rdivmod__(self, o)\n"
+             "        _Num.ops += 1\n"
+             "        return _Num(q), _Num(r)\n"
+             "\n"
+             "import math as _math\n"
+             "def few_divisions(n):\n"
+             "    _Num.ops = 0\n"
+             "    got = factorise(_Num(n))\n"
+             "    return got == [n] and _Num.ops <= 2 * _math.isqrt(n) + 10",
+       hints=["Divide out each factor as many times as it goes before moving on, so 12 gives 2, 2 and then "
+              "3.",
+              "Stop when `d * d > n`: a number with no factor up to its square root is prime.",
+              "When the loop ends, whatever is left above 1 is the last prime factor. Forgetting it loses 7 "
+              "from 14."],
+       explanation="Trying d = 2, 3, 4, ... and dividing out each factor as often as it goes leaves only "
+                   "prime factors, because by the time d reaches a composite number its prime factors have "
+                   "already been divided out. If n has no factor up to its square root, it is prime, so the "
+                   "loop stops at d * d > n and the leftover is added. That is O(sqrt(n)) divisions in the "
+                   "worst case: about 1,000 for 1,000,003, where trying every d up to n would take a "
+                   "million.",
+       wrong=[("forgets the prime that is left after the loop",
+               "def factorise(n):\n"
+               "    factors = []\n"
+               "    d = 2\n"
+               "    while d * d <= n:\n"
+               "        while n % d == 0:\n"
+               "            factors.append(d)\n"
+               "            n //= d\n"
+               "        d += 1\n"
+               "    return factors"),
+              ("divides each factor out only once",
+               "def factorise(n):\n"
+               "    factors = []\n"
+               "    d = 2\n"
+               "    while d * d <= n:\n"
+               "        if n % d == 0:\n"
+               "            factors.append(d)\n"
+               "            n //= d\n"
+               "        d += 1\n"
+               "    if n > 1:\n"
+               "        factors.append(n)\n"
+               "    return factors"),
+              ("tries every d up to n, a million divisions for a prime near a million",
+               "def factorise(n):\n"
+               "    factors = []\n"
+               "    d = 2\n"
+               "    while d <= n:\n"
+               "        while n % d == 0:\n"
+               "            factors.append(d)\n"
+               "            n //= d\n"
+               "        d += 1\n"
+               "    return factors"),
+              ("stops at d * d < n, so 49 comes out as [49]",
+               "def factorise(n):\n"
+               "    factors = []\n"
+               "    d = 2\n"
+               "    while d * d < n:\n"
+               "        while n % d == 0:\n"
+               "            factors.append(d)\n"
+               "            n //= d\n"
+               "        d += 1\n"
+               "    if n > 1:\n"
+               "        factors.append(n)\n"
+               "    return factors")]),
 ]
 
 CHALLENGE_BY_ID = {c["id"]: c for c in CHALLENGES}

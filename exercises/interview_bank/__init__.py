@@ -14,7 +14,8 @@ import pkgutil
 from functools import lru_cache, partial
 
 CATEGORIES = {
-    "complexity": "Complexity", "arrays": "Arrays & Strings", "hashing": "Hashing", "linked_lists": "Linked Lists",
+    "complexity": "Complexity", "math": "Maths & Bits", "arrays": "Arrays & Strings", "hashing": "Hashing",
+    "linked_lists": "Linked Lists",
     "stacks_queues": "Stacks & Queues", "searching_sorting": "Searching & Sorting", "trees": "Trees",
     "heaps": "Heaps", "graphs": "Graphs", "backtracking": "Recursion & Backtracking", "greedy": "Greedy",
     "dp": "Dynamic Programming",
